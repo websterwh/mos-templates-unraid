@@ -1,27 +1,27 @@
 {
   "name": "Strata",
-  "repo": "ghcr.io/williamkunz/strata:latest",
+  "repo": "ghcr.io/niko1221/strata:latest-cuda13",
   "category": [
     "Misc"
   ],
-  "registry": "https://github.com/williamkunz/strata-docker/pkgs/container/strata",
+  "registry": "https://github.com/Niko1221/Strata/pkgs/container/strata",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--runtime=nvidia --ulimit memlock=-1:-1 --shm-size 2g --stop-timeout 120",
+  "extra_parameters": "--runtime=nvidia --ulimit memlock=-1:-1 --shm-size=2g --stop-timeout 120",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]/",
   "icon": "https://raw.githubusercontent.com/williamkunz/strata-docker/main/icon.png",
   "project": "https://github.com/Niko1221/Strata",
-  "description": "Strata runs the Qwen3.8-Flash-Next mixture-of-experts model on one NVIDIA GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. Requirements: the Nvidia Driver plugin on driver 580 or newer; an RTX 20/30/40/50 card with 12 GB of VRAM or more; an AVX2 CPU; 48-62 GB of free RAM depending on the model; 70-90 GB of disk on an SSD pool. First start: downloads the model (about 70 GB for IQ2_XS) and sets it up, which can take a few hours. Watch the log; it resumes if it stops. Later starts go straight to serving, and loading the model into RAM takes 1-3 minutes. Changing settings later: edit the template and apply. The new settings replace the saved ones on the next start; the model and the prepared pack stay in Data and are not downloaded again. An API key is always on. Leave API key empty and the first start makes one and keeps it in Data; show it from the Unraid console with: docker exec Strata strata launch --show-key --preset docker Upgrading from a 0.1.x image: the first start moves the existing model files into Data/Strata-data (a rename, nothing is downloaded again) and makes the run settings again from them. This is an unofficial image built from Strata's own Dockerfile. Report template or image problems at the Support link, not to the Strata project.",
+  "description": "ATTENTION, if your Strata container's Repository is ghcr.io/williamkunz/strata: this template now uses Strata's official image (ghcr.io/niko1221/strata:latest-cuda13). I no longer build or update my own image, and an existing install stays on it. Either reinstall Strata from the Apps tab with the same Data path (recommended), or edit the container: set Repository to ghcr.io/niko1221/strata:latest-cuda13 and Extra Parameters to --runtime=nvidia --ulimit memlock=-1:-1 --shm-size=2g --stop-timeout 120, then Apply. Either way the downloaded model files are reused. Strata runs the Qwen3.8-Flash-Next mixture-of-experts model on an NVIDIA GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image. Requirements: the Nvidia Driver plugin on driver 580 or newer and an RTX 20/30/40/50 card. For a GTX 10, P100 or V100, or a driver from 575 to 579, change the Repository tag to latest-cuda12. You also need 32 GB of RAM or more (more RAM allows a larger, better model) and room for the model on an SSD pool. First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: edit them and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
   "paths": [
     {
       "name": "Data",
       "host": "/mnt/cache/appdata/strata",
       "container": "/data",
       "mode": "rw",
-      "description": "The model, the prepared pack, the MTP layer, the saved settings and the API key: 70-90 GB depending on the model. Use a direct pool path (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads experts from these files while it runs.",
+      "description": "The model, the prepared pack, presets, tuning and the API key: tens of GB, the log names the size. Use a direct pool path (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads the model files while it runs.",
       "required": true
     }
   ],
@@ -31,7 +31,7 @@
       "host": "8080",
       "container": "8080",
       "protocol": "tcp",
-      "description": "Chat page, monitor and the /v1 API. Requests need the API key; keep this LAN-only anyway.",
+      "description": "Chat page, monitor and the API (/v1 for OpenAI clients, the root URL for Anthropic clients).",
       "required": true,
       "mask": false
     }
@@ -40,32 +40,32 @@
     {
       "name": "GPU",
       "key": "NVIDIA_VISIBLE_DEVICES",
-      "value": "",
-      "description": "Your card's UUID (GPU-xxxxxxxx-...) from the Nvidia Driver plugin page or nvidia-smi -L. Name one card; 'all' on a two-card server makes setup split the model across both.",
+      "value": "all",
+      "description": "The cards the container sees: a UUID (GPU-xxxxxxxx-...) from the Nvidia Driver plugin page or nvidia-smi -L, several separated by commas, or all.",
       "required": true,
       "mask": false
     },
     {
       "name": "Model",
       "key": "MODEL",
-      "value": "IQ2_XS",
-      "description": "IQ2_XS (recommended): 68 GB download, 48 GB RAM. Q2_0: fastest, 48 GB RAM (qwen only). IQ3_XXS: better, 60 GB RAM. IQ3_S: best quality, 62 GB RAM. IQ1_M: coder family only, 32 GB RAM. UD-Q4_K_XL: unsloth family only.",
-      "required": true,
+      "value": "",
+      "description": "Empty: Strata picks the model it recommends for this server and says so in the log. Or a size such as IQ2_XS, IQ3_XXS, IQ3_S or Q2_0; see docs/MODELS.md in the Strata repository for what each needs.",
+      "required": false,
       "mask": false
     },
     {
       "name": "Model family",
       "key": "FAMILY",
-      "value": "qwen",
-      "description": "qwen (default); swift (thinks shorter); coder (for code, fewer experts); unsloth and nvfp4 need their own models (see Model).",
-      "required": true,
+      "value": "",
+      "description": "Empty: Strata's recommendation, which may differ by hardware. Or qwen, unsloth, gyro, coder or swift (thinks shorter), when a size exists in several families. qwen is the original ISTA-DASLab packs.",
+      "required": false,
       "mask": false
     },
     {
       "name": "Context length",
       "key": "CONTEXT",
-      "value": "32768",
-      "description": "Tokens per conversation. Longer costs RAM; setup caps it if the RAM is short.",
+      "value": "32k",
+      "description": "How much text it remembers at once. Longer costs RAM.",
       "required": true,
       "mask": false
     },
@@ -73,7 +73,7 @@
       "name": "Vision",
       "key": "VISION",
       "value": "off",
-      "description": "Image input: gpu runs the image encoder on the GPU, cpu runs it on the CPU. The encoder (about 0.9 GB) is downloaded with the model.",
+      "description": "on: the model reads pictures (about 0.9 GB more to download). gpu or cpu choose where the picture reader runs.",
       "required": true,
       "mask": false
     },
@@ -81,24 +81,80 @@
       "name": "API key",
       "key": "API_KEY",
       "value": "",
-      "description": "16 characters or more (openssl rand -hex 24 makes one). Empty = the first start makes one and keeps it in Data; the log says how to show it. Clients send it as Authorization: Bearer; /health answers without it.",
+      "description": "16 characters or more (openssl rand -hex 24 makes one). Empty: the first start makes one and keeps it in the Data folder.",
       "required": false,
       "mask": true
+    },
+    {
+      "name": "Tuning",
+      "key": "TUNE",
+      "value": "skip",
+      "description": "Measures the best engine settings for this server, once, on the next start, and keeps them. thorough takes longer than quick; how long depends on the hardware.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Tune again",
+      "key": "RETUNE",
+      "value": "0",
+      "description": "1 tunes again on the next start even if this preset is already tuned, for example after an update. Set it back to 0 afterwards.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Tune a small card",
+      "key": "TUNE_ALLOW_SMALL",
+      "value": "0",
+      "description": "1 allows tuning on a card Strata considers too small to tune.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Parallel requests",
+      "key": "PARALLEL",
+      "value": "",
+      "description": "Requests answered at the same time, 1 to 8. Empty: fitted to the card.",
+      "required": false,
+      "mask": false
     },
     {
       "name": "KV cache type",
       "key": "KV",
       "value": "int8",
-      "description": "int8 (default); q4_0 halves the KV memory, slightly less precise; k8v4 keeps its KV in VRAM from 64K context up; fp16 is full precision and needs the most memory.",
+      "description": "Conversation memory format: int8 (default), q4_0 (half the memory), k8v4, fp16.",
       "required": true,
       "mask": false
     },
     {
-      "name": "NVIDIA driver capabilities",
-      "key": "NVIDIA_DRIVER_CAPABILITIES",
-      "value": "compute,utility",
-      "description": "Must include utility: setup needs nvidia-smi.",
+      "name": "Existing model files",
+      "key": "MODEL_PATH",
+      "value": "",
+      "description": "GGUF files you already have, as a path inside the container. Add a Path mapping for their folder (read-only is fine), e.g. /models, and enter that here; set Model too. Nothing is downloaded for the model itself.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Download despite old model files",
+      "key": "ALLOW_DOWNLOAD",
+      "value": "0",
+      "description": "When model files from the older image are still in /data/models, the start stops instead of downloading the model again (tens of GB) and the log says where they are. Use them with Existing model files, or set 1 to download anyway.",
       "required": true,
+      "mask": false
+    },
+    {
+      "name": "GPU roles",
+      "key": "GPU_ROLES",
+      "value": "",
+      "description": "Several cards: a role for each, e.g. 1=main,0=helper (main, helper or off; cards you do not name are off). Empty: the engine's choice. See docs/MULTI_GPU.md in the Strata repository.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Engine settings",
+      "key": "STRATA_SET",
+      "value": "",
+      "description": "Advanced engine settings, space separated, like strata launch --set.",
+      "required": false,
       "mask": false
     }
   ],

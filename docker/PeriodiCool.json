@@ -1,0 +1,131 @@
+{
+  "name": "PeriodiCool",
+  "repo": "ghcr.io/electrichobo/periodicool:latest",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://github.com/electrichobo/periodicool/pkgs/container/periodicool",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8383]/",
+  "icon": "https://raw.githubusercontent.com/electrichobo/periodicool/main/unraid/periodicool.png",
+  "project": "https://github.com/electrichobo/periodicool",
+  "description": "Self-hosted manager for magazines, in the style of Sonarr: track titles, find new and back issues through your indexers (Prowlarr, Newznab, Torznab), send them to your download client (SABnzbd, NZBGet, qBittorrent, Transmission, Deluge, rTorrent or a blackhole folder), and keep the library organized. PeriodiCool ships no content and no indexers; you bring your own.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/periodicool",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database, settings, backups, logs and the API key.",
+      "required": true
+    },
+    {
+      "name": "Library",
+      "host": "/mnt/cache/media/magazines/",
+      "container": "/library",
+      "mode": "rw",
+      "description": "Your magazine library. PeriodiCool moves and renames files here and never deletes them. Run the first library scan as a preview.",
+      "required": true
+    },
+    {
+      "name": "Downloads",
+      "host": "/mnt/cache/downloads/",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Your download client's downloads. Mount the same host folder at the same container path as the download client does, so no path mapping is needed.",
+      "required": true
+    },
+    {
+      "name": "Import folder",
+      "host": "",
+      "container": "/import",
+      "mode": "rw",
+      "description": "Optional drop-in folder: files put here are matched and filed into the library.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8383",
+      "container": "8383",
+      "protocol": "tcp",
+      "description": "Port of the web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Downloads folder inside the container",
+      "key": "PERIODICOOL_DOWNLOADS_DIR",
+      "value": "/data",
+      "description": "Where the downloads are mounted inside the container. Keep it the same as the Downloads container path above.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Import folder inside the container",
+      "key": "PERIODICOOL_IMPORT_DIR",
+      "value": "",
+      "description": "Set to /import when you use the import folder above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User the container runs as (Unraid's nobody). PeriodiCool never runs as root.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group the container runs as (Unraid's users).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "002",
+      "description": "File creation mask.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Etc/UTC",
+      "description": "Your time zone, for example America/New_York.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prowlarr API key",
+      "key": "PROWLARR_API_KEY",
+      "value": "",
+      "description": "Optional. Only a fallback for the first Prowlarr entry; keys can be entered in Settings instead.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SABnzbd API key",
+      "key": "SABNZBD_API_KEY",
+      "value": "",
+      "description": "Optional. Only a fallback for the first SABnzbd entry; keys can be entered in Settings instead.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

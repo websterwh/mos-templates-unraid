@@ -4,32 +4,32 @@
   "category": [
     "Home Automation"
   ],
-  "registry": "https://github.com/orgs/XKNX/packages",
+  "registry": "https://github.com/XKNX/xknx-editor/pkgs/container/xknx-editor-web",
   "network": "bridge",
   "custom_ip": null,
-  "default_shell": "sh",
+  "default_shell": "bash",
   "privileged": false,
   "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]/",
-  "icon": "https://raw.githubusercontent.com/Bjoern3003/xknx-editor-unraid/main/xknx-logo.png",
+  "icon": "https://raw.githubusercontent.com/XKNX/xknx-editor/main/apps/editor-gui/src/editor_gui/assets/app_settings/icon.png",
   "project": "https://github.com/XKNX/xknx-editor",
-  "description": "Web-based KNX project editor",
+  "description": "XKNX Editor in your browser: open, edit and export KNX projects (.knxproj), browse the product catalog and program KNX devices over a KNXnet/IP interface. It is the same editor as the desktop app, drawn by the browser itself. Open the Web UI and sign in with the password set below. Projects you open and save, exported .knxproj files and other files go to the Projects folder; the app settings and the imported product catalog stay in the App Data folder. KNX bus access: tunnelling to an interface by its IP address works with the default Bridge network. Gateway discovery and KNX routing use multicast, which only reaches the container with the Host network type. Signed exports (optional): exporting a project that other tools accept as signed needs a key extracted from an installation of the KNX authoring tool you own; the key is never shipped. In the editor, open Signing and upload Knx.Ets.XmlSigning.dll with its sibling assemblies, or copy them into the Projects folder and pick them there.",
   "paths": [
     {
-      "name": "Data & Settings",
+      "name": "App Data",
       "host": "/mnt/cache/appdata/xknx-editor/data",
       "container": "/data",
       "mode": "rw",
-      "description": null,
+      "description": "App settings, the imported product catalog, the product data cache and the logs.",
       "required": true
     },
     {
-      "name": "KNX-Projects",
+      "name": "Projects",
       "host": "/mnt/cache/appdata/xknx-editor/projects",
       "container": "/projects",
       "mode": "rw",
-      "description": null,
+      "description": "The folder the editor opens and saves files in: projects, exported .knxproj files and assemblies for signing-key extraction. Point it to a share to reach the files from other computers.",
       "required": true
     }
   ],
@@ -39,19 +39,43 @@
       "host": "8080",
       "container": "8080",
       "protocol": "tcp",
-      "description": null,
+      "description": "Port of the web UI on the server.",
       "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "Web-Password",
+      "name": "Web Password",
       "key": "XKNX_WEB_PASSWORD",
       "value": "",
-      "description": null,
+      "description": "Password every browser signs in with. The web UI is reachable from the whole network and can program the installation, so choose a strong one.",
       "required": true,
       "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the editor runs as, so the files it saves belong to this user (99 is Unraid's nobody). 0 runs it as root.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the editor runs as (100 is Unraid's users).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "000",
+      "description": "Permissions of new files; 000 lets every user of the shares change them.",
+      "required": false,
+      "mask": false
     }
   ],
   "devices": [],

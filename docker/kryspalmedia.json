@@ -1,0 +1,108 @@
+{
+  "name": "kryspal-media",
+  "repo": "kryspal/kryspalmedia:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://hub.docker.com/r/kryspal/kryspalmedia",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user=99:100 --stop-timeout=60 --add-host=host.docker.internal:host-gateway",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5797]",
+  "icon": "https://raw.githubusercontent.com/kryspal/unraid-templates/main/icon.png",
+  "project": "https://media.kryspal.net",
+  "description": "Kryspal Media is a self-hosted media server for your movies and TV shows that stays fast on very large libraries. It plays your files in original quality (4K, HDR and lossless audio are never transcoded), works with third-party Emby and Jellyfin players such as Infuse, SenPlayer and VidHub, and has a built-in web player, separate watch history for every member and open-source plugins for metadata and subtitles. Move from Emby or Jellyfin: libraries, members and watch history come along. No account is needed; the FREE plan is a complete media server. INSTALL ORDER: first install the Kryspal Media Database template (kryspal-media-postgres), then this server. Updating either container needs no extra steps. After the first start, open the Web UI and create the administrator in the setup wizard. Back up the database before upgrading.",
+  "paths": [
+    {
+      "name": "Media folder",
+      "host": "/mnt/cache/media",
+      "container": "/media",
+      "mode": "rw",
+      "description": "Your movies and TV shows. The server needs write access to save subtitles and NFO files next to the videos.",
+      "required": true
+    },
+    {
+      "name": "Data folder",
+      "host": "/mnt/cache/appdata/kryspal-media/data",
+      "container": "/var/lib/mediaserver",
+      "mode": "rw",
+      "description": "Server data: settings, images and cache.",
+      "required": true
+    },
+    {
+      "name": "Password folder",
+      "host": "/mnt/cache/appdata/kryspal-media/db",
+      "container": "/var/lib/kryspal-db",
+      "mode": "ro",
+      "description": "The folder where the database container writes its generated password. Must be the SAME folder as in the Kryspal Media Database template.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "5797",
+      "container": "5797",
+      "protocol": "tcp",
+      "description": "Web interface and the port players connect to (add the server as http://SERVER-IP:5797).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Internet access port",
+      "host": "5798",
+      "container": "5798",
+      "protocol": "tcp",
+      "description": "Second web port for access from the internet. If you want remote access, forward only this port on your router.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "MEDIA_ROOT",
+      "key": "MEDIA_ROOT",
+      "value": "/media",
+      "description": "The media folders inside the container, separated by a colon. To add folders, add a Path to this template at its own container path (for example /movies, not inside /media) and list it here, for example /media:/movies.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "EXTERNAL_HTTP_ADDR",
+      "key": "EXTERNAL_HTTP_ADDR",
+      "value": ":5798",
+      "description": "Listen address of the internet access port. Keep it in line with the container port above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DB_HOST",
+      "key": "DB_HOST",
+      "value": "host.docker.internal",
+      "description": "Where the database container is published. host.docker.internal resolves to the Docker bridge gateway of this server (through the extra parameter --add-host). Change it only if you publish the database somewhere else.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "DB_PORT",
+      "key": "DB_PORT",
+      "value": "5799",
+      "description": "The published database port (see the database template).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "",
+      "description": "Time zone, for example Europe/Berlin. Optional.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

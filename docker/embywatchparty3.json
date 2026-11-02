@@ -1,0 +1,185 @@
+{
+  "name": "emby-watchparty-3",
+  "repo": "ghcr.io/oratorian/emby-watchparty:3",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://ghcr.io/oratorian/emby-watchparty",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5001]",
+  "icon": "https://raw.githubusercontent.com/Oratorian/unraid-templates/refs/heads/main/emby-watchparty/emby-watchparty-icon.png",
+  "project": "https://github.com/Oratorian/emby-watchparty",
+  "description": "Emby Watch Party 3.x, Director's Cut, for Emby and Jellyfin media servers. Guests watch together without media-server accounts, with their own audio, subtitles, quality, and HLS stream. Includes library search and filters, title details, synchronized playback, late-join voting, chat, and runtime administration. The :3 image stays on stable 3.x. This is a separate installation from the 2.x template, with its own appdata and host port. Production requires an HTTPS reverse proxy, explicit public origins, a stable session secret, and the current MEDIA_SERVER_* settings. Read the migration guide before moving an existing installation. GPU passthrough and hardware transcoding are configured on Emby or Jellyfin, which runs FFmpeg.",
+  "paths": [
+    {
+      "name": "Application Data",
+      "host": "/mnt/cache/appdata/emby-watchparty-3/data",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "Writable application data, including the avatar identity database. Use separate storage from a running 2.x installation; copy a stopped backup only as part of a deliberate migration.",
+      "required": true
+    },
+    {
+      "name": "Avatar Images",
+      "host": "/mnt/cache/appdata/emby-watchparty-3/avatars",
+      "container": "/app/images/avatars",
+      "mode": "rw",
+      "description": "Persistent uploaded avatar files. Keep this paired with Application Data when backing up or migrating.",
+      "required": true
+    },
+    {
+      "name": "Admin Config (config.json)",
+      "host": "/mnt/cache/appdata/emby-watchparty-3/config.json",
+      "container": "/app/config.json",
+      "mode": "rw",
+      "description": "Writable runtime settings file. Before a fresh installation, create this host path as a FILE containing {} if it does not exist. Do not use touch or let Docker create a directory. Preserve an existing config.json when migrating.",
+      "required": true
+    },
+    {
+      "name": "Logs (optional)",
+      "host": "/mnt/cache/appdata/emby-watchparty-3/logs",
+      "container": "/app/logs",
+      "mode": "rw",
+      "description": "Optional persistent application logs. File logging and console levels are managed in /admin.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Host Port",
+      "host": "5001",
+      "container": "5000",
+      "protocol": "tcp",
+      "description": "Published host port for Watch Party 3.x. Default 5001 avoids the 2.x template's 5000. Change this host value if needed; keep container port and WATCH_PARTY_PORT at 5000. Point your reverse proxy at this host port.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Media Server Type",
+      "key": "MEDIA_SERVER_TYPE",
+      "value": "emby",
+      "description": "Select the configured provider. MEDIA_SERVER_URL and MEDIA_SERVER_API_KEY must belong to that same Emby or Jellyfin server. Changing providers requires container recreation. Jellyfin playback uses HLS; progressive files, Live TV, and SyncPlay are outside the supported path.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Media Server URL",
+      "key": "MEDIA_SERVER_URL",
+      "value": "",
+      "description": "HTTP(S) media-server URL reachable from this container, for example http://192.168.1.100:8096. localhost means this container. A service hostname needs a shared Docker network with name resolution.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Media Server API Key",
+      "key": "MEDIA_SERVER_API_KEY",
+      "value": "",
+      "description": "Dedicated administrative API key issued by the selected media server. Host usernames/passwords are entered through Watch Party, not here. Masking hides this field in the editor; server administrators can still read container environment values.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Session Secret",
+      "key": "SESSION_SECRET",
+      "value": "",
+      "description": "Stable signing secret of at least 32 characters. Generate once with openssl rand -hex 32 and paste the result. Keep it across updates; changing it invalidates signed cookies. Do not reuse a placeholder or leave it blank.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Session Cookie Secure",
+      "key": "SESSION_COOKIE_SECURE",
+      "value": "true",
+      "description": "Production requires true and an HTTPS browser URL. HTTP between your TLS reverse proxy and this container is allowed. false is only for a separately configured development deployment.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Allowed Public Origins",
+      "key": "CORS_ALLOWED_ORIGINS",
+      "value": "",
+      "description": "Comma-separated public origins, for example https://watchparty.example.com. Include scheme and any nondefault public port, without a path or trailing slash. For https://example.com/watchparty/ use https://example.com. Production rejects blank values and *.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Behind Reverse Proxy",
+      "key": "BEHIND_PROXY",
+      "value": "true",
+      "description": "Declare whether a reverse proxy terminates viewer connections. Normally true for this HTTPS deployment, which requires TRUSTED_PROXY_CIDRS. Set false only for a genuinely direct topology; it does not remove production's HTTPS and secure-cookie requirements.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxy CIDRs",
+      "key": "TRUSTED_PROXY_CIDRS",
+      "value": "",
+      "description": "Required when Behind Reverse Proxy is true. Comma-separated CIDRs for the proxy's actual connecting address as Watch Party sees it, such as its Docker-network address. Use the narrowest relevant networks; do not trust all private networks or 0.0.0.0/0. Leave blank only for a direct deployment.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Deployment Mode",
+      "key": "APP_ENV",
+      "value": "production",
+      "description": "Production enables strict startup checks for secrets, secure cookies, explicit origins, proxy topology, and HLS token validation. Keep production for this stable deployment.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Container Bind Address",
+      "key": "WATCH_PARTY_BIND",
+      "value": "0.0.0.0",
+      "description": "Keep 0.0.0.0 inside the container so the published port and reverse proxy can reach it. This is not the Unraid host address.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Container Port",
+      "key": "WATCH_PARTY_PORT",
+      "value": "5000",
+      "description": "Keep the container-side port at 5000. Change only Web UI Host Port to select a different published host port.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HLS Token Validation",
+      "key": "ENABLE_HLS_TOKEN_VALIDATION",
+      "value": "true",
+      "description": "Production requires true. This is a restart-required boot setting in 3.x, no longer an admin toggle. An old disabled config.json value is overridden by this environment setting.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "App Prefix",
+      "key": "APP_PREFIX",
+      "value": "",
+      "description": "Optional path such as /watchparty. Leave blank for a dedicated hostname. The proxy must preserve this prefix; include it in Public HTTPS Web UI but not in Allowed Public Origins.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Session Expiry (seconds)",
+      "key": "SESSION_EXPIRY",
+      "value": "86400",
+      "description": "Signed session-cookie lifetime, default 86400 seconds (24 hours). Use 1209600 to retain the former 2.x 14-day cookie lifetime. Active party state does not survive a process restart.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": [
+    {
+      "name": "Public HTTPS Web UI",
+      "value": "",
+      "description": "Full public HTTPS URL for the Unraid Web UI launcher, for example https://watchparty.example.com or https://example.com/watchparty/. Include APP_PREFIX when used. The reverse proxy routes this URL to the host port below; the container itself serves HTTP. When retaining 2.x, use a different public hostname: ports and subpaths do not isolate session cookies."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "name": "TasmoFleet",
+  "repo": "nofuturekid/tasmofleet:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://hub.docker.com/r/nofuturekid/tasmofleet",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--health-start-period=10s",
+  "post_parameters": null,
+  "web_ui_url": "https://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/nofuturekid/tasmofleet/main/assets/branding/unraid-icon.png",
+  "project": "https://github.com/nofuturekid/tasmofleet",
+  "description": "TasmoFleet is a fleet manager for Tasmota devices and an alternative to TasmoAdmin (it imports its device list). Highlights: - Fleet overview with live status, bulk commands and a dashboard that lists what needs attention. - Firmware updates over the air with a safe rollout: image header and chip-family checks, one batch at a time, per-device progress. - Policy rules with a command catalogue: define the settings every device should have, see compliance, fix deviations in one go. - Config backups (scheduled or on demand, diff, one-click restore, also onto a replacement device) and snapshots of TasmoFleet's own database. - Notifications by webhook (e.g. Home Assistant) or email when an update finishes or a scheduled backup or snapshot fails. - Per-device stability: restart reasons, boot loops and weak Wi-Fi at a glance. MQTT is optional; every feature also works over HTTP alone. Devices fetch firmware over plain HTTP from a dedicated port of this container. Settings live in the web UI (System, Settings) after the first sign-in; environment variables are only for bootstrap. The first admin password is written to initial-admin-password in the appdata folder. All variables: https://github.com/nofuturekid/tasmofleet/blob/main/docs/configuration.md Pre-1.0: breaking changes are to be expected; read the changes below or the release notes before updating.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/tasmofleet",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, secret.key, firmware cache and backups. Back it up as a whole: without secret.key the stored device passwords cannot be decrypted. The container runs as UID/GID 65532 (not nobody 99:100): run 'chown -R 65532:65532 /mnt/user/appdata/tasmofleet' once if the folder is not writable.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI (HTTPS)",
+      "host": "8443",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Web UI and API (container port 8080; choose the host port). Serves a self-signed certificate by default; behind a reverse proxy (see Trusted proxies) the same port serves plain HTTP.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Firmware server",
+      "host": "8081",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Device-facing firmware server (plain HTTP; ESP8266 devices cannot use TLS). Tasmota devices download firmware from this port during an update. Choose any free host port that the devices can reach, and enter the resulting http://SERVER-IP:PORT/ URL as the firmware URL on the System settings page. Host port 80 is used by the Unraid web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "TASMOFLEET_PUBLIC_URL",
+      "value": "",
+      "description": "Only behind a reverse proxy or with single sign-on: external URL of the UI, e.g. https://tasmofleet.example.com. Used as OIDC redirect and logout target. Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "TASMOFLEET_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Only behind a reverse proxy: comma separated CIDRs of the proxy, e.g. 192.168.1.10/32. Forwarded headers and header authentication are trusted only from these peers, and the UI port then serves plain HTTP instead of the self-signed HTTPS (the proxy talks http:// to it; the Web UI link above is https). Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Initial admin password",
+      "key": "TASMOFLEET_INITIAL_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Password of the first local admin ('admin') on a fresh install; it must be changed at the first sign-in. Empty: a random one is written to initial-admin-password in the appdata folder.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Metrics token",
+      "key": "TASMOFLEET_METRICS_TOKEN",
+      "value": "",
+      "description": "Leave empty to set the scrape token on the settings page (System, Metrics); a value here locks it. Bearer token required on /metrics for remote Prometheus scrapers; without any token only local scrapes are answered.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Log level",
+      "key": "TASMOFLEET_LOG_LEVEL",
+      "value": "",
+      "description": "debug, info, warn or error. Leave empty to choose it on the settings page; a value here locks it. Logs are JSON on stdout.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,139 @@
+{
+  "name": "DSH",
+  "repo": "ghcr.io/meixu6693/dsh:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/MeiXu6693/dsh-docker/pkgs/container/dsh",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--security-opt seccomp=unconfined --security-opt systempaths=unconfined --restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://gh-proxy.com/https://raw.githubusercontent.com/MeiXu6693/unraid-templates/main/templates/img/dsh.png",
+  "project": "https://github.com/deepseek-ai/deepseek-harness",
+  "description": "DSH\uff08DeepSeek Harness\uff09\u662f\u5f00\u6e90 AI \u7f16\u7801\u667a\u80fd\u4f53\uff1a\u5728\u6d4f\u89c8\u5668\u91cc\u4e0e\u5b83\u534f\u4f5c\uff0c\u8bfb\u5199\u4f60\u7684\u9879\u76ee\u3001\u6267\u884c\u547d\u4ee4\u3001\u7ba1\u7406\u6a21\u578b\u4e0e\u4f1a\u8bdd\u5386\u53f2\u3002\u672c\u955c\u50cf\u4e3a Unraid \u51c6\u5907\u2014\u2014\u81ea\u52a8\u8ddf\u968f\u4e0a\u6e38\u53d1\u7248\u91cd\u5efa\uff0c\u5185\u7f6e\u547d\u4ee4\u6c99\u7bb1\u6240\u9700\u7684 bubblewrap\uff0c\u4f7f\u5b83\u5728\u6ca1\u6709 Landlock \u7684\u5185\u6838\u4e0a\u4e5f\u80fd\u6b63\u5e38\u6267\u884c\u547d\u4ee4\uff0c\u5e76\u96c6\u6210 [dsh-remote-signin](https://github.com/MeiXu6693/dsh-remote-signin) \u63d2\u4ef6\uff1a\u5728\u5c40\u57df\u7f51\u3001Tailscale \u6216\u53cd\u5411\u4ee3\u7406\u540e\u9762\uff0c\u7528 DeepSeek \u8d26\u53f7\u767b\u5f55\u4e5f\u80fd\u6b63\u5e38\u8d70\u5b8c\uff08\u53ea\u5728\u6700\u540e\u591a\u4e00\u6b65\u7c98\u8d34\uff0c\u7c98\u8d34\u6846\u4f1a\u81ea\u5df1\u51fa\u73b0\u5728\u9875\u9762\u4e0a\uff09\u3002 \u5bb9\u5668\u5185\u7f6e Caddy \u53cd\u5411\u4ee3\u7406\u4e0e\u53ef\u9009\u53e3\u4ee4\u95e8\u7981\uff08\u4e5f\u53ef\u8bbe\u4e3a none \u4ea4\u7ed9\u4f60\u73b0\u6709\u7684 SSO\uff09\uff0c\u4ee5\u975e root \u8eab\u4efd\uff08PUID/PGID\uff0c\u9ed8\u8ba4 99:100\uff1bUMASK=022\uff09\u8fd0\u884c\u3002 | DSH (DeepSeek Harness) is an open-source AI coding agent you drive from the browser: it works on your projects, runs commands and keeps your session history. Built for Unraid \u2014 rebuilt automatically for every upstream release, with the bubblewrap sandbox bundled so commands work even on kernels without Landlock, and with the [dsh-remote-signin](https://github.com/MeiXu6693/dsh-remote-signin) plugin integrated: a DeepSeek account sign-in also works over the LAN, Tailscale or behind a reverse proxy (it adds one paste, into a box that appears in the page). The container bundles its own reverse proxy and an optional password gate (or set none and delegate to your SSO), and runs unprivileged as a non-root uid (PUID/PGID, 99:100 on Unraid; UMASK=022).",
+  "paths": [
+    {
+      "name": "Data Directory",
+      "host": "/mnt/cache/appdata/dsh/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "\u4f1a\u8bdd\u3001\u51ed\u636e\u4e0e\u63d2\u4ef6\u6570\u636e\uff1b\u5fc5\u987b\u6301\u4e45\u5316\u3002| Sessions, credentials and plugins; keep it persistent.",
+      "required": true
+    },
+    {
+      "name": "Workspace Directory",
+      "host": "/mnt/cache/appdata/dsh/workspace",
+      "container": "/workspace",
+      "mode": "rw",
+      "description": "\u667a\u80fd\u4f53\u7684\u5de5\u4f5c\u76ee\u5f55\u3002| The agent's working directory.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "0.0.0.0:8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Web UI \u7aef\u53e3\uff0c\u683c\u5f0f\u5fc5\u987b\u662f IP:\u7aef\u53e3\uff08\u5982 127.0.0.1:3080\uff09\u3002| Web UI port; must be IP:port (e.g. 127.0.0.1:3080).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "DSH \u8fd0\u884c\u7684\u7528\u6237 ID\u3002Unraid \u9ed8\u8ba4 99\u3002| User ID for DSH. Unraid default: 99.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "DSH \u8fd0\u884c\u7684\u7528\u6237\u7ec4 ID\u3002Unraid \u9ed8\u8ba4 100\u3002| Group ID for DSH. Unraid default: 100.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "022",
+      "description": "\u65b0\u6587\u4ef6\u7684\u6743\u9650\u63a9\u7801\uff0c\u9ed8\u8ba4 022\u3002| File creation mask for new files; default 022.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed Clients",
+      "key": "ALLOWED_CLIENTS",
+      "value": "127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,100.64.0.0/10,fc00::/7,fe80::/10",
+      "description": "\u5141\u8bb8\u8bbf\u95ee\u7684 IP/CIDR \u6216\u57df\u540d\uff0c\u9017\u53f7\u5206\u9694\uff1b\u9ed8\u8ba4\u79c1\u6709\u7f51\u6bb5\u3002| Allowed client IPs/CIDRs or hostnames, comma separated; defaults to private ranges.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Username",
+      "key": "AUTH_USER",
+      "value": "dsh",
+      "description": "\u5185\u7f6e\u53e3\u4ee4\u95e8\u7981\u7684\u7528\u6237\u540d\uff0c\u9ed8\u8ba4 dsh\u3002| Username for the built-in gate; default dsh.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Password",
+      "key": "DSH_PASSWORD",
+      "value": "12345678",
+      "description": "\u5185\u7f6e\u53e3\u4ee4\u95e8\u7981\u7684\u5bc6\u7801\u3002\u9ed8\u8ba4 12345678\uff0c\u8bf7\u6539\u6210\u53ea\u6709\u4f60\u77e5\u9053\u7684\u503c\u3002| Password for the built-in gate. Default 12345678 \u2014 change it.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Authentication Mode",
+      "key": "AUTH_MODE",
+      "value": "builtin",
+      "description": "builtin=\u5bb9\u5668\u81ea\u5e26\u53e3\u4ee4\uff1bnone=\u4ea4\u7ed9\u53cd\u5411\u4ee3\u7406/SSO\u3002| builtin = built-in password gate; none = delegate to a proxy or SSO.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxy CIDRs",
+      "key": "TRUSTED_PROXY_CIDRS",
+      "value": "",
+      "description": "\u524d\u7f6e\u4ee3\u7406\u7684\u7f51\u6bb5\uff0c\u7528\u4e8e\u8bfb\u53d6\u771f\u5b9e\u5ba2\u6237\u7aef IP\uff1b\u6ca1\u6709\u4ee3\u7406\u7559\u7a7a\u3002| Proxy CIDRs for X-Forwarded-For; leave empty without a proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "\u53cd\u5411\u4ee3\u7406\u7684\u5bf9\u5916\u5730\u5740\uff08https://\u2026\uff09\uff1b\u7eaf\u5185\u7f51\u7559\u7a7a\u3002| Public origin behind a reverse proxy; leave empty on a LAN.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Remote Sign-in",
+      "key": "REMOTE_SIGNIN",
+      "value": "on",
+      "description": "on=\u5141\u8bb8\u8fdc\u7a0b\u6d4f\u89c8\u5668\u5b8c\u6210 DeepSeek \u8d26\u53f7\u767b\u5f55\uff1boff=\u4ec5\u56de\u73af\u5730\u5740\u3002| on = let a remote browser finish DeepSeek account sign-in; off = loopback only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Time Zone",
+      "key": "TZ",
+      "value": "Asia/Shanghai",
+      "description": "\u5bb9\u5668\u65f6\u533a\u3002| Container time zone.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

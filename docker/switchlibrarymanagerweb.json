@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:3000]/",
   "icon": "https://raw.githubusercontent.com/DeLFuS77/switch-library-manager-web/master/resources/static/android-chrome-512x512.png",
   "project": "https://github.com/DeLFuS77/switch-library-manager-web",
-  "description": "Manage your Nintendo Switch backup library from the browser: missing updates, DLC and games, issues, organizing and renaming, NSZ compression (with an estimate of what each file saves, and pause and resume), complete packs and the split of multi-title files (SuperNSP), in bulk, and an SD card planner. Use it with a game controller like a console. Discover games you might like, upcoming releases and your series, see statistics, your year on Switch, the version history of each game and, optionally, how long games take to beat (IGDB). Quick search, notifications, user accounts with protection against bots, 11 languages. Use it with backups of games you own. Put your own prod.keys (and optionally title.keys), dumped from your console, in the appdata folder or upload them from Settings; no keys or games are included or downloaded. Provided as it is, without any warranty (AGPL-3.0): keep a backup of your games.",
+  "description": "Manage your Nintendo Switch backup library from the browser: missing updates, DLC and games, issues, organizing and renaming, NSZ compression (with an estimate of what each file saves, and pause and resume), complete packs and the split of multi-title files (SuperNSP), in bulk, and an SD card planner. Use it with a game controller like a console. Discover games you might like, upcoming releases and your series, see statistics, your year on Switch, the version history of each game and, optionally, how long games take to beat (IGDB). Quick search, notifications, user accounts with protection against bots, 11 languages. Use it with backups of games you own. Put your own prod.keys (and optionally title.keys), dumped from your console, in the appdata folder or upload them from Settings; no keys or games are included or downloaded. The first administrator is created with a one-time setup code from the log of the container (icon of the app, Logs). Provided as it is, without any warranty (AGPL-3.0): keep a backup of your games.",
   "paths": [
     {
       "name": "Appdata",
@@ -31,6 +31,14 @@
       "mode": "rw",
       "description": "Share with your NSP, NSZ, XCI and XCZ files, e.g. /mnt/user/switch. Read and write, to organize and compress files.",
       "required": true
+    },
+    {
+      "name": "Second Switch library",
+      "host": "",
+      "container": "/mnt/roms2",
+      "mode": "rw",
+      "description": "Optional: another share or disk with more games, e.g. /mnt/disks/usb/switch. Empty when all the games are in one place. To use it, add /mnt/roms2 to Folders to scan in Settings \u203a Library or in the setup wizard, one folder per line.",
+      "required": false
     }
   ],
   "ports": [
@@ -73,7 +81,7 @@
       "name": "Admin user",
       "key": "SLM_AUTH_USERNAME",
       "value": "",
-      "description": "Optional: an administrator, with the password below. Users can also be created in the app.",
+      "description": "Optional: an administrator, with the password below. Users can also be created in the app: the first one with the setup code of the log of the container (look for SETUP CODE).",
       "required": false,
       "mask": false
     },
@@ -105,9 +113,57 @@
       "name": "Trusted proxies",
       "key": "SLM_TRUSTED_PROXIES",
       "value": "",
-      "description": "Optional: set to cloudflare when Cloudflare connects to the app directly, so the login protection sees the real visitor address (not needed with a Cloudflare Tunnel or a proxy on your network). Also takes proxy addresses or ranges, separated by commas.",
+      "description": "Optional: the proxies whose visitor address the login protection believes, separated by commas: addresses, ranges, or cloudflare when Cloudflare connects to the app directly. Empty, any proxy on the network is believed (a Cloudflare Tunnel or a proxy on the network needs nothing set). Set, only those listed: the proxy or tunnel of the network has to be listed too, so other computers of the network cannot make up their address.",
       "required": false,
       "mask": false
+    },
+    {
+      "name": "Sign-in portal header",
+      "key": "SLM_AUTH_PROXY_HEADER",
+      "value": "",
+      "description": "Optional: the header in which a sign-in portal (Authelia, Authentik) names the user, e.g. Remote-User. The people it lets in open the app without its password. Believed only from the proxies of Trusted proxies, never from Cloudflare. More options in Settings \u203a Sign-in portal.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare Access team",
+      "key": "SLM_CF_ACCESS_TEAM",
+      "value": "",
+      "description": "Optional: the team of Cloudflare Zero Trust (myteam for myteam.cloudflareaccess.com). With the AUD below, the people Cloudflare Access lets in open the app without its password, matched by the email set in Users.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare Access AUD",
+      "key": "SLM_CF_ACCESS_AUD",
+      "value": "",
+      "description": "Optional: the Application Audience (AUD) tag of the application in Cloudflare Access (Zero Trust \u203a Access \u203a Applications \u203a the application \u203a Overview).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Connect issuer",
+      "key": "SLM_OIDC_ISSUER",
+      "value": "",
+      "description": "Optional: the https address of the provider of OpenID Connect (PocketID, Authentik, Keycloak), e.g. https://id.example.com. Set, the login page has a button to sign in with it. Give the provider the redirect address shown in Settings \u203a Sign-in portal. More options there.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Connect client ID",
+      "key": "SLM_OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Optional: the client ID the provider gave the app.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Connect client secret",
+      "key": "SLM_OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Optional: the client secret of the same client; empty for a public client.",
+      "required": false,
+      "mask": true
     },
     {
       "name": "IGDB Client ID",

@@ -1,0 +1,155 @@
+{
+  "name": "DockFeed",
+  "repo": "ghcr.io/p6g9yhk6/dockfeed:latest",
+  "category": [
+    "Monitoring"
+  ],
+  "registry": "https://github.com/P6g9YHK6/DockFeed/pkgs/container/dockfeed",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart unless-stopped --read-only --cap-drop=ALL --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/feed.atom",
+  "icon": "https://raw.githubusercontent.com/P6g9YHK6/DockFeed/main/assets/icon.png",
+  "project": "https://github.com/P6g9YHK6/DockFeed",
+  "description": "One Atom feed with the release notes of everything running on your Docker host. DockFeed reads the Docker socket, works out which source repository each container comes from, and merges their release feeds into a single feed you can subscribe to in any reader. When a project doesn't publish releases (or stopped tagging long ago), it follows the commits on the default branch instead. No database, no required API tokens, no config file. Plain Python with a single dependency (feedparser), shipped as a 24 MB scratch image (about 9 MB to download) for amd64, arm64 and armv7.",
+  "paths": [
+    {
+      "name": "Docker Socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "ro",
+      "description": "Docker socket for reading container information. Mount read-only for security.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port the DockFeed web interface listens on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Listen Address",
+      "key": "LISTEN_ADDR",
+      "value": ":8080",
+      "description": "Address and port to listen on (e.g., :8080, 0.0.0.0:8080).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Refresh Interval",
+      "key": "REFRESH_INTERVAL",
+      "value": "1h",
+      "description": "How often to scan containers and update the feed (e.g., 90s, 30m, 1h30m, 1d).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Stale Release Threshold",
+      "key": "STALE_RELEASE_AFTER",
+      "value": "365d",
+      "description": "Fall back to commits when the newest release is older than this (e.g., 365d, 0 to never fall back).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Items Per Repo",
+      "key": "ITEMS_PER_REPO",
+      "value": "10",
+      "description": "Maximum feed entries to keep per repository.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max Items in Feed",
+      "key": "MAX_ITEMS",
+      "value": "500",
+      "description": "Hard cap on the merged feed after filtering.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Concurrency",
+      "key": "CONCURRENCY",
+      "value": "8",
+      "description": "Parallel forge requests during a scan.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exclude Regex",
+      "key": "EXCLUDE",
+      "value": "",
+      "description": "Regex on titles applied to every repo, e.g., '(?i)-rc|beta|alpha|nightly'.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Include Stopped Containers",
+      "key": "INCLUDE_STOPPED",
+      "value": "false",
+      "description": "Also follow stopped containers (true/false).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "Log level: DEBUG, INFO, WARNING, ERROR.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Enable Discovery",
+      "key": "DISCOVER",
+      "value": "true",
+      "description": "Enable network lookups for unlabeled images (true/false).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GitHub Token",
+      "key": "GITHUB_TOKEN",
+      "value": "",
+      "description": "Optional GitHub token (no scopes needed) to raise API limit from 60 to 5000/hr for Docker Hub image lookups.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Host Name",
+      "key": "HOST_NAME",
+      "value": "",
+      "description": "Override the Docker host name shown in feed entries (defaults to engine's hostname).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Feed Title",
+      "key": "FEED_TITLE",
+      "value": "DockFeed",
+      "description": "Title of the generated Atom feed.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "Base URL for the feed's self link when behind a reverse proxy (e.g., https://dockfeed.example.com).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

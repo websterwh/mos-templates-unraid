@@ -1,0 +1,155 @@
+{
+  "name": "movienight",
+  "repo": "ghcr.io/gorillaink/movienight:1.0.0",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://ghcr.io/gorillaink/movienight",
+  "network": "movienight-net",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user %PUID%:%PGID%",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]",
+  "icon": "https://i.imgur.com/bKepNrG.png",
+  "project": "https://github.com/movienight/movienight",
+  "description": "MovieNight is the assistant for watching movies and TV series, with library preparation and data budget built-in.",
+  "paths": [
+    {
+      "name": "AppData Path",
+      "host": "",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Path to application data",
+      "required": true
+    },
+    {
+      "name": "Quarantine Path",
+      "host": "",
+      "container": "/data/quarantine",
+      "mode": "rw",
+      "description": "Path for quarantined files",
+      "required": true
+    },
+    {
+      "name": "Staging Path",
+      "host": "",
+      "container": "/data/staging",
+      "mode": "rw",
+      "description": "Path for staging files before import",
+      "required": true
+    },
+    {
+      "name": "Library Path",
+      "host": "",
+      "container": "/data/library",
+      "mode": "rw",
+      "description": "Path to the media library (movies and series). Mounted in this container only.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "MovieNight web interface port",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Database URL",
+      "key": "DATABASE_URL",
+      "value": "",
+      "description": "PostgreSQL connection string, REQUIRED. Format: postgresql://USER:PASSWORD@movienight-db:5432/DBNAME. It must match the password set in the movienight-db template.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Session Secret",
+      "key": "SESSION_SECRET",
+      "value": "",
+      "description": "Session cookie signing key, REQUIRED. Generate with: openssl rand -hex 32",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Engine Secret",
+      "key": "MOVIENIGHT_ENGINE_SECRET",
+      "value": "",
+      "description": "Shared secret authenticating every call to the transfer engine, REQUIRED. Generate with: openssl rand -hex 32. It must match the value in the movienight-transfer template.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Transfer API URL",
+      "key": "TRANSFER_API_URL",
+      "value": "http://movienight-transfer:8080",
+      "description": "Transfer engine API endpoint",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Invitation TTL (hours)",
+      "key": "INVITATION_TTL_HOURS",
+      "value": "48",
+      "description": "BL-003: lifetime of a household invitation, in hours (1-720). Default 48.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trust proxy",
+      "key": "TRUST_PROXY",
+      "value": "",
+      "description": "BL-003: set to 1 only when a reverse proxy sits in front of MovieNight, so x-forwarded-host is honoured. Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure cookie",
+      "key": "COOKIE_SECURE",
+      "value": "false",
+      "description": "Set to true only when the application is really served over HTTPS. The documented LAN-over-HTTP deployment needs false.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "UID of the container user. Match the owner of the appdata paths.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "GID of the container user. Match the group of the appdata paths.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Backup Directory",
+      "key": "MOVIENIGHT_BACKUP_DIR",
+      "value": "/config/backups",
+      "description": "Where the pre-migration backup is written. A failed backup STOPS the migration. Default: /config/backups",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Backup Retention",
+      "key": "MOVIENIGHT_BACKUP_RETENTION",
+      "value": "5",
+      "description": "How many pre-migration backups are kept. The oldest are pruned. Default: 5",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

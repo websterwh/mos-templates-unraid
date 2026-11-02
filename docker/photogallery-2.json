@@ -1,0 +1,187 @@
+{
+  "name": "photogallery",
+  "repo": "ghcr.io/darroll/photogallery:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/Darroll/PhotoGallery/pkgs/container/photogallery",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --restart=unless-stopped --security-opt no-new-privileges --cap-drop ALL --read-only --tmpfs /tmp",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/Darroll/PhotoGallery/main/unraid/icon.png",
+  "project": "https://github.com/Darroll/PhotoGallery",
+  "description": "PhotoGallery - Self-hosted photo galleries: public / unlisted / password-protected galleries, share links with expiry and download limits, slideshow, lossless PNG/WebP/TIFF size exports, RAW download, ZIP download, watermarks and moderated guest uploads. Your photo library is mounted read-only; nothing in it is ever modified.",
+  "paths": [
+    {
+      "name": "Photo library (read-only)",
+      "host": "/mnt/cache/Photos",
+      "container": "/photos",
+      "mode": "ro",
+      "description": "Root folder that contains your photo folders. Each gallery points at a sub-folder.",
+      "required": true
+    },
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/photogallery",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, cache of generated sizes, guest uploads, encryption keys",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the web interface. With a reverse proxy on a custom Docker network the proxy reaches the container by name and this mapping is only for LAN access.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "ADMIN_USERNAME",
+      "key": "ADMIN_USERNAME",
+      "value": "",
+      "description": "Admin user name asked for at sign-in. Leave empty to sign in with the password only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC_AUTHORITY",
+      "key": "OIDC_AUTHORITY",
+      "value": "",
+      "description": "Single sign-on: issuer URL of Keycloak (or another OpenID Connect provider), for example https://auth.example.com/realms/gallery. Leave empty to keep sign-in off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC_CLIENT_ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Single sign-on client id",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CAPTION_URL",
+      "key": "CAPTION_URL",
+      "value": "",
+      "description": "Optional: Ollama server with a vision model for automatic captions, e.g. http://your-server:11434. Empty turns automatic captions off",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CAPTION_MODEL",
+      "key": "CAPTION_MODEL",
+      "value": "llava",
+      "description": "Vision model name used by CAPTION_URL",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC_CLIENT_SECRET",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Single sign-on client secret",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC_ADMIN_ROLE",
+      "key": "OIDC_ADMIN_ROLE",
+      "value": "gallery-admin",
+      "description": "Role or group in the provider whose members are admins (their email must be verified)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ADMIN_PASSWORD_LOGIN",
+      "key": "ADMIN_PASSWORD_LOGIN",
+      "value": "",
+      "description": "Password sign-in for the admin is turned off automatically once single sign-on is configured. Set to true to keep it, or false to turn it off without SSO",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "description": "Optional. Leave empty to choose the admin password in the app the first time you open /admin. If set here, this value always wins and cannot be changed in the app.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SITE_TITLE",
+      "key": "SITE_TITLE",
+      "value": "Photos",
+      "description": "Initial site name. After first start, change it in the app under Admin, Site settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUP_HOURS",
+      "key": "BACKUP_HOURS",
+      "value": "24",
+      "description": "Hours between automatic database backups, kept in the data folder under backup (0 = off). Statistics shows them and has a Back up now button.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RESCAN_MINUTES",
+      "key": "RESCAN_MINUTES",
+      "value": "15",
+      "description": "How often gallery folders are rescanned for new files (0 = off). The Rescan button always works.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SIZES",
+      "key": "SIZES",
+      "value": "1080,1920,2560,4096",
+      "description": "Long-edge pixel sizes offered as lossless downloads",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MAX_UPLOAD_MB",
+      "key": "MAX_UPLOAD_MB",
+      "value": "90",
+      "description": "Largest single guest upload (keep under 100: Cloudflare proxy limit)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MAX_PENDING_PER_GALLERY",
+      "key": "MAX_PENDING_PER_GALLERY",
+      "value": "200",
+      "description": "Cap on unapproved guest uploads per gallery",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "key": "TRUSTED_PROXIES",
+      "value": "172.16.0.0/12,127.0.0.0/8,::1/128",
+      "description": "Networks allowed to send X-Forwarded-For / CF-Connecting-IP (SWAG on the proxy network). Headers from any other address are ignored, so LAN devices cannot fake an IP.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TRUST_PROXY",
+      "key": "TRUST_PROXY",
+      "value": "true",
+      "description": "Trust X-Forwarded-* headers from SWAG (needed for HTTPS cookies and per-IP rate limits). Do NOT publish the container's port directly to the internet.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

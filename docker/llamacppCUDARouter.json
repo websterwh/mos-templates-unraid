@@ -1,0 +1,179 @@
+{
+  "name": "llama.cpp-CUDA-Router",
+  "repo": "ghcr.io/ggml-org/llama.cpp:server-cuda",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--runtime=nvidia --health-cmd=curl -fsS http://localhost:8000/health --health-interval=30s --health-timeout=10s --health-retries=3 --health-start-period=120s",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/thunderheadserver/llama-cpp-Cuda-router-unraid/main/icons/llamacpp-icon.png",
+  "project": "https://github.com/thunderheadserver/llama-cpp-Cuda-router-unraid",
+  "description": "llama.cpp Docker container for NVIDIA GPUs. Configured in Router Mode to support multiple models with automatic model loading and unloading. Includes configurable inference settings such as context size, GPU offloading, KV-cache precision, reasoning controls, Jinja templates, and parallel processing. Not actively and/or very poorly maintained because I don't know what the hell I'm doing.",
+  "paths": [
+    {
+      "name": "Model Storage Directory",
+      "host": "/mnt/cache/appdata/llama_cpp/model",
+      "container": "/models",
+      "mode": "rw",
+      "description": "Folder containing GGUF model files for automatic discovery by llama.cpp Router Mode.",
+      "required": true
+    },
+    {
+      "name": "Model Download Cache Directory",
+      "host": "/mnt/cache/appdata/llama_cpp/cache",
+      "container": "/root/.cache/llama.cpp",
+      "mode": "rw",
+      "description": "Persistent host directory for the llama.cpp download cache. Container mount: /root/.cache/llama.cpp. Verify actual cache path for your image/build.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "API / Web UI Port",
+      "host": "8000",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Host TCP port for the llama.cpp API and Web UI. Default: 8000. The container listens on TCP 8000.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Internal Server Port",
+      "key": "LLAMA_ARG_PORT",
+      "value": "8000",
+      "description": "Internal llama.cpp listening port. Default: 8000. Changing this also requires updating the Docker port mapping and health check.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Model Directory",
+      "key": "LLAMA_ARG_MODELS_DIR",
+      "value": "/models",
+      "description": "Directory containing GGUF models. Models placed here are automatically discovered by Router Mode without requiring a preset file.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Model Presets File (Optional)",
+      "key": "LLAMA_ARG_MODELS_PRESET",
+      "value": "",
+      "description": "Optional INI file for custom model aliases and model-specific settings. Leave blank to use automatic model discovery. Example: /models/models.ini.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Maximum Loaded Models",
+      "key": "LLAMA_ARG_MODELS_MAX",
+      "value": "1",
+      "description": "Maximum models resident simultaneously. 1 = one at a time; 0 = unlimited. Choose based on GPU memory.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Automatic Model Loading",
+      "key": "LLAMA_ARG_MODELS_AUTOLOAD",
+      "value": "true",
+      "description": "Accepted values: true / false. true automatically loads an available model when a request selects it; it does not preload every model at startup.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA GPU Devices",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "all",
+      "description": "NVIDIA GPU device selector. all = all NVIDIA GPUs; a GPU UUID can select one specific device. Requires NVIDIA container runtime.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Driver Capabilities",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,utility",
+      "description": "Comma-separated NVIDIA driver features exposed to the container. Default: compute,utility. compute enables CUDA; utility enables device information such as nvidia-smi.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GPU Offload Layers",
+      "key": "LLAMA_ARG_N_GPU_LAYERS",
+      "value": "99",
+      "description": "Number of model layers offloaded to NVIDIA GPU. 99 requests full offload for most models; reduce to fit available VRAM.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GPU KV Cache Precision \u2014 Keys",
+      "key": "LLAMA_ARG_CACHE_TYPE_K",
+      "value": "q8_0",
+      "description": "Common values: f16 / q8_0 / q4_0. Controls KV attention-key cache precision; supported values vary by model and llama.cpp build.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GPU KV Cache Precision \u2014 Values",
+      "key": "LLAMA_ARG_CACHE_TYPE_V",
+      "value": "q8_0",
+      "description": "Common values: f16 / q8_0 / q4_0. Controls KV attention-value cache precision; supported values vary by model and llama.cpp build.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Inference Context Size (Tokens)",
+      "key": "LLAMA_ARG_CTX_SIZE",
+      "value": "16384",
+      "description": "Maximum token context for a loaded model worker. Default: 16384. Higher values can increase memory use.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Inference Parallel Slots",
+      "key": "LLAMA_ARG_N_PARALLEL",
+      "value": "1",
+      "description": "Number of concurrently processed request slots per worker. Default: 1. More slots can increase KV-cache memory consumption.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Jinja Chat Templates",
+      "key": "LLAMA_ARG_JINJA",
+      "value": "true",
+      "description": "Accepted values: true / false. Enables compatible Jinja chat templates used by model-specific prompt formatting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reasoning Mode",
+      "key": "LLAMA_ARG_REASONING",
+      "value": "on",
+      "description": "Accepted values: auto / on / off. Controls whether model reasoning is requested where supported.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reasoning Output Format",
+      "key": "LLAMA_ARG_THINK",
+      "value": "deepseek",
+      "description": "Listed options: auto / none / deepseek / deepseek-legacy. Selects how supported reasoning is represented in API output.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reasoning Token Budget",
+      "key": "LLAMA_ARG_THINK_BUDGET",
+      "value": "1024",
+      "description": "Reasoning token budget. -1 = unrestricted; 0 = no thinking budget; positive integer = configured budget. Model support varies.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,171 @@
+{
+  "name": "3D-Print-Pricing",
+  "repo": "ghcr.io/flux76hq/3dprint_pricing:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/Flux76HQ/3dprint_pricing/pkgs/container/3dprint_pricing",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:6080]",
+  "icon": "https://raw.githubusercontent.com/helmerzNL/unraid-community-apps/main/icons/printpricing.png",
+  "project": "https://github.com/Flux76HQ/3dprint_pricing",
+  "description": "English: A cost price calculator and inventory for a 3D-print business: filament, parts, printer depreciation and energy, with orders, customers, invoices, Spoolman sync and push notifications. One container: the database is a SQLite file in the app data folder, so nothing else has to be installed. Put the app data on the cache pool or on an array disk, not on /mnt/user: SQLite does not belong on that FUSE share and can lose data there. Fill in a Setup code and a Session secret (both required). A password works on any address; passkeys only work on an https address with a domain name, so put a reverse proxy in front of it and fill in the passkey domain and addresses. Nederlands: Een kostprijscalculator en voorraadbeheer voor een 3D-printbedrijf: filament, onderdelen, afschrijving van de printer en energie, met bestellingen, klanten, facturen, Spoolman-synchronisatie en pushmeldingen. E\u00e9n container: de database is een SQLite-bestand in de data-map, dus er hoeft niets anders ge\u00efnstalleerd te worden. Zet de data-map op de cachepool of op een schijf van de array, niet op /mnt/user: SQLite hoort niet op die FUSE-share en kan daar gegevens verliezen. Vul een Instelcode en een Sessiegeheim in (beide verplicht). Een wachtwoord werkt op elk adres; passkeys werken alleen op een https-adres met een domeinnaam: zet daarvoor een reverse proxy ervoor en vul het passkey-domein en de adressen in.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/printpricing",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The database (db/, one SQLite file) and the uploaded STL/3MF files (uploads/). Use the cache pool or an array disk (/mnt/cache/... or /mnt/diskN/...), NOT /mnt/user/...: SQLite can lose data on that FUSE share. Back up the whole folder. / De database en de ge\u00fcploade bestanden. Gebruik de cachepool of een array-schijf, NIET /mnt/user.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "6280",
+      "container": "6080",
+      "protocol": "tcp",
+      "description": "Host port of the web interface (the container listens on 6080). 6280 because DiscVault uses 6080. / Hostpoort van de webinterface (de container luistert op 6080).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Setup code",
+      "key": "SETUP_CODE",
+      "value": "",
+      "description": "Typed once on the first screen when you create the first passkey or password, so that nobody who reaches the address first can claim the app. For example from openssl rand -hex 8. / Eenmalig in te typen op het eerste scherm.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Session secret",
+      "key": "SESSION_SECRET",
+      "value": "",
+      "description": "Signs the session cookies, at least 32 characters, for example from openssl rand -hex 32. Keep it fixed: a new value signs everyone out. / Ondertekent de sessies, minstens 32 tekens. Houd hem vast.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Passkey domain (RP_ID)",
+      "key": "RP_ID",
+      "value": "",
+      "description": "Optional. The domain the app is served on, without scheme or port, for example print.example.com. Empty: the address the app is opened on (then sign in with a password; a passkey needs a domain and https). Passkeys are bound to it. / Optioneel; leeg betekent het adres waarop de app wordt geopend.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey addresses (RP_ORIGINS)",
+      "key": "RP_ORIGINS",
+      "value": "",
+      "description": "Optional. The full address(es) browsers use, comma separated, for example https://print.example.com. When set, writes from any other address are refused. / Optioneel; als het is ingevuld worden wijzigingen vanaf een ander adres geweigerd.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey name (RP_NAME)",
+      "key": "RP_NAME",
+      "value": "3D Print Pricing",
+      "description": "The name your browser shows with a passkey. / De naam die je browser bij een passkey toont.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Session hours",
+      "key": "SESSION_HOURS",
+      "value": "24",
+      "description": "How long a session lasts. / Hoe lang een sessie duurt.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Push public key (VAPID)",
+      "key": "VAPID_PUBLIC_KEY",
+      "value": "",
+      "description": "Optional: key pair for push notifications; empty switches notifications off. Make a pair with: docker run --rm ghcr.io/flux76hq/3dprint_pricing:latest python generate_vapid.py. Changing the pair later makes devices turn notifications on again. / Optioneel; leeg zet meldingen uit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Push private key (VAPID)",
+      "key": "VAPID_PRIVATE_KEY",
+      "value": "",
+      "description": "Optional: the private key of the same pair. / Optioneel: de priv\u00e9sleutel van hetzelfde paar.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Push contact (VAPID subject)",
+      "key": "VAPID_SUBJECT",
+      "value": "",
+      "description": "Contact the push services can reach: mailto:you@example.com or an https address. Set it when you use notifications. / Contactadres voor de pushdiensten.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reverse proxies in front",
+      "key": "PROXY_HOPS",
+      "value": "0",
+      "description": "Number of reverse proxies in front of the app (it trusts X-Forwarded-* headers from them). / Aantal reverse proxies voor de app.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web workers",
+      "key": "WEB_CONCURRENCY",
+      "value": "2",
+      "description": "Number of Gunicorn worker processes. / Aantal Gunicorn-werkprocessen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Largest upload (MB)",
+      "key": "MAX_UPLOAD_MB",
+      "value": "50",
+      "description": "Largest STL/3MF upload; a proxy in front must allow at least as much. / Grootste upload.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AI product images",
+      "key": "AI_IMAGES_ENABLED",
+      "value": "FALSE",
+      "description": "Shows the optional AI images feature (product pictures from a photo, made with OpenAI). The OpenAI key is entered in the app under Settings, not here. / Toont de optionele AI-afbeeldingen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Filament library URL",
+      "key": "FILAMENT_LIBRARY_URL",
+      "value": "https://raw.githubusercontent.com/Flux76HQ/3dprint_pricing/main/library/filaments.json",
+      "description": "Where Settings, Filaments, Sync reads the shared filament library from (a JSON file on raw.githubusercontent.com). Empty switches the Sync button off. / Waar de filamentbibliotheek vandaan komt.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Spoolman address",
+      "key": "SPOOLMAN_URL",
+      "value": "",
+      "description": "Address of your Spoolman as this container reaches it, for example http://192.168.1.20:7912 (no login). Empty: an administrator types it in the app. When set here it wins. / Adres van je Spoolman; leeg: in te vullen in de app.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update check",
+      "key": "PRINTPRICING_UPDATE_CHECK",
+      "value": "true",
+      "description": "The app asks GitHub whether a newer release exists and tells the owner. It never updates anything and sends nothing about your installation. / De app meldt een nieuwere release.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

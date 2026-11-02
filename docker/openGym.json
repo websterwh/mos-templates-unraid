@@ -1,0 +1,115 @@
+{
+  "name": "openGym",
+  "repo": "ghcr.io/bieggerm/opengym-unraid:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/BieggerM/opengym-unraid/pkgs/container/opengym-unraid",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/DuarteSantos8/openGym/main/frontend/public/icon-512.png",
+  "project": "https://github.com/DuarteSantos8/openGym",
+  "description": "Self-hosted workout and body-weight tracker with routines, exercise animations, progress charts, passkeys and password login. Packages the openGym web UI and API together for Unraid; no separate database or Docker Compose required. Set Application URL to the exact browser address before creating a profile. HTTPS on a domain is required for passkeys on other devices; password login works over a trusted LAN. The first profile becomes the administrator. Back up the appdata folder.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/opengym",
+      "container": "/data",
+      "mode": "rw",
+      "description": "All profiles, workout data, uploads, session secret and push keys. Back up this folder.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "HTTP port. Forward your HTTPS reverse proxy to this port.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Application URL",
+      "key": "ORIGIN",
+      "value": "",
+      "description": "Required: exact address used in the browser, e.g. http://192.168.1.10:8080 or https://gym.example.com. Include the port when using one; no trailing slash. Must match your chosen Web UI port.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Passkey hostname",
+      "key": "RP_ID",
+      "value": "",
+      "description": "Hostname only from Application URL, e.g. gym.example.com (no scheme, port or path). A LAN IP can be used with password login, but remote passkeys require HTTPS on a domain.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Password login",
+      "key": "PASSWORD_LOGIN",
+      "value": "1",
+      "description": "1 enables username/password sign-in, including LAN HTTP access. 0 uses passkeys only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "First profile is administrator",
+      "key": "FIRST_USER_ADMIN",
+      "value": "1",
+      "description": "1 makes the first profile on an empty instance the administrator. Create your profile before sharing access.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Invite-only registration",
+      "key": "INVITE_ONLY",
+      "value": "0",
+      "description": "Set to 1 after creating the first administrator to require invite codes for new profiles.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow guest mode",
+      "key": "ALLOW_GUEST",
+      "value": "1",
+      "description": "1 allows browser-only guest data; 0 requires a server profile. Guest data is not part of appdata backups.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Session duration",
+      "key": "SESSION_DAYS",
+      "value": "90",
+      "description": "Days before a newly issued sign-in expires.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Language",
+      "key": "DEFAULT_LANG",
+      "value": "",
+      "description": "Optional initial language, such as en, de or pt-BR.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "URL prefix",
+      "key": "BASE_PATH",
+      "value": "",
+      "description": "Only for a reverse proxy that passes a prefix through: /gym, without a trailing slash. Leave empty for normal hosting or a proxy that strips its prefix.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

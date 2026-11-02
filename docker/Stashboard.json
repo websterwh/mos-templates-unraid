@@ -1,0 +1,139 @@
+{
+  "name": "Stashboard",
+  "repo": "ghcr.io/mrnogood356/stashboard:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/mrnogood356/stashboard/pkgs/container/stashboard",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]/",
+  "icon": "https://raw.githubusercontent.com/mrnogood356/stashboard/main/apps/sp-web/public/icons/icon-512.png",
+  "project": "https://github.com/mrnogood356/stashboard",
+  "description": "Discover scenes on StashDB or FansDB, request them in Whisparr, follow each request into your Stash library, and watch from the same app on your phone or desktop. Needs a PostgreSQL 15 or newer database: install the PostgreSQL app from Community Applications first (for example postgresql17), create a database and user for Stashboard, then fill in the Database fields below. Setup in the web UI connects Stash, Whisparr and the catalog.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/stashboard",
+      "container": "/var/lib/stashboard",
+      "mode": "rw",
+      "description": "Session secret, logs and the image cache. Give Stashboard a folder of its own.",
+      "required": true
+    },
+    {
+      "name": "Media",
+      "host": "/mnt/cache/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Optional. The same media folder Stash and Whisparr use, mapped to the same path they see, so renames and empty-folder cleanup work.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "The port you open Stashboard on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Database host",
+      "key": "DATABASE_HOST",
+      "value": "",
+      "description": "Your server's IP. The PostgreSQL container's name works only when both containers are on the same custom Docker network.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database port",
+      "key": "DATABASE_PORT",
+      "value": "5432",
+      "description": "PostgreSQL port.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database name",
+      "key": "POSTGRES_DB",
+      "value": "stashboard",
+      "description": "The database Stashboard uses. It creates its tables on first start.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database user",
+      "key": "POSTGRES_USER",
+      "value": "stashboard",
+      "description": "A PostgreSQL user that owns that database.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database password",
+      "key": "POSTGRES_PASSWORD",
+      "value": "",
+      "description": "That user's password.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User Stashboard runs as. 99 is Unraid's nobody, which owns media by default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group Stashboard runs as. 100 is Unraid's users group.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Setup code",
+      "key": "SETUP_CODE",
+      "value": "",
+      "description": "Optional. When set, creating the first admin account also needs this code, so nobody who reaches a fresh install first can claim it.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secure cookies",
+      "key": "SESSION_COOKIE_SECURE",
+      "value": "",
+      "description": "Leave empty to mark the sign-in cookie Secure whenever you visit over HTTPS. true or false forces it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trust proxy",
+      "key": "TRUST_PROXY",
+      "value": "",
+      "description": "Behind a reverse proxy, set to 1 (one proxy in front) or the proxy's address or network, such as 172.18.0.0/16, so login throttling sees each visitor's real address. Then let only the proxy reach this port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "error, warn, info, debug or trace. Settings, Logs can also change it while running.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

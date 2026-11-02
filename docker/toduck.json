@@ -1,0 +1,83 @@
+{
+  "name": "toduck",
+  "repo": "ghcr.io/catduckgnaf/toduck:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/catduckgnaf/Toduck/pkgs/container/toduck",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]/",
+  "icon": "https://raw.githubusercontent.com/catduckgnaf/catduck-unraid-templates/main/templates/img/toduck.png",
+  "project": "https://github.com/catduckgnaf/Toduck",
+  "description": "Toduck is a calm, local-first task manager with repeating tasks, categories, projects, search, and import/export. This container serves the responsive Web UI and the /v1/state sync API from a single image, so your Web and Android clients sync against your own server instead of a cloud account. Tasks stay in browser storage until you connect a client to this server. The Toduck auth token below is the admin credential: it is required, must be at least 32 characters, and the container refuses to start without it. Additional users can be created by the admin in the Web UI (Settings, Users) and get their own personal tokens for sharing tasks. State is stored as /data/state.json in the Appdata Storage path, with state.json.bak kept as the last known good copy; back up that whole path. Use TLS or a trusted private network (for example Tailscale or a VPN) if you expose Toduck beyond your LAN. Renamed from Cat2Duck: existing manual Cat2Duck installs keep working on the same /data directory \u2014 just point the image at ghcr.io/catduckgnaf/toduck and rename CADENCE_TOKEN to TODUCK_TOKEN (and CADENCE_ALLOWED_ORIGINS to TODUCK_ALLOWED_ORIGINS); there is no fallback for the old variable names.",
+  "paths": [
+    {
+      "name": "Appdata Storage",
+      "host": "/mnt/cache/appdata/toduck",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent directory for state.json and its state.json.bak backup. Back this up.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web &amp; Sync Port",
+      "host": "8793",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "Host port for the Web UI and sync API (use 8793 to avoid a collision with Readarr on 8787)",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Toduck Auth Token",
+      "key": "TODUCK_TOKEN",
+      "value": "",
+      "description": "Secret. Admin bearer token used by Web and Android clients to sync; must be at least 32 characters (for example the output of: openssl rand -hex 32). The container refuses to start without it.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Allowed Origins",
+      "key": "TODUCK_ALLOWED_ORIGINS",
+      "value": "",
+      "description": "Optional comma-separated list of origins allowed to call the sync API cross-origin, for example https://tasks.example.com. Leave empty for the normal same-origin Web UI and app use.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Port Variable",
+      "key": "PORT",
+      "value": "8787",
+      "description": "Internal container port",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Data Path Variable",
+      "key": "DATA_PATH",
+      "value": "/data/state.json",
+      "description": "Internal path to the JSON state file",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Static Assets Dir",
+      "key": "STATIC_DIR",
+      "value": "/app/static",
+      "description": "Internal path to the built Web UI",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

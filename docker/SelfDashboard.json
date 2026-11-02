@@ -1,10 +1,10 @@
 {
   "name": "SelfDashboard",
-  "repo": "ghcr.io/kabelsalatundklartext/selfdashboard:latest",
+  "repo": "ghcr.io/s3lfcod3r/selfdashboard:latest",
   "category": [
     "System"
   ],
-  "registry": "https://github.com/kabelsalatundklartext/selfdashboard/pkgs/container/selfdashboard",
+  "registry": "https://github.com/s3lfcod3r/selfdashboard/pkgs/container/selfdashboard",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "sh",
@@ -12,8 +12,8 @@
   "extra_parameters": "--group-add=281",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:3000]",
-  "icon": "https://raw.githubusercontent.com/kabelsalatundklartext/selfdashboard/main/public/icon_unraid.png",
-  "project": "https://github.com/kabelsalatundklartext/selfdashboard",
+  "icon": "https://raw.githubusercontent.com/s3lfcod3r/selfdashboard/main/public/icon_unraid.png",
+  "project": "https://github.com/s3lfcod3r/selfdashboard",
   "description": "SelfDashboard \u2014 modulares Homelab-Dashboard (Image :latest). Kern-App im Container; Widgets \u00fcber Plugin-Store \u201eVon GitHub\u201c (Branch main, Ordner plugins-pack) oder ZIP nach /app/plugins/custom (plugin.json + widget.js). Plugin-APIs sind im Image (Builtin); nach Plugin-Update: Strg+F5. Config Storage: dashboard.json unter /app/data. CrowdSec-Nutzer: PUID/PGID wie beim CrowdSec-Container setzen. Doku: docs/PLUGINS.md, docs/PLUGIN_DEV.md.",
   "paths": [
     {
@@ -21,7 +21,7 @@
       "host": "/mnt/cache/appdata/selfdashboard",
       "container": "/app/data",
       "mode": "rw",
-      "description": "App-Daten (/app/data): pro User dashboard.json unter users/, Auth unter auth/auth.db, Kalender, Logs. Backup dieses Host-Ordners empfohlen. Optional: SELFDASHBOARD_DATA_DIR \u00fcberschreibt den Pfad im Container.",
+      "description": "App-Daten (/app/data): pro User dashboard.json unter users/, ausgelagerte Bilder aus Widget-Einstellungen unter blobs/, Auth unter auth/auth.db, Kalender, Logs, Schl\u00fcsseldateien (.calendar-key, .secret-salt). Backup dieses Host-Ordners empfohlen (inkl. blobs/). Optional: SELFDASHBOARD_DATA_DIR \u00fcberschreibt den Pfad im Container.",
       "required": true
     },
     {
@@ -96,7 +96,7 @@
     {
       "name": "GitHub Plugins Repo",
       "key": "SELFDASHBOARD_PLUGINS_GITHUB_REPO",
-      "value": "kabelsalatundklartext/selfdashboard",
+      "value": "s3lfcod3r/selfdashboard",
       "description": "GitHub-Repository f\u00fcr den Plugin-Store (owner/repo). L\u00e4dt plugins-pack/plugins-index.json.",
       "required": false,
       "mask": false
@@ -121,7 +121,7 @@
       "name": "Auth Reset Password (optional)",
       "key": "SELFDASHBOARD_AUTH_RESET_PASSWORD",
       "value": "",
-      "description": "OPTIONAL \u2014 Admin-Passwort per Env zur\u00fccksetzen (wenn vergessen). Neues Passwort setzen (min. 8 Zeichen), Container neu starten, einloggen, dann Variable LEEREN und erneut starten. Optional SELFDASHBOARD_AUTH_RESET_USER=admin (sonst erster Admin). Alternative: SELFDASHBOARD_AUTH_RESET=admin:NeuesPasswort",
+      "description": "OPTIONAL \u2014 Admin-Passwort per Env zur\u00fccksetzen (wenn vergessen). Neues Passwort setzen (min. 8 Zeichen) UND \u201eEnv-Reset erlauben\u201c auf 1 setzen (sonst wird der Reset bei NODE_ENV=production ignoriert), Container neu starten, einloggen, dann BEIDE Variablen LEEREN und erneut starten. Optional SELFDASHBOARD_AUTH_RESET_USER=admin (sonst erster Admin). Alternative: SELFDASHBOARD_AUTH_RESET=admin:NeuesPasswort",
       "required": false,
       "mask": true
     },
@@ -130,6 +130,14 @@
       "key": "SELFDASHBOARD_AUTH_RESET_USER",
       "value": "",
       "description": "OPTIONAL \u2014 Benutzername f\u00fcr Passwort-Reset (mit SELFDASHBOARD_AUTH_RESET_PASSWORD). Leer = erster Admin.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Env-Reset erlauben (optional)",
+      "key": "SELFDASHBOARD_ENABLE_ENV_RESET",
+      "value": "",
+      "description": "OPTIONAL \u2014 nur zusammen mit dem Passwort-Reset oben auf 1 setzen. Im Produktivbetrieb (NODE_ENV=production) wird der Env-Reset sonst bewusst ignoriert. Nach dem Reset wieder leeren.",
       "required": false,
       "mask": false
     },
@@ -148,6 +156,110 @@
       "description": "Wof\u00fcr: HTTPS aus dem Container (CalDAV, Fritzbox, Pi-hole, Plugin-Store, Wetter, \u2026). Standard (leer): Zertifikate pr\u00fcfen \u2014 empfohlen. Nur 0 bei Zertifikatsfehlern auf internen https://-URLs (self-signed). Dann gilt f\u00fcr alle HTTPS-Aufrufe \u2014 unsicher. Nicht n\u00f6tig f\u00fcr Open-Meteo/GitHub. Besser: g\u00fcltiges Zertifikat oder eigene CA.",
       "required": false,
       "mask": false
+    },
+    {
+      "name": "LAN-/Private-IPs erlauben (im Heimnetz empfohlen)",
+      "key": "SELFDASHBOARD_ALLOW_PRIVATE_URLS",
+      "value": "1",
+      "description": "Wof\u00fcr: Plugins/Widgets d\u00fcrfen Dienste auf privaten LAN-IPs (192.168.x, 10.x, 172.16-31.x) erreichen \u2014 z. B. AdGuard, Pi-hole, FRITZ!, SelfMailer, Home Assistant. Seit 07/2026 sind private Ziele aus Sicherheitsgr\u00fcnden (SSRF-Schutz gegen b\u00f6sartige Kalender-/iframe-URLs) standardm\u00e4\u00dfig blockiert. Im Heimnetz auf 1 lassen \u2014 sonst scheitern LAN-Widgets mit 'private_ip_blocked'/'blocked_url'. Leeren oder 0 = strikt blockieren (nur \u00f6ffentliche Adressen).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure-Cookies (bei HTTPS)",
+      "key": "SELFDASHBOARD_SECURE_COOKIES",
+      "value": "",
+      "description": "Auf 1 setzen, sobald das Dashboard \u00fcber HTTPS erreichbar ist (z. B. hinter einem Reverse-Proxy). Dann werden Sitzungs-Cookies nur noch \u00fcber HTTPS gesendet. Leer = auch HTTP im LAN funktioniert.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reverse-Proxy vertrauen",
+      "key": "SELFDASHBOARD_TRUST_PROXY",
+      "value": "",
+      "description": "Nur auf 1 setzen, wenn ein Reverse-Proxy davor X-Forwarded-For / X-Real-IP setzt (f\u00fcr die IP-Ratenbegrenzung). Ohne Proxy leer lassen \u2014 diese Header kann sonst jeder Client f\u00e4lschen. Der Schutz gegen Passwort-Raten pro Konto wirkt unabh\u00e4ngig davon.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Plugin-Lese-Cache",
+      "key": "SELFDASHBOARD_PLUGIN_READ_CACHE",
+      "value": "1",
+      "description": "Zentraler Lese-Cache f\u00fcr Plugin-APIs (seit 10/2026): Lese-Anfragen werden in h\u00f6chstens ~300 ms beantwortet, notfalls mit der letzten Antwort, w\u00e4hrend im Hintergrund neu geladen wird. Gilt nur f\u00fcr Plugins, die das in ihrer plugin.json freigeben; Aktionen werden nie gecacht. 0 = aus (zur Fehlersuche).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Offline-Merker f\u00fcr Hosts",
+      "key": "SELFDASHBOARD_HOST_DOWN_MS",
+      "value": "1",
+      "description": "Seit 10/2026: Ist ein LAN-Ger\u00e4t nicht erreichbar, antworten Widgets sofort statt jedes Mal ~3 s zu warten; alle 15 s wird im Hintergrund gepr\u00fcft, ob es wieder da ist. 0 = aus.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max. Alter alter Daten (ms)",
+      "key": "SELFDASHBOARD_STALE_MAX_MS",
+      "value": "",
+      "description": "OPTIONAL \u2014 wie alt zwischengespeicherte Plugin-Daten h\u00f6chstens sein d\u00fcrfen, die sofort gezeigt werden, w\u00e4hrend neu geladen wird. Leer = Standard je Plugin (z. B. 10 Minuten). 0 = nur frische Daten (langsamer).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Zeitmessung loggen",
+      "key": "SELFDASHBOARD_TIMING_LOG",
+      "value": "",
+      "description": "OPTIONAL \u2014 1 schreibt jede Plugin-Anfrage mit ihrer Dauer ins Container-Log (zur Fehlersuche). Leer = nur langsame Anfragen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Langsam ab (ms)",
+      "key": "SELFDASHBOARD_TIMING_SLOW_MS",
+      "value": "500",
+      "description": "Plugin-Anfragen, die l\u00e4nger dauern, landen immer im Container-Log.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Rechte nicht anpassen",
+      "key": "SELFDASHBOARD_SKIP_CHOWN",
+      "value": "",
+      "description": "OPTIONAL \u2014 1 = beim Start die Besitzer von /app/data und /app/plugins/custom nicht auf PUID/PGID setzen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec-Leserechte setzen",
+      "key": "SELFDASHBOARD_FIX_CROWDSEC_PERMS",
+      "value": "",
+      "description": "OPTIONAL \u2014 0 = beim Start keine Leserechte auf /crowdsec-data erg\u00e4nzen. Leer = Standard (Leserechte erg\u00e4nzen).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI-URL",
+      "key": "CROWDSEC_LAPI_URL",
+      "value": "",
+      "description": "OPTIONAL \u2014 CrowdSec Local API f\u00fcr das Entsperren im CrowdSec-Widget, z. B. http://192.168.1.7:8080. Leer = http://crowdsec:8080. Kein Docker-Socket n\u00f6tig.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI Machine-ID",
+      "key": "CROWDSEC_LAPI_MACHINE_ID",
+      "value": "",
+      "description": "OPTIONAL \u2014 eigene CrowdSec-Maschine f\u00fcrs Entsperren. Anlegen im CrowdSec-Container: cscli machines add selfdashboard --password 'LANGES-PASSWORT' -f /dev/null (-f /dev/null ist wichtig).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI Passwort",
+      "key": "CROWDSEC_LAPI_PASSWORD",
+      "value": "",
+      "description": "OPTIONAL \u2014 Passwort der CrowdSec-Maschine (aus cscli machines add \u2026 --password).",
+      "required": false,
+      "mask": true
     }
   ],
   "devices": [],

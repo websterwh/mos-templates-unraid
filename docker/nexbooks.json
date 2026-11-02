@@ -1,0 +1,131 @@
+{
+  "name": "nexbooks",
+  "repo": "ghcr.io/derkezorm/nexbooks",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://github.com/DerKezorm/nexbooks/pkgs/container/nexbooks",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/DerKezorm/unraid-templates/main/icons/nexbooks.png",
+  "project": "https://github.com/DerKezorm/nexbooks",
+  "description": "Your e-books and audiobooks on your own server, to read and listen to in the browser. One container, SQLite, and your books stay plain files in your folders. The library is a shelf of spines, a shelf for each genre, with covers and a sortable list one switch away. One book holds all its editions: EPUB, AZW3 and MOBI of a book are one edition, and the e-book and the audiobook stand side by side, each with its own place. The reader opens EPUB, MOBI, AZW3 and PDF. The player plays an audiobook of many files as one, with chapters, speed and a sleep timer. Several people each have their own place, wish list and reading stack, and the operator sees neither progress nor history. Browse shelves by topic, best sellers and the gaps in your series, and every author has a page with all their works. With your own indexers and a download program nexbooks can fetch books: it judges every hit by author, title, volume, language and format, and files a book only if it is the one you wished. nexbooks comes with no indexers and no sources of books, and you are responsible for loading only content you may use. Kindle, OPDS, KOReader and Kobo (beta) connect as e-readers. A second factor is required from the start, passkeys are supported, and accounts come by invitation or through OpenID Connect (one-button setup for authentik). This is an early release: keep a backup and open an issue when something is wrong.",
+  "paths": [
+    {
+      "name": "Data (Container Path: /data)",
+      "host": "/mnt/cache/appdata/nexbooks",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Holds the SQLite database with accounts and the search index, covers, the key secret.key, backups and logs. Keep it on a local disk, not on a network share.",
+      "required": true
+    },
+    {
+      "name": "Books (Container Path: /books)",
+      "host": "/mnt/cache/books",
+      "container": "/books",
+      "mode": "ro",
+      "description": "Your e-books and audiobooks. In Settings, Libraries, make a library of a folder at or below /books. Read-only is enough to read and listen; set it to read/write to file fetched books here or to turn on tidying.",
+      "required": true
+    },
+    {
+      "name": "Downloads (Container Path: /downloads)",
+      "host": "",
+      "container": "/downloads",
+      "mode": "rw",
+      "description": "Optional, for fetching books: the folder where your download program (SABnzbd, qBittorrent ...) puts finished jobs. A path the program reports differently is mapped once in nexbooks.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8580",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Port you reach nexbooks at. Container port: 8000",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id that should own the files in /data and can read your books. 99 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id that should own the files in /data and can read your books. 100 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Time Zone",
+      "key": "TZ",
+      "value": "",
+      "description": "Time zone for timestamps in the log, for example Europe/Berlin. Leave blank for UTC. People's own time zones come from their browsers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup Code",
+      "key": "NEXBOOKS_SETUP_TOKEN",
+      "value": "",
+      "description": "The code the first account needs to become the operator. Leave blank: nexbooks makes a new one at every start until it is set up and writes it to the container log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Public URL",
+      "key": "NEXBOOKS_PUBLIC_URL",
+      "value": "",
+      "description": "The address people use to reach nexbooks, for example https://books.example.com when it sits behind a reverse proxy. Used for invitation links and the return address of OpenID Connect. Leave blank to take the address of the request; the same can be set later in the settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "NEXBOOKS_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Addresses or networks of your reverse proxies, comma separated, for example 172.16.0.0/12. Only their X-Forwarded-For and X-Forwarded-Proto (the rightmost value) are believed, so only they can tell nexbooks that a request came in over https; without it every sign-in seems to come from the proxy and the brake against password guessing cannot tell people apart.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Container Port (host networking only)",
+      "key": "NEXBOOKS_PORT",
+      "value": "",
+      "description": "Leave this empty unless you switched Network Type to Host. In bridge mode the WebUI Port above already does the job and setting this will break it, because the mapping still points at 8000. On host networking the port inside the container is the port on your server, so use this to move nexbooks off 8000 if something else is already there.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secret Key",
+      "key": "NEXBOOKS_SECRET_KEY",
+      "value": "",
+      "description": "Protects the server-side secrets (the OpenID Connect client secret, the mail password, the keys of indexers and download programs). Leave blank: nexbooks creates one on first start and keeps it in /data/secret.key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secure Cookie",
+      "key": "NEXBOOKS_COOKIE_SECURE",
+      "value": "auto",
+      "description": "auto marks the session cookie Secure when the request arrived over https, also behind a proxy listed under Trusted Proxies that sends X-Forwarded-Proto. Use on only if a proxy terminates TLS and forwards plain http without that header, and never if nexbooks should also be reachable over http, or nobody can sign in. off never marks it.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

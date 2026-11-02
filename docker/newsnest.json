@@ -1,0 +1,67 @@
+{
+  "name": "newsnest",
+  "repo": "lucifix/newsnest:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://hub.docker.com/r/lucifix/newsnest",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user 99:100",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/Lucifix/newsnest/main/newsnest/static/icons/icon-512.png",
+  "project": "https://github.com/Lucifix/newsnest",
+  "description": "NewsNest is a self-hosted news feed that learns what you care about. It gathers your RSS and Atom feeds (plus GitHub release feeds) into one calm stream, folds the same story from different outlets into a single card, and uses Claude to rank and summarise what matters to you against an interests file you write yourself. Likes, dislikes and opens shift what you see, a calibration mode shows why every story ranks where it does, and a swipe deck lets you rate a backlog with one thumb. Keyword watches, mute filters, full-text search, saved stories and a day-by-day archive are built in. Installable as a PWA, with light and dark themes. AI is optional: add an Anthropic API key for ranking and summaries, with a hard daily spending cap (default $0.50). Without a key everything still works and stories are shown newest first. First run: set a password below, then open the WebUI. The config folder is filled with an example config on first start. Everything else lives in one SQLite file in the data folder. Meant for your LAN or a VPN. Don't expose it to the internet without an authenticating reverse proxy in front.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/newsnest/config",
+      "container": "/config",
+      "mode": "rw",
+      "description": "config.yaml and your profile files. Filled from the example config on first start if empty.",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/newsnest/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The SQLite database.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "3095",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Host port for the web interface. The app listens on 8080 inside the container.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Password",
+      "key": "NEWSNEST_PASSWORD",
+      "value": "",
+      "description": "Login password for the web UI. Required: without one the app refuses all access.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Anthropic API key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "Optional. Enables ranking, summaries and weekly profile suggestions. Leave empty to run without AI (stories are shown newest first).",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,85 @@
+{
+  "name": "caddy-cloudflare",
+  "repo": "ghcr.io/rroller/caddy-cloudflare:2",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/rroller/caddy-cloudflare/pkgs/container/caddy-cloudflare",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--log-opt max-size=10m --log-opt max-file=3",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/docker-library/docs/master/caddy/logo.png",
+  "project": "https://github.com/rroller/caddy-cloudflare",
+  "description": "Caddy reverse proxy with the Cloudflare DNS module, built automatically from official Caddy images. Uses ghcr.io/rroller/caddy-cloudflare:2 for normal Unraid image updates. Before starting, create /mnt/user/appdata/caddy-cloudflare/Caddyfile as a regular file and add your Caddy configuration. For Cloudflare DNS challenges, set the masked CLOUDFLARE_API_TOKEN field and reference {env.CLOUDFLARE_API_TOKEN} in the Caddyfile. Use a token restricted to the required DNS zone with Zone Read and DNS Edit permissions. Keep the /data and /config paths persistent. No custom Caddy executable mount is needed. There is no administration web UI; visit the hostnames configured in your Caddyfile. Bridge mode defaults to host ports 8080 and 8443 to avoid Unraid management ports. If using standard external ports, forward TCP 80 to the configured HTTP host port and TCP 443 to the configured HTTPS host port; HTTP/3 additionally uses UDP 443. Alternatively assign a dedicated container IP and use ports 80 and 443. Adjust ports for your network; port mappings do not open router firewall rules.",
+  "paths": [
+    {
+      "name": "Caddyfile",
+      "host": "/mnt/cache/appdata/caddy-cloudflare/Caddyfile",
+      "container": "/etc/caddy/Caddyfile",
+      "mode": "ro",
+      "description": "Create this regular file before starting. Contains your Caddy configuration. Mounted read-only; edit it on the host.",
+      "required": true
+    },
+    {
+      "name": "Certificate Data",
+      "host": "/mnt/cache/appdata/caddy-cloudflare/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent certificates, private keys and ACME account data. Back up and keep private.",
+      "required": true
+    },
+    {
+      "name": "Caddy State",
+      "host": "/mnt/cache/appdata/caddy-cloudflare/config",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Persistent Caddy configuration state.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "HTTP Port",
+      "host": "8080",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "HTTP listener and redirects. Defaults to 8080 to avoid Unraid management ports.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTPS Port",
+      "host": "8443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "HTTPS listener. Defaults to 8443 to avoid Unraid management ports.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTP/3 Port",
+      "host": "8443",
+      "container": "443",
+      "protocol": "udp",
+      "description": "Optional HTTP/3 listener. Use the same host port as HTTPS.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Cloudflare API Token",
+      "key": "CLOUDFLARE_API_TOKEN",
+      "value": "",
+      "description": "Required when using Cloudflare DNS challenges. Use a scoped token with Zone Read and DNS Edit permissions for your domain. Refer to it as {env.CLOUDFLARE_API_TOKEN} in the Caddyfile.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

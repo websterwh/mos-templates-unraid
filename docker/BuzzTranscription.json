@@ -1,0 +1,115 @@
+{
+  "name": "Buzz-Transcription",
+  "repo": "ghcr.io/stormavenger/buzz-unraid:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/StormAvenger/buzz-unraid/pkgs/container/buzz-unraid",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--runtime=nvidia --shm-size=1g",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5800]/",
+  "icon": "https://raw.githubusercontent.com/StormAvenger/buzz-unraid/main/icon.svg",
+  "project": "https://github.com/StormAvenger/buzz-unraid",
+  "description": "Transcribe audio and video with Buzz in your browser. Choose your Input folder and Output folder, then click Apply. Everything else is prefilled. After installation, click the Buzz icon and choose WebUI. In Buzz, click + and open your recordings from /input; transcripts and subtitles are saved to /output. Requires the Unraid NVIDIA Driver plugin with a working NVIDIA GPU. Settings, downloaded models, and browser uploads are saved automatically. For use on your local network or VPN.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/buzz-transcription",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Stores settings, history, and downloaded models in a dedicated folder. Existing installations should keep their current mapping.",
+      "required": true
+    },
+    {
+      "name": "Input folder",
+      "host": "/mnt/cache/transcription-input",
+      "container": "/input",
+      "mode": "ro",
+      "description": "Choose the folder containing your audio or video files. In Buzz, click + and open /input. Originals stay unchanged.",
+      "required": true
+    },
+    {
+      "name": "Browser uploads",
+      "host": "/mnt/cache/transcription-uploads",
+      "container": "/uploads",
+      "mode": "rw",
+      "description": "Stores files sent with the Upload files button. The default is ready to use.",
+      "required": true
+    },
+    {
+      "name": "Output folder",
+      "host": "/mnt/cache/transcriptions",
+      "container": "/output",
+      "mode": "rw",
+      "description": "Choose where Buzz saves transcripts and subtitles. Buzz saves them here automatically.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "8088",
+      "container": "5800",
+      "protocol": "tcp",
+      "description": "The browser port is prefilled. Change it only if another app uses it.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "NVIDIA GPU",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "all",
+      "description": "Uses all NVIDIA GPUs by default. Change this only to select a specific GPU.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA capabilities",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,utility",
+      "description": "GPU computation and diagnostics; desktop rendering uses software.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "User ID",
+      "key": "USER_ID",
+      "value": "500",
+      "description": "Unraid nobody user; match the owner of your writable folders.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Group ID",
+      "key": "GROUP_ID",
+      "value": "500",
+      "description": "Unraid users group.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "File permission mask",
+      "key": "UMASK",
+      "value": "0002",
+      "description": "New files are writable by the users group.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Reduce GPU memory",
+      "key": "BUZZ_REDUCE_GPU_MEMORY",
+      "value": "true",
+      "description": "Enable INT8 inference; the container adapts it to Pascal GPUs.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

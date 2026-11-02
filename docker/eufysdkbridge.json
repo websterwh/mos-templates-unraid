@@ -5,7 +5,7 @@
     "Home Automation"
   ],
   "registry": "https://github.com/mega-yfue/ha-eufy-sdk-bridge/pkgs/container/ha-eufy-sdk-bridge",
-  "network": "bridge",
+  "network": "host",
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:3000]",
   "icon": "https://raw.githubusercontent.com/Tursko/unraid-templates/refs/heads/main/templates/icons/ha-eufy-sdk-bridge.png",
   "project": "https://github.com/mega-yfue/ha-eufy-sdk-bridge",
-  "description": "Eufy SDK Bridge (mega-yfue) is a container that exposes the `eufy-sdk` to the frontend of your choice. It was released alongside mega-yfue's SDK and Home Assistant addon as part of their Home Assistant integration. It ships with go2rtc bundled, so live camera video is available over RTSP, WebRTC, MSE, or HLS with nothing else to install. Note: This is a brand new SDK, built to replace eufy-security-ws. Container tags: `:latest` and `:dev`.",
+  "description": "Eufy SDK Bridge (mega-yfue) is a container that exposes the `eufy-sdk` to the frontend of your choice. It was released alongside mega-yfue's SDK and Home Assistant addon as part of their Home Assistant integration. It ships with go2rtc bundled, so live camera video is available over RTSP, WebRTC, MSE, or HLS with nothing else to install. Note: This is a brand new SDK, built to replace eufy-security-ws. Container tags: `:latest` and `:dev`. Default ports: - 3000 (TCP): bridge control (WebSocket API, video feed, snapshots). Clients connect to this port. - 1984 (TCP): go2rtc API and web UI, useful for testing streams. - 8554 (TCP): go2rtc RTSP. Clients pull live video from this port. - 8555 (TCP and UDP): go2rtc WebRTC. Network modes: - Host (default, recommended): all four ports bind directly on your server. Change the control port with Bridge Port; Host Port and the go2rtc port fields are ignored. Make sure nothing else on the server already uses 1984, 8554, or 8555. - Bridge: choose the control port with Host Port. If you change Bridge Port, also change Host Port's container port to match; otherwise leave Bridge Port at 3000. Keep the RTSP Port mapping at 8554 or live video will fail with \"connection refused\". The go2rtc UI/API port can be remapped freely. The WebRTC ports should stay at 8555, and are only needed if you use the bridge's go2rtc for WebRTC directly.",
   "paths": [
     {
       "name": "Host Path",
@@ -31,12 +31,56 @@
       "host": "3000",
       "container": "3000",
       "protocol": "tcp",
-      "description": "Host Port",
-      "required": true,
+      "description": "Host port mapped to the bridge's control port (container port 3000). Only used with Bridge networking; ignored in Host mode, where Bridge Port sets the port instead.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RTSP Port",
+      "host": "8554",
+      "container": "8554",
+      "protocol": "tcp",
+      "description": "go2rtc RTSP. Clients pull live video from this port. Only used with Bridge networking. Keep the host port at 8554, since clients connect to 8554.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "go2rtc UI/API Port",
+      "host": "1984",
+      "container": "1984",
+      "protocol": "tcp",
+      "description": "go2rtc web UI and API, useful for testing streams. Only used with Bridge networking. The host port can be changed freely.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebRTC Port (TCP)",
+      "host": "8555",
+      "container": "8555",
+      "protocol": "tcp",
+      "description": "go2rtc WebRTC over TCP. Only used with Bridge networking, and only needed if you use the bridge's go2rtc for WebRTC directly. Keep the host port at 8555; WebRTC breaks if it is remapped.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebRTC Port (UDP)",
+      "host": "8555",
+      "container": "8555",
+      "protocol": "udp",
+      "description": "go2rtc WebRTC over UDP. Only used with Bridge networking, and only needed if you use the bridge's go2rtc for WebRTC directly. Keep the host port at 8555; WebRTC breaks if it is remapped.",
+      "required": false,
       "mask": false
     }
   ],
   "variables": [
+    {
+      "name": "Bridge Port",
+      "key": "BRIDGE_PORT",
+      "value": "3000",
+      "description": "Port the bridge listens on for control, video, and snapshots. In Host mode, this is the port clients connect to. In Bridge mode, it must match the Host Port's container port (3000 by default), so it's simplest to leave it at 3000 and change Host Port instead.",
+      "required": true,
+      "mask": false
+    },
     {
       "name": "EUFY_EMAIL",
       "key": "EUFY_EMAIL",

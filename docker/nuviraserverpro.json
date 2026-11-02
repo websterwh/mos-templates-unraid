@@ -1,0 +1,164 @@
+{
+  "name": "nuvira-server-pro",
+  "repo": "ghcr.io/nuvira-hub/nuvira-server-pro:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/orgs/nuvira-hub/packages/container/package/nuvira-server-pro",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --restart unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:21116]/console/",
+  "icon": "https://raw.githubusercontent.com/nuvira-hub/.github/main/assets/nuvira-server.png",
+  "project": "https://nuvirahub.dev/en/pricing/",
+  "description": "NuviraHub Pro server, for teams that support many computers with NuviraHub, the self-hosted remote desktop and remote support app. Everything in the open source server (signalling, relay, signed app updates, end-to-end encrypted sessions) plus: server address books shared by the team, accounts and roles, central rules for the devices, web console, two-factor authentication, single sign-on (OpenID Connect), session log and custom installers. Needs a NuviraHub Pro licence key (see nuvirahub.dev; free for members of the Founders Program). Without a key it works like the open source server. The app is the same for both servers.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/nuvira-server-pro",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, server certificate, address book key, and the app updates you publish to your devices (updates folder). Back up the whole folder.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Port (UDP)",
+      "host": "21116",
+      "container": "21116",
+      "protocol": "udp",
+      "description": "Signalling and relay (QUIC). Forward it on the router.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Port (TCP)",
+      "host": "21116",
+      "container": "21116",
+      "protocol": "tcp",
+      "description": "WebSocket fallback for networks that block UDP, app updates and the web console. Forward it on the router.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Licence key",
+      "key": "NUVIRA_LICENSE_KEY",
+      "value": "",
+      "description": "NuviraHub Pro licence key. Without it the Pro modules stay off (signalling and relay keep working).",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Admin user",
+      "key": "NUVIRA_ADMIN_USER",
+      "value": "admin",
+      "description": "First administrator, created only if no account exists yet.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "NUVIRA_ADMIN_PASSWORD",
+      "value": "",
+      "description": "At least 8 characters. Empty: a random password is written once to the log. Used only at the first start; lost password: docker exec nuvira-server-pro /nuvira-server reset-password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Session log days",
+      "key": "NUVIRA_SESSION_LOG_DAYS",
+      "value": "365",
+      "description": "Days the session log is kept.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "NUVIRA_PUBLIC_URL",
+      "value": "",
+      "description": "https:// address of the console from the browser (reverse proxy), e.g. https://console.example.com. Needed by single sign-on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO provider",
+      "key": "NUVIRA_OIDC_ISSUER",
+      "value": "",
+      "description": "OpenID Connect issuer, e.g. https://login.microsoftonline.com/TENANT-ID/v2.0 or https://accounts.google.com. Empty: no single sign-on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO client ID",
+      "key": "NUVIRA_OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Application (client) ID registered at the provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO client secret",
+      "key": "NUVIRA_OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Secret of that application.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SSO button name",
+      "key": "NUVIRA_OIDC_NAME",
+      "value": "SSO",
+      "description": "Shown as Sign in with NAME, e.g. Microsoft or Google.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO new accounts role",
+      "key": "NUVIRA_OIDC_ROLE",
+      "value": "technician",
+      "description": "technician or readonly.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO administrators group",
+      "key": "NUVIRA_OIDC_ADMIN_GROUP",
+      "value": "",
+      "description": "Value of the groups claim that makes an account administrator (Entra ID: object ID of the group).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "NUVIRA_LOG",
+      "value": "info",
+      "description": "debug, info or warn.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebSocket listen",
+      "key": "NUVIRA_WS_LISTEN",
+      "value": ":21116",
+      "description": "TCP address of the WebSocket fallback, the app updates and the console; off to disable it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Limits per address",
+      "key": "NUVIRA_RATE_LIMITS",
+      "value": "on",
+      "description": "Limits on registrations and connection requests per address (local addresses are always exempt); off to disable them.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

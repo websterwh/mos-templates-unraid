@@ -1,0 +1,206 @@
+{
+  "name": "Envoryx",
+  "repo": "ghcr.io/envoryx/envoryx:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/envoryx/envoryx/pkgs/container/envoryx",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]",
+  "icon": "https://raw.githubusercontent.com/envoryx/envoryx/main/deploy/unraid/envoryx.png",
+  "project": "https://github.com/envoryx/envoryx",
+  "description": "Envoryx - Docker-native development environments for Unraid. Manage complete development stacks (PHP, Node.js, Python, Go, Ruby, Java or .NET, web server, database, cache) per project from a modern web UI. Envoryx creates isolated Docker containers for every project automatically; you never edit compose files. Projects are stored in the \"development\" share and published on ports 20000-20999 by default. With the proxy ports mapped and DNS for the base domain set up, every project is also reachable as https://name.test through Envoryx's embedded reverse proxy and local certificate authority.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/envoryx",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Envoryx database, generated configuration and caches. Holds an SQLite database: prefer the pool path (e.g. /mnt/cache/appdata/envoryx) or enable exclusive access for the appdata share; /mnt/user works but goes through FUSE.",
+      "required": true
+    },
+    {
+      "name": "Projects",
+      "host": "/mnt/cache/development",
+      "container": "/projects",
+      "mode": "rw",
+      "description": "Root folder of all development projects. Each project gets its own sub-folder.",
+      "required": true
+    },
+    {
+      "name": "Backups",
+      "host": "",
+      "container": "/backups",
+      "mode": "rw",
+      "description": "Optional: folder for project backups, e.g. /mnt/user/backups/envoryx on the array. Leave empty to keep backups under /config/backups (appdata).",
+      "required": false
+    },
+    {
+      "name": "Docker socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Required: Envoryx creates the project containers through the Docker engine. See SECURITY.md for the socket-proxy alternative.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8787",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "Port of the Envoryx web interface.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Proxy HTTP port",
+      "host": "80",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Optional. Embedded reverse proxy: opens projects by domain (http://shop.test), which needs DNS for the base domain. Empty: projects open at the server's IP and their port. Unraid's own web UI usually has 80, so pick a free host port such as 8080; Envoryx detects the mapping.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSH port (IDE remote interpreter)",
+      "host": "2222",
+      "container": "2222",
+      "protocol": "tcp",
+      "description": "Embedded SSH server for PhpStorm/WebStorm/VS Code remote interpreters and SFTP into project containers. Optional.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Proxy HTTPS port",
+      "host": "443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "Optional. Embedded reverse proxy with certificates from Envoryx's local CA (https://shop.test). Unraid's own web UI usually has 443, so pick a free host port such as 8443.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id project files are owned by (99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id project files are owned by (100 = users).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Project port range start",
+      "key": "ENVORYX_PORT_RANGE_START",
+      "value": "20000",
+      "description": "First host port assigned to project web servers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Project port range end",
+      "key": "ENVORYX_PORT_RANGE_END",
+      "value": "20999",
+      "description": "Last host port assigned to project web servers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Project network range",
+      "key": "ENVORYX_NETWORK_POOL",
+      "value": "10.213.0.0/16",
+      "description": "IPv4 range each new project network gets a /24 of. off leaves it to Docker, whose default ranges run out after about 30 networks.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Host for project links (optional)",
+      "key": "ENVORYX_PUBLIC_HOST",
+      "value": "",
+      "description": "IP or host name browsers should use to open projects. Set this to the Unraid IP if Envoryx runs with its own IP (br0/macvlan) or behind a reverse proxy. Can also be changed in Envoryx's settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Projects host path (optional)",
+      "key": "ENVORYX_PROJECTS_HOST_PATH",
+      "value": "",
+      "description": "Only needed if auto-detection fails: the host path you mapped to /projects, e.g. /mnt/user/development.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Shutdown grace",
+      "key": "ENVORYX_SHUTDOWN_GRACE",
+      "value": "8s",
+      "description": "How long running project operations (image pulls, backups) may finish after a stop signal. Must stay below Unraid's Docker stop timeout (Settings &gt; Docker, default 10 s); raise both together if you want image pulls to survive an Envoryx update. With 'Stop projects with Envoryx' enabled in Settings &gt; General, the stop timeout must also cover stopping all projects (60 s or more).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Config host path (optional)",
+      "key": "ENVORYX_CONFIG_HOST_PATH",
+      "value": "",
+      "description": "Only needed if auto-detection fails: the host path you mapped to /config, e.g. /mnt/user/appdata/envoryx.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin user (optional)",
+      "key": "ENVORYX_ADMIN_USER",
+      "value": "",
+      "description": "Create the admin account automatically instead of via the setup page. Must be set together with the password.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password (optional)",
+      "key": "ENVORYX_ADMIN_PASSWORD",
+      "value": "",
+      "description": "At least 10 characters.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secret key (optional)",
+      "key": "ENVORYX_SECRET_KEY",
+      "value": "",
+      "description": "Key that encrypts the stored passwords and tokens: base64 of 32 bytes, e.g. from 'openssl rand -base64 32'. Leave empty to let Envoryx keep one in /config/secret.key; set here, it stays out of appdata backups. Keep a copy: without it, secrets can't be read back.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Previous secret key (optional)",
+      "key": "ENVORYX_SECRET_KEY_OLD",
+      "value": "",
+      "description": "Only for replacing the secret key: put the new key above and the current one here for one start. Envoryx re-encrypts everything with the new key; empty this field afterwards.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Project ports listen on",
+      "key": "ENVORYX_HOST_PORTS",
+      "value": "",
+      "description": "Where the project ports (databases, Mailpit, debuggers) listen: 'all' on every interface (the default when empty), 'local' only on the server itself (127.0.0.1), for a server reachable from the internet. The projects stay reachable through the proxy.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

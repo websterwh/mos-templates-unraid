@@ -1,0 +1,131 @@
+{
+  "name": "family-vault",
+  "repo": "ghcr.io/grimreaplkgh/family-vault:beta",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/GrimreapLKGH/family-vault/pkgs/container/family-vault",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user=99:100 --cap-drop=ALL --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/GrimreapLKGH/unraid-templates/main/family-vault-icon.svg",
+  "project": "https://github.com/GrimreapLKGH/unraid-templates",
+  "description": "Family Vault Beta: shared and private family photo libraries, invitations, albums, import metadata, and duplicate/blur review. Free storage is limited to 500 MB installation-wide. Optional Pro testing includes family trees, custom tags and local face matching. Paid activation and cloud backup are not available yet. Choose your own appdata and photo storage locations. Back up both before upgrades.",
+  "paths": [
+    {
+      "name": "Application data",
+      "host": "/mnt/cache/appdata/family-vault",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, thumbnails and local account-removal backups. Must be writable by UID 99 / GID 100.",
+      "required": true
+    },
+    {
+      "name": "Photo storage",
+      "host": "/mnt/cache/photos/family-vault",
+      "container": "/data/originals",
+      "mode": "rw",
+      "description": "Choose a dedicated writable folder on an array share, pool, Unassigned Device or share mounted in Unraid (e.g. /mnt/remotes/...). Map a host folder, not an SMB URL. Writable UID 99 / GID 100; must support normal file operations. Existing users: stop the container and move originals before changing this path. Back up originals separately from appdata.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web interface",
+      "host": "8999",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Application web port",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Application URL",
+      "key": "APP_URL",
+      "value": "",
+      "description": "Exact browser URL: e.g. https://familyvault.example.com through a proxy, or http://192.168.1.20:8999 on LAN. Used for cookies, invitations and origin checks.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Allow Pro testing",
+      "key": "PRO_PREVIEW_ALLOWED",
+      "value": "false",
+      "description": "Set true to enable the admin's local test switch. This is not a paid licence.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP host",
+      "key": "SMTP_HOST",
+      "value": "",
+      "description": "Optional SMTP server for email invitations. Without SMTP, copy invitation links manually.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP port",
+      "key": "SMTP_PORT",
+      "value": "587",
+      "description": "SMTP port",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP STARTTLS",
+      "key": "SMTP_TLS",
+      "value": "true",
+      "description": "Use STARTTLS when connecting to SMTP.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP sender",
+      "key": "SMTP_FROM",
+      "value": "",
+      "description": "Verified sender address at your SMTP provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP username",
+      "key": "SMTP_USERNAME",
+      "value": "",
+      "description": "SMTP login name",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP password",
+      "key": "SMTP_PASSWORD",
+      "value": "",
+      "description": "SMTP password; stored in the local Unraid template.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Protect first administrator setup",
+      "key": "SETUP_CODE_REQUIRED",
+      "value": "true",
+      "description": "Keep true. On fresh installs read /data/admin-setup-code through the server console. Existing accounts remain unchanged.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Import timezone",
+      "key": "APP_TIMEZONE",
+      "value": "Europe/London",
+      "description": "IANA timezone used for automatic upload album names, e.g. Europe/London or America/New_York.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

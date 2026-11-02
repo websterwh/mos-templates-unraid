@@ -12,7 +12,7 @@
   "extra_parameters": "--label app.frameleaf.manager.role=controller --security-opt no-new-privileges --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER",
   "post_parameters": null,
   "web_ui_url": "https://[IP]:[PORT:9443]",
-  "icon": "https://raw.githubusercontent.com/Frameleaf/frameleaf-app/main/design/frameleaf/brand-kit/frameleaf-app-icon.svg",
+  "icon": "https://raw.githubusercontent.com/Frameleaf/frameleaf-app/main/design/frameleaf/mark.png",
   "project": "https://github.com/Frameleaf/frameleaf-app",
   "description": "Install and manage a self-hosted Frameleaf photo and video library. Manager coordinates sibling services through the Docker socket. Encrypted recovery covers the database and configuration, not media originals. Before applying, create the storage folders and follow the linked setup guide for the storage mappings. Create the administrator from your home network on first open.",
   "paths": [
@@ -57,6 +57,14 @@
       "required": true
     },
     {
+      "name": "DockerMan templates",
+      "host": "/boot/config/plugins/dockerMan/templates-user",
+      "container": "/run/frameleaf-host/templates-user",
+      "mode": "rw",
+      "description": "Saves per-container templates so Frameleaf services can also be edited and recreated by Unraid DockerMan.",
+      "required": true
+    },
+    {
       "name": "Host mount information",
       "host": "/proc/1/mountinfo",
       "container": "/run/frameleaf-host/mountinfo",
@@ -77,7 +85,7 @@
       "host": "",
       "container": "/run/frameleaf-host/unraid-autostart",
       "mode": "rw",
-      "description": "Required for imports: select the existing unraid-autostart file beneath the exact DockerRootDir reported by docker info. Do not create a replacement or guess a pool path.",
+      "description": "Required for imports: select the existing unraid-autostart file in Docker's data folder, usually /var/lib/docker/unraid-autostart (check with docker info --format {{.DockerRootDir}}). Manager uses it so Immich cannot start again at boot. Do not point it at a file that does not exist; leave blank for a fresh install.",
       "required": false
     }
   ],
@@ -161,7 +169,7 @@
       "name": "Autostart controller path",
       "key": "MANAGER_UNRAID_AUTOSTART",
       "value": "",
-      "description": "Leave blank unless the autostart file above is mounted. For an import, set this to /run/frameleaf-host/unraid-autostart after selecting that existing host file.",
+      "description": "Leave blank. Manager finds the autostart file mounted above; set this only to override its in-container path.",
       "required": false,
       "mask": false
     }

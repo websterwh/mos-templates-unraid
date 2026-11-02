@@ -1,0 +1,99 @@
+{
+  "name": "brainnet-viewer-lan",
+  "repo": "mingruixia/brainnet-viewer:2.0.0-unraid.1",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://hub.docker.com/r/mingruixia/brainnet-viewer",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--init --read-only --tmpfs=/tmp:size=2g,mode=1777 --memory=16g --cpus=1 --pids-limit 512 --cap-drop=ALL --security-opt=no-new-privileges:true --stop-timeout=30",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:1031]/index.html",
+  "icon": "https://raw.githubusercontent.com/mingruixia/BrainNet-Viewer-Unraid/main/icons/brainnet-viewer.png",
+  "project": "https://github.com/mingruixia/BrainNet-Viewer",
+  "description": "BrainNet Viewer displays brain surfaces, networks, volumetric maps and atlas regions in a browser. Install this template and open WebUI over HTTP; no certificate or password is required by default. Each browser session has a separate process and workspace. Use this mode on a trusted LAN. HTTPS and password access are optional advanced settings. Save Scene downloads a portable ZIP; Export Figure downloads the image and JSON separately. CPU rendering is available without a GPU; NVIDIA acceleration is optional.",
+  "paths": [
+    {
+      "name": "Private server files (optional)",
+      "host": "",
+      "container": "/run/bnv-secrets",
+      "mode": "ro",
+      "description": "Leave empty for default HTTP/no-password mode. Optional read-only directory: server.crt/server.key for HTTPS; access_password.txt for password access. Files must be readable by UID 10001.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "1031",
+      "container": "1031",
+      "protocol": "tcp",
+      "description": "Host HTTP port; container port stays 1031.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "HTTP or HTTPS",
+      "key": "BNV_SCHEME",
+      "value": "http",
+      "description": "Default http needs no certificate. For https, configure the origin and mount server.crt/server.key.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Password access",
+      "key": "BNV_PASSWORD_AUTH",
+      "value": "off",
+      "description": "Default off opens directly. For on, mount access_password.txt (16-256 UTF-8 bytes).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public origin (optional)",
+      "key": "BNV_SERVER_ORIGIN",
+      "value": "",
+      "description": "Leave empty for automatic private-IP HTTP access. Required for HTTPS or a DNS name: http(s)://host:port without a path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Rendering backend",
+      "key": "BNV_RENDER_BACKEND",
+      "value": "auto",
+      "description": "auto uses an accessible GPU after a rendering probe, otherwise CPU. Device allocation is configured separately.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Maximum sessions",
+      "key": "BNV_MAX_SESSIONS",
+      "value": "4",
+      "description": "Maximum browser sessions (1-32); all share container CPU and memory limits.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Idle timeout (seconds)",
+      "key": "BNV_IDLE_SECONDS",
+      "value": "1800",
+      "description": "Idle lifetime (30-86400 seconds). Save Scene before the session ends.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Worker threads",
+      "key": "BNV_WORKER_THREADS",
+      "value": "2",
+      "description": "Scientific-library threads per worker (1-64), not a CPU quota.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

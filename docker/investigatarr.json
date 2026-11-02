@@ -1,0 +1,89 @@
+{
+  "name": "investigatarr",
+  "repo": "ghcr.io/p1zzm1ssile/investigatarr:latest",
+  "category": [
+    "Security"
+  ],
+  "registry": "https://github.com/p1zzm1ssile/Investigatarr/pkgs/container/investigatarr",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8088]/",
+  "icon": "https://raw.githubusercontent.com/p1zzm1ssile/Investigatarr/main/icon.png",
+  "project": "https://github.com/p1zzm1ssile/Investigatarr",
+  "description": "Checks your Unraid server's security and gives it a score out of 100, with a fix for every finding. Looks at management access (Telnet, HTTP, UPnP, SSH, FTP), passwords and password reuse, SMB and NFS shares, Docker containers, VMs and exposed services. Read-only by default: it mounts the host read-only and needs no Docker socket and no privileged mode. Optional cleanup lists old containers, unused appdata and empty shares and files, with Delete buttons and a 30-day recycle bin if you turn them on. Free forever: no paid tiers, no Pro account, no subscriptions.",
+  "paths": [
+    {
+      "name": "Host root (read-only)",
+      "host": "/",
+      "container": "/host",
+      "mode": "ro,rslave",
+      "description": "Your server's filesystem, mounted read-only so Investigatarr can read its settings. Do not make this writable.",
+      "required": true
+    },
+    {
+      "name": "Reports",
+      "host": "/mnt/cache/appdata/investigatarr",
+      "container": "/output",
+      "mode": "rw",
+      "description": "Where the report page and report.json are saved",
+      "required": true
+    },
+    {
+      "name": "Shares (for delete)",
+      "host": "",
+      "container": "/rw/mnt/user",
+      "mode": "rw",
+      "description": "Only needed for deleting. Set to /mnt/user to let Investigatarr move clutter to its recycle bin. Leave empty to stay read-only.",
+      "required": false
+    },
+    {
+      "name": "Docker socket (for delete)",
+      "host": "",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Only needed to remove old containers. Set to /var/run/docker.sock. Leave empty otherwise.",
+      "required": false
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Scan interval (hours)",
+      "key": "SCAN_INTERVAL_HOURS",
+      "value": "24",
+      "description": "Rescan every N hours. 0 runs once and stops.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web UI port",
+      "key": "WEBUI_PORT",
+      "value": "8088",
+      "description": "Port for the report page (host networking, so pick a free port)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow delete",
+      "key": "ALLOW_DELETE",
+      "value": "no",
+      "description": "yes shows Delete buttons in the Cleanup list. Deleted files go to a recycle bin first. Also needs the two mappings below.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Recycle bin days",
+      "key": "RECYCLE_DAYS",
+      "value": "30",
+      "description": "Days deleted files stay in the recycle bin before they are removed for good",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -9,12 +9,12 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--restart=on-failure",
+  "extra_parameters": "--restart=on-failure --stop-timeout=120 --memory=4g",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]",
   "icon": "https://raw.githubusercontent.com/Silo-Server/unraid-templates/main/icons/silo.png",
   "project": "https://github.com/Silo-Server/silo-server",
-  "description": "Silo is a self-hosted media server for your films and series. Point it at your media folders and stream to your devices - at home or away - with direct play, remuxing and hardware-accelerated transcoding handled automatically. A full-featured web client and admin interface ship with the server. An optional Jellyfin/Emby-compatible API lets you keep using clients you already own, such as Infuse, VidHub and Findroid. Household profiles give each member their own watch state and parental controls, and metadata is matched through installable plugins including TMDB and TVDB. IMPORTANT: Silo needs a PostgreSQL 18 database with the pgvector extension and Redis 6.2 or newer. Install the Silo-PostgreSQL template from this repository, then install any generic Redis container from Community Applications or use an existing Redis service. Set DATABASE_URL and REDIS_URL below to point at them. If you enable Unraid autostart, place Redis and Silo-PostgreSQL before Silo in Docker startup order. If Silo starts before either dependency is reachable, it exits and Docker restarts it with a growing delay until both are up. This relies on --restart=on-failure in Advanced View's Extra Parameters, so keep it there. Hardware transcoding is optional. For Intel or AMD, add --device=/dev/dri:/dev/dri to Advanced View's Extra Parameters, after --restart=on-failure, only when /dev/dri exists on the host. For NVIDIA, install the Unraid Nvidia-Driver plugin, add --runtime=nvidia to Advanced View's Extra Parameters after --restart=on-failure, and enter your GPU UUID in the NVIDIA GPU UUID field. Silo's automatic hardware detection will select NVENC.",
+  "description": "Silo is a self-hosted media server for your films and series. Point it at your media folders and stream to your devices - at home or away - with direct play, remuxing and hardware-accelerated transcoding handled automatically. A full-featured web client and admin interface ship with the server. An optional Jellyfin/Emby-compatible API lets you keep using clients you already own, such as Infuse, VidHub and Findroid. Household profiles give each member their own watch state and parental controls, and metadata is matched through installable plugins including TMDB and TVDB. The AIO image includes PostgreSQL 18 with pgvector and Redis, so a new installation needs only this container and a SECRET_KEY. Meilisearch is off by default. Advanced View lets you disable bundled Redis or enable Meilisearch, and set DATABASE_URL or REDIS_URL to use external services. PostgreSQL is disabled when DATABASE_URL is set. Meilisearch needs Redis and starts the bundled Redis when no external REDIS_URL is set, even if ENABLE_REDIS is false. Persistent state, including the bundled database, lives in /config. The default host path is /mnt/user/appdata/silo-aio. This is a fresh-install layout. An installation from the earlier template keeps its external database and appdata when it updates, but Silo then runs as PUID 911 unless set: add PUID 99 and PGID 100, or IDs that can read your media, before updating. Moving to the bundled database needs a data migration. See the README before updating an existing installation. Hardware transcoding is optional. For Intel or AMD, add --device=/dev/dri:/dev/dri to Advanced View's Extra Parameters, alongside the existing parameters, only when /dev/dri exists on the host. For NVIDIA, install the Unraid Nvidia-Driver plugin, add --runtime=nvidia to Advanced View's Extra Parameters alongside the existing parameters, and enter your GPU UUID in the NVIDIA GPU UUID field. Silo's automatic hardware detection will select NVENC.",
   "paths": [
     {
       "name": "Media Data",
@@ -26,18 +26,26 @@
     },
     {
       "name": "Appdata",
-      "host": "/mnt/cache/appdata/silo",
-      "container": "/var/lib/silo",
+      "host": "/mnt/cache/appdata/silo-aio",
+      "container": "/config",
       "mode": "rw",
-      "description": "All persistent Silo application data, including installed plugins and compatibility assets. Back this directory up together with PostgreSQL and SECRET_KEY.",
+      "description": "Persistent Silo state and bundled PostgreSQL, Redis, and Meilisearch data. Use a fresh directory for a new AIO installation. Back up this directory with the container stopped, and keep SECRET_KEY separately.",
       "required": true
     },
     {
       "name": "Transcode Scratch",
-      "host": "/tmp/silo-transcode",
+      "host": "/mnt/cache/appdata/silo-transcode",
       "container": "/tmp/silo-transcode",
       "mode": "rw",
-      "description": "Temporary transcode files. Defaults to /tmp, which is RAM on Unraid - this avoids unnecessary SSD wear. Point it at a cache-backed path instead if you have limited RAM.",
+      "description": "Temporary transcode files, stored outside docker.img. Choose fast local storage with room for active streams. You can use /tmp/silo-transcode on the host for RAM-backed storage if enough memory is available.",
+      "required": false
+    },
+    {
+      "name": "Download Artifacts",
+      "host": "/mnt/cache/appdata/silo-download-artifacts",
+      "container": "/tmp/silo-download-artifacts",
+      "mode": "rw",
+      "description": "Transcoded copies that Silo prepares for offline downloads. Only used when an administrator enables transcoded downloads; files can be large and are regenerated on demand, so you can leave this folder out of backups. Keep it mapped - otherwise the files are written inside docker.img. If playback.transcode_dir moves to another parent directory, update this mount or set download.artifact_dir to this mounted directory.",
       "required": false
     },
     {
@@ -98,16 +106,48 @@
     {
       "name": "DATABASE_URL",
       "key": "DATABASE_URL",
-      "value": "postgres://silo:YOUR-PASSWORD@YOUR-UNRAID-IP:5432/silo?sslmode=disable",
-      "description": "REQUIRED. Connection string for Silo-PostgreSQL, for example: postgres://silo:YOUR-PASSWORD@YOUR-UNRAID-IP:5432/silo?sslmode=disable. The password must match POSTGRES_PASSWORD. Replace YOUR-UNRAID-IP with your Unraid server's LAN IP address and percent-encode reserved characters in the password.",
-      "required": true,
-      "mask": false
+      "value": "",
+      "description": "Optional external PostgreSQL 18 database with pgvector. Leave blank to use bundled PostgreSQL. Setting a URL disables bundled PostgreSQL; it does not migrate any data. Use a reachable host address, not a Docker service name on the default bridge.",
+      "required": false,
+      "mask": true
     },
     {
       "name": "REDIS_URL",
       "key": "REDIS_URL",
-      "value": "redis://YOUR-UNRAID-IP:6379",
-      "description": "REQUIRED. Connection string for Redis 6.2 or newer. Install any generic Redis container from Community Applications or use an existing Redis service, then replace YOUR-UNRAID-IP with its reachable address.",
+      "value": "",
+      "description": "Optional external Redis 6.2 or newer. Leave blank to use the bundled Redis when enabled. Setting a URL disables bundled Redis and takes precedence over ENABLE_REDIS. Use a reachable host address on the default bridge.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "ENABLE_REDIS",
+      "key": "ENABLE_REDIS",
+      "value": "true",
+      "description": "Start bundled Redis for Watch Party and shared state. Set false to disable it when no feature needs Redis. Meilisearch requires Redis and enables the bundle even when this is false, unless REDIS_URL points to an external Redis.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ENABLE_MEILISEARCH",
+      "key": "ENABLE_MEILISEARCH",
+      "value": "false",
+      "description": "Start bundled Meilisearch for search. Off by default: PostgreSQL handles search. Enabling it also starts bundled Redis unless REDIS_URL is set. Set false to stop bundled Meilisearch and return its managed search configuration to PostgreSQL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID for Silo and its application files. Defaults to Unraid's nobody user. Choose an ID that can read your media. Bundled services use their own accounts.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for Silo and its application files. Defaults to Unraid's users group. Choose a group that can read your media.",
       "required": true,
       "mask": false
     },
@@ -122,8 +162,8 @@
     {
       "name": "POSTGRES_TUNE",
       "key": "POSTGRES_TUNE",
-      "value": "auto",
-      "description": "Automatically tune database connection settings based on available host memory.",
+      "value": "",
+      "description": "Leave blank for automatic tuning of bundled PostgreSQL only, with a 50 percent memory budget. External PostgreSQL is not tuned by default. Set auto only to explicitly allow tuning of an external server, or off to disable all tuning.",
       "required": false,
       "mask": false
     },
@@ -131,7 +171,7 @@
       "name": "NVIDIA GPU UUID",
       "key": "NVIDIA_VISIBLE_DEVICES",
       "value": "",
-      "description": "Optional NVIDIA hardware transcoding. Install the Unraid Nvidia-Driver plugin, copy a GPU UUID from its settings into this field (or use 'all'), and add --runtime=nvidia to Advanced View's Extra Parameters after --restart=on-failure. Leave blank when NVIDIA is not used.",
+      "description": "Optional NVIDIA hardware transcoding. Install the Unraid Nvidia-Driver plugin, copy a GPU UUID from its settings into this field (or use 'all'), and add --runtime=nvidia to Advanced View's Extra Parameters alongside the existing parameters. Leave blank when NVIDIA is not used.",
       "required": false,
       "mask": false
     },

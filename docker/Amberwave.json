@@ -1,0 +1,116 @@
+{
+  "name": "Amberwave",
+  "repo": "ghcr.io/lfrank95/amberwave-aio:beta",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/lfrank95/amberwave/pkgs/container/amberwave-aio",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout=60 --security-opt no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/lfrank95/amberwave/main/templates/amberwave.png",
+  "project": "https://github.com/lfrank95/amberwave",
+  "description": "Amberwave is a self-hosted music server for people who care about their collection and how it sounds \u2013 without subscription and without cloud. - Library based on MusicBrainz: multiple artists per album, editions, credits, artist pages - Web app / PWA for phone and desktop, streaming from anywhere via Cloudflare Tunnel (no open ports), live transcoding to Opus/AAC - Remote control between devices - Windows client with bit-perfect output (WASAPI exclusive, ASIO), output routing and VST3 effects - Built-in tube, transformer and tape saturation and room sound - Family accounts; the music folder stays read-only until you allow writing in the app All-in-one: MariaDB 11.8 LTS is included, no second container needed. Set your music folder and an admin user name and password below, start, open the WebUI and log in. Public beta.",
+  "paths": [
+    {
+      "name": "Music",
+      "host": "/mnt/cache/music",
+      "container": "/musik",
+      "mode": "rw",
+      "description": "Your music collection. Amberwave only reads it until you allow writing under Settings \u203a Library (for renaming and tagging). Set the access mode to read-only for hard protection.",
+      "required": true
+    },
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/amberwave",
+      "container": "/appdata",
+      "mode": "rw",
+      "description": "Database, covers, artist images and backups. Keep it on the cache SSD.",
+      "required": true
+    },
+    {
+      "name": "Downloads",
+      "host": "",
+      "container": "/downloads",
+      "mode": "rw",
+      "description": "Optional: folder with finished music downloads from SABnzbd or Tidarr (e.g. /mnt/user/downloads/complete/music) for automatic import.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "9950",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Port for the web app, the Windows client and the phones.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTPS port (home network)",
+      "host": "8443",
+      "container": "8443",
+      "protocol": "tcp",
+      "description": "Direct HTTPS access in your home network with your own certificate (Settings \u203a Access &amp; network). No port forwarding needed.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Admin user name",
+      "key": "ADMIN_BENUTZER",
+      "value": "",
+      "description": "Only needed for the very first setup: creates the first admin account (3\u201350 characters: letters, digits, . _ -). Clearing this field afterwards is recommended \u2013 the account keeps working. Leave empty to create the account on the setup page in the browser instead.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "ADMIN_PASSWORT",
+      "value": "",
+      "description": "Only needed for the very first setup (at least 8 characters). Clearing this field after your first login is recommended \u2013 the account keeps working. Change the password later in Amberwave under Profile.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Admin e-mail",
+      "key": "ADMIN_EMAIL",
+      "value": "",
+      "description": "Optional e-mail address of the admin (password reset, notices).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID Amberwave and its database run as (Unraid: 99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID (Unraid: 100 = users).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database memory",
+      "key": "DB_PUFFER",
+      "value": "512M",
+      "description": "Memory MariaDB keeps for data and indexes. 1G or more for libraries with 100,000+ tracks.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

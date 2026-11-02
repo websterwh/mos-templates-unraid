@@ -1,0 +1,139 @@
+{
+  "name": "My-Audiobook-Collection",
+  "repo": "starf0x/my-audiobook-collection:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://hub.docker.com/r/starf0x/my-audiobook-collection",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8523]/",
+  "icon": "https://raw.githubusercontent.com/Starf0x/my-audiobook-collection/main/public/icon-128.png",
+  "project": null,
+  "description": "Browse and play your audiobook collection, organised as Genre / Author / (Series) / Book. Reads MP3 metadata, fills gaps from the Google Books API and remembers the playback position per user.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/my-audiobook-collection",
+      "container": "/data",
+      "mode": "rw",
+      "description": null,
+      "required": true
+    },
+    {
+      "name": "Import folder",
+      "host": "",
+      "container": "/import",
+      "mode": "rw",
+      "description": "Where new audiobooks arrive, to file with Import",
+      "required": false
+    },
+    {
+      "name": "Audiobooks",
+      "host": "/mnt/cache/Audiobooks",
+      "container": "/audiobooks",
+      "mode": "rw",
+      "description": null,
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8523",
+      "container": "8523",
+      "protocol": "tcp",
+      "description": null,
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Admin user",
+      "key": "ADMIN_USER",
+      "value": "",
+      "description": "The name the administrator signs in with. Set this together with the password: with both set, the listening page is shut to everybody else until you approve their account. Leave both empty for an install nobody has to sign in to.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "description": "The administrator&apos;s password, used with the admin user above. It guards everything that changes the collection, and with an admin user set it is also what shuts the listening page to people you have not approved. This is the only place it is set.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Google Books API key",
+      "key": "GOOGLE_API_KEY",
+      "value": "",
+      "description": "Used to look up missing metadata. This is the only place the key is set.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Google country",
+      "key": "GOOGLE_COUNTRY",
+      "value": "US",
+      "description": "Which country's Google Books catalogue to answer from. Series data belongs to a country's catalogue, and US has the most of it. Two letters.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Home Assistant token",
+      "key": "HA_TOKEN",
+      "value": "",
+      "description": "Set this to make the Home Assistant addresses ask for it. Leave empty and they answer anyone on your network, like the listening page does.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Music Assistant token",
+      "key": "MA_TOKEN",
+      "value": "",
+      "description": "Set this to let Music Assistant read the collection: in MA add an Audiobookshelf server, give it this address, your listener name as the username, and this token as the password. Leave empty and none of that is reachable at all.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Base URL",
+      "key": "BASE_URL",
+      "value": "",
+      "description": "Only needed behind a reverse proxy: the address other machines reach this app on, such as https://books.example.com. The URLs handed to Home Assistant and to media players are built from it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "User ID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user the app writes as. 99 is nobody on Unraid, which owns your shares \u2014 leave it, or folders it creates belong to root and you cannot write in them.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Group ID",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group the app writes as. 100 is users on Unraid.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "File mode mask",
+      "key": "UMASK",
+      "value": "000",
+      "description": "000 makes the folders and files it creates writable by everyone on the share, which is what Unraid shares normally are \u2014 and it is also what makes them world-writable, so 022 is the safer answer wherever your share is not shared with everybody anyway. If the app cannot become PUID:PGID it now stops rather than creating root-owned folders; ALLOW_ROOT=1 starts it anyway.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

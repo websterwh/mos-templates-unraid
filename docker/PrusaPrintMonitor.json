@@ -1,0 +1,139 @@
+{
+  "name": "Prusa-Print-Monitor",
+  "repo": "ghcr.io/jbat66/prusa-print-monitor:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/jbat66/Prusa-Print-Monitor/pkgs/container/prusa-print-monitor",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8085]/",
+  "icon": "https://raw.githubusercontent.com/jbat66/Prusa-Print-Monitor/main/assets/app-icon.png",
+  "project": "https://github.com/jbat66/Prusa-Print-Monitor",
+  "description": "PrusaLink status dashboard with compact, mobile and across-the-room layouts. Change PRINTER_URL and API_KEY before starting. Optional browser alerts require a selected MP3 in the writable Sounds Folder at /sounds and clicking Enable sounds. Optional RTSP/HTTP camera is converted by FFmpeg. Keep this dashboard on your trusted LAN; it has no login.",
+  "paths": [
+    {
+      "name": "Sounds Folder",
+      "host": "/mnt/cache/appdata/prusa-print-monitor/sounds",
+      "container": "/sounds",
+      "mode": "rw",
+      "description": "Writable host folder. At startup the four bundled MP3s are copied here only when missing; existing files are preserved. The app uses this folder as /sounds. Change this host folder when storing sounds elsewhere.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web interface port",
+      "host": "8085",
+      "container": "8085",
+      "protocol": "tcp",
+      "description": "Host port for the web dashboard. Change if 8085 is already used.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Printer status URL",
+      "key": "PRINTER_URL",
+      "value": "http://X.X.X.X/api/v1/status",
+      "description": "REQUIRED: Replace X.X.X.X with your printer IP address. Keep /api/v1/status.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "API user",
+      "key": "API_USER",
+      "value": "maker",
+      "description": "PrusaLink HTTP Digest username. Default: maker.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "API key",
+      "key": "API_KEY",
+      "value": "PUT-KEY-HERE",
+      "description": "REQUIRED: Sign in at connect.prusa3d.com, select your printer, open Settings, then API keys / PrusaLink. Copy the PrusaLink API key (local password), not the separate Prusa Connect cloud API key. If missing, enable PrusaLink and generate/reset its password on the printer under Settings &gt; Network &gt; PrusaLink, then copy it here. Default username: maker; older PrusaLink installations use their configured username/password.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Printer refresh seconds",
+      "key": "REFRESH_SECONDS",
+      "value": "60",
+      "description": "Seconds between printer polls. Positive integer; default 60.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Enable alerts",
+      "key": "ALERT",
+      "value": "false",
+      "description": "Set true to enable browser alerts. You MUST supply a readable selected MP3 in Sounds Folder; bundled files are installed automatically. Click Enable sounds in each browser.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Enable camera",
+      "key": "CAMERA",
+      "value": "false",
+      "description": "Set true to allow camera viewing. You MUST supply your camera stream URL using CAMERA_URL. Toggle the feed in the web interface.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Camera stream URL",
+      "key": "CAMERA_URL",
+      "value": "rtsp://x.x.x.x/live",
+      "description": "Replace this example with your actual RTSP or HTTP camera stream URL. Used only when CAMERA=true. Credentials stay on the server.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Alert repeat seconds",
+      "key": "ALERT_REPEAT_SECONDS",
+      "value": "60",
+      "description": "Repeat unacknowledged alerts at this interval. Positive integer.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Printer request timeout",
+      "key": "REQUEST_TIMEOUT_SECONDS",
+      "value": "10",
+      "description": "Maximum seconds for a printer request. Positive integer.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "America/Denver",
+      "description": "Container timezone. Estimated finish and last updated are displayed in each browser's local timezone.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Default Layout",
+      "key": "DEFAULT_LAYOUT",
+      "value": "desktop",
+      "description": "Initial layout for non-mobile devices: desktop, compact, mobile, or large (Across the room). Phones and tablets always start in Mobile. Manual layout selection remains available. Reload the page after changing this setting.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Sound File",
+      "key": "SOUND_FILE",
+      "value": "/mnt/user/appdata/prusa-print-monitor/sounds/AlarmSoundEffect.mp3",
+      "description": "Select the alert MP3 by host path or filename. Default: AlarmSoundEffect.mp3. Other bundled choices: ClockChimes.mp3, Cuckoo.mp3, RedAlert.mp3. The filename is resolved inside Sounds Folder at /sounds; update both entries when moving the folder. Existing files are never overwritten.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

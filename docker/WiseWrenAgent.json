@@ -1,0 +1,121 @@
+{
+  "name": "Wise-Wren-Agent",
+  "repo": "ghcr.io/ferdinand99/wise-wren-agent:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/Ferdinand99/Wise-Wren/pkgs/container/wise-wren-agent",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/Ferdinand99/Wise-Wren/main/assets/brand/wren-icon.png",
+  "project": "https://hedgerow.tools/Wise-Wren/",
+  "description": "The agent for Wise Wren: it runs on each server Wren keeps up to date. It connects out to your Wise Wren server (no ports are opened), reports what runs on this server, and carries out the updates and rollbacks someone approved in Wren, with a snapshot first and a health check after. ROOT-EQUIVALENT: this container gets the Docker socket, and access to the Docker socket is root access to the whole server. It also runs as root and mounts Unraid's /boot/config so it can update template containers the way Unraid does. Only install it if you trust your Wise Wren server and everyone who can sign in to it as editor or admin, and keep its token secret. What limits it: Wren can never send a command line, only ask for an approved update of a named target. The agent re-checks every job against Docker and its own agent.toml (in the Config folder): which folders it may touch (roots) and, with allow/deny, which containers and stacks may be updated at all. Without , every target may be updated once someone approves it in Wren. Setup: in Wren, Servers, Add server; copy the token into WW_AGENT_TOKEN and Wren's address into WW_SERVER_URL. Keep the paths as they are: every folder Wren touches must be mounted at the same path inside the agent. If your appdata pool isn't called cache, add its /mnt/POOL/appdata at the same path. Snapshots are rollback points, not backups.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/wren-agent",
+      "container": "/config",
+      "mode": "rw",
+      "description": "agent.toml (optional): roots, allow/deny and script stacks. See docs/agent.md in the Wise Wren repository.",
+      "required": true
+    },
+    {
+      "name": "Docker socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Root-equivalent: the agent reads and recreates containers through it.",
+      "required": true
+    },
+    {
+      "name": "Appdata (share)",
+      "host": "/mnt/cache/appdata",
+      "container": "/mnt/user/appdata",
+      "mode": "rw",
+      "description": "Same path inside and outside: Compose folders and the data Wren snapshots.",
+      "required": true
+    },
+    {
+      "name": "Appdata (pool)",
+      "host": "/mnt/cache/appdata",
+      "container": "/mnt/cache/appdata",
+      "mode": "rw",
+      "description": "Same path: the share's real pool, so snapshots are fast reflink copies. Change both sides if your pool has another name.",
+      "required": true
+    },
+    {
+      "name": "Unraid config",
+      "host": "/boot/config",
+      "container": "/boot/config",
+      "mode": "rw",
+      "description": "Same path: Unraid's container templates and Compose Manager projects, for updating template containers the way Unraid does.",
+      "required": true
+    },
+    {
+      "name": "Unraid web scripts",
+      "host": "/usr/local/emhttp",
+      "container": "/usr/local/emhttp",
+      "mode": "ro",
+      "description": "Same path, read-only: Unraid's update_container script.",
+      "required": true
+    },
+    {
+      "name": "Unraid state",
+      "host": "/var/local/emhttp",
+      "container": "/var/local/emhttp",
+      "mode": "rw",
+      "description": "Same path: Unraid's update status, kept in sync after an update.",
+      "required": true
+    },
+    {
+      "name": "Docker data",
+      "host": "/var/lib/docker",
+      "container": "/var/lib/docker",
+      "mode": "rw",
+      "description": "Same path: what Unraid's scripts read about images and containers.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "WW_SERVER_URL",
+      "key": "WW_SERVER_URL",
+      "value": "",
+      "description": "Your Wise Wren server's address, e.g. http://192.168.1.10:3003.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "WW_AGENT_TOKEN",
+      "key": "WW_AGENT_TOKEN",
+      "value": "",
+      "description": "This server's agent token (wwa_...), shown once in Wren under Servers when you add the server or make a new token.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Oslo",
+      "description": "Time zone for log timestamps.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RUST_LOG",
+      "key": "RUST_LOG",
+      "value": "info",
+      "description": "Log level filter.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

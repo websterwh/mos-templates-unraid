@@ -1,107 +1,122 @@
 {
   "name": "automatic-ripping-machine",
-  "repo": "1337server/automatic-ripping-machine:latest",
+  "repo": "automaticrippingmachine/automatic-ripping-machine:latest",
   "category": [
-    "Backup"
+    "Media"
   ],
-  "registry": "https://github.com/automatic-ripping-machine/automatic-ripping-machine",
+  "registry": "https://hub.docker.com/r/automaticrippingmachine/automatic-ripping-machine",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": true,
-  "extra_parameters": "--runtime=nvidia --gpus all --device /dev/sr0 --device /dev/sg1",
+  "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]/",
-  "icon": "https://raw.githubusercontent.com/automatic-ripping-machine/automatic-ripping-machine/main/favicon.ico",
+  "icon": "https://raw.githubusercontent.com/W3LFARe/unraid_templates/main/automatic-ripping-machine/arm40nw.png",
   "project": "https://github.com/automatic-ripping-machine/automatic-ripping-machine",
-  "description": "Insert an optical disc (Blu-ray, DVD, CD) and checks to see if it's audio, video (Movie or TV), or data, then rips it. See: https://b3n.org/automatic-ripping-machine use lsscsi -g on root of Unraid to get info for --device for cd/dvd/bluray drive for handbrake presets https://handbrake.fr/docs/en/latest/technical/official-presets.html https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/Building-ARM-docker-image-from-source https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/Docker-Troubleshooting",
+  "description": "Insert an optical disc (Blu-ray, DVD, CD) and checks to see if it's audio, video (Movie or TV), or data, then rips it. See: https://b3n.org/automatic-ripping-machine Run 'lsscsi -g' on the Unraid terminal to find both the block device (/dev/srX) and SCSI generic device (/dev/sgX) for your optical drive. For NVIDIA GPU hardware transcoding, add '--runtime=nvidia' to Extra Parameters and set your GPU UUID in NVIDIA_VISIBLE_DEVICES (under Advanced View). HandBrake presets: https://handbrake.fr/docs/en/latest/technical/official-presets.html Docker Wiki: https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/Docker Docker Troubleshooting: https://github.com/automatic-ripping-machine/automatic-ripping-machine/wiki/Docker-Troubleshooting",
   "paths": [
     {
-      "name": "appdata",
+      "name": "Appdata (ARM Home)",
       "host": "/mnt/cache/appdata/ARM/",
       "container": "/home/arm",
       "mode": "rw",
-      "description": null,
-      "required": false
+      "description": "ARM user home directory",
+      "required": true
     },
     {
-      "name": "Host Path 2",
+      "name": "Music Path",
       "host": "/mnt/cache/appdata/ARM/Music",
       "container": "/home/arm/Music",
       "mode": "rw",
-      "description": null,
-      "required": false
+      "description": "Storage location for ripped audio CDs",
+      "required": true
     },
     {
-      "name": "Host Path 3",
+      "name": "Config Path",
       "host": "/mnt/cache/appdata/ARM/config",
       "container": "/etc/arm/config",
       "mode": "rw",
-      "description": null,
-      "required": false
+      "description": "Storage location for ARM configuration files (arm.yaml, apprise.yaml, etc.)",
+      "required": true
     },
     {
-      "name": "Host Path 4",
+      "name": "Logs Path",
       "host": "/mnt/cache/appdata/ARM/logs",
       "container": "/home/arm/logs",
       "mode": "rw",
-      "description": null,
-      "required": false
+      "description": "Storage location for ARM log files",
+      "required": true
     },
     {
-      "name": "Host Path 5",
+      "name": "Media Path",
       "host": "/mnt/cache/appdata/ARM/media",
       "container": "/home/arm/media",
       "mode": "rw",
-      "description": null,
-      "required": false
+      "description": "Storage location for raw and transcoded video rips (Movies/TV)",
+      "required": true
     }
   ],
   "ports": [
     {
-      "name": "Webserver port",
-      "host": "8088",
+      "name": "WebUI Port",
+      "host": "8080",
       "container": "8080",
       "protocol": "tcp",
-      "description": null,
-      "required": false,
+      "description": "WebUI port for Automatic Ripping Machine",
+      "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "NVIDIA_DRIVER_CAPABILITIES",
-      "key": "NVIDIA_DRIVER_CAPABILITIES",
-      "value": "all",
-      "description": null,
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "NVIDIA_VISIBLE_DEVICES",
-      "key": "NVIDIA_VISIBLE_DEVICES",
-      "value": "GPU-9152780a-a0e6-3877-b6fd-01ec4b6c22be",
-      "description": null,
-      "required": false,
-      "mask": false
-    },
-    {
       "name": "PUID",
       "key": "ARM_UID",
-      "value": "1001",
-      "description": null,
+      "value": "1000",
+      "description": "User ID for ARM inside the container (default 1000)",
       "required": false,
       "mask": false
     },
     {
       "name": "PGID",
       "key": "ARM_GID",
-      "value": "1001",
-      "description": null,
+      "value": "1000",
+      "description": "Group ID for ARM inside the container (default 1000)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA_DRIVER_CAPABILITIES",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "all",
+      "description": "Optional: For NVIDIA NVENC hardware transcoding (also add '--runtime=nvidia' to Extra Parameters)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA_VISIBLE_DEVICES",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "",
+      "description": "Optional: Enter your NVIDIA GPU UUID (e.g. GPU-xxxx) for hardware transcoding (also add '--runtime=nvidia' to Extra Parameters)",
       "required": false,
       "mask": false
     }
   ],
-  "devices": [],
+  "devices": [
+    {
+      "name": "Optical Drive (Block Device)",
+      "host": "/dev/sr0",
+      "container": "/dev/sr0",
+      "description": "Optical drive block device (run 'lsscsi -g' in Unraid terminal to find your drive's /dev/srX path)",
+      "required": true
+    },
+    {
+      "name": "Optical Drive (SCSI Generic Device)",
+      "host": "/dev/sg0",
+      "container": "/dev/sg0",
+      "description": "Optical drive SCSI generic device required by MakeMKV (run 'lsscsi -g' in Unraid terminal to find your drive's /dev/sgX path)",
+      "required": true
+    }
+  ],
   "labels": []
 }

@@ -1,0 +1,121 @@
+{
+  "name": "movienight-transfer",
+  "repo": "ghcr.io/gorillaink/movienight-transfer:1.0.0",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://ghcr.io/gorillaink/movienight-transfer",
+  "network": "movienight-net",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user %PUID%:%PGID%",
+  "post_parameters": null,
+  "web_ui_url": null,
+  "icon": "https://i.imgur.com/bKepNrG.png",
+  "project": "https://github.com/movienight/movienight",
+  "description": "MovieNight Transfer Engine for downloading and managing torrents.",
+  "paths": [
+    {
+      "name": "State Path",
+      "host": "",
+      "container": "/state",
+      "mode": "rw",
+      "description": "Path to transfer engine state files (resume data)",
+      "required": true
+    },
+    {
+      "name": "Quarantine Path",
+      "host": "",
+      "container": "/data/quarantine",
+      "mode": "rw",
+      "description": "Path for quarantined files. The ONLY path the engine writes to.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Engine Secret",
+      "key": "MOVIENIGHT_ENGINE_SECRET",
+      "value": "",
+      "description": "Shared secret authenticating every call to the transfer engine, REQUIRED. Generate with: openssl rand -hex 32. It must match the value in the movienight template.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Transfer Port",
+      "key": "TRANSFER_PORT",
+      "value": "8080",
+      "description": "Port of the transfer engine API",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Quarantine Path (env)",
+      "key": "TRANSFER_QUARANTINE_PATH",
+      "value": "/data/quarantine",
+      "description": "Internal path of the quarantine inside the container",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "State File",
+      "key": "TRANSFER_STATE_PATH",
+      "value": "/state/transfer_state.json",
+      "description": "Internal path of the resume state file inside the container",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exploration Max Bytes",
+      "key": "TRANSFER_EXPLORATION_MAX_BYTES",
+      "value": "2097152",
+      "description": "Byte budget of a metadata exploration (2 Mio by default)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exploration Max Seconds",
+      "key": "TRANSFER_EXPLORATION_MAX_SECONDS",
+      "value": "30",
+      "description": "Time budget of a metadata exploration, in seconds",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Watchdog Interval",
+      "key": "TRANSFER_WATCHDOG_INTERVAL",
+      "value": "5",
+      "description": "Seconds between two lease expiry checks",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Checkpoint Interval",
+      "key": "TRANSFER_CHECKPOINT_INTERVAL",
+      "value": "60",
+      "description": "Seconds between two durable state checkpoints",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "UID of the container user. Match the owner of the state and quarantine paths.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "GID of the container user. Match the group of the state and quarantine paths.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

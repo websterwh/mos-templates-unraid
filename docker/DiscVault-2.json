@@ -1,0 +1,219 @@
+{
+  "name": "DiscVault",
+  "repo": "ghcr.io/helmerznl/discvault-launcher:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/helmerzNL/DiscVault-Launcher/pkgs/container/discvault-launcher",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]",
+  "icon": "https://raw.githubusercontent.com/helmerzNL/unraid-community-apps/main/icons/discvault.png",
+  "project": "https://github.com/helmerzNL/DiscVault",
+  "description": "English: DiscVault is a self-hosted manager for your 4K UHD, Blu-ray and DVD collection: barcode scanning, metadata lookup, posters, watchlist, users and groups, passkey sign-in, backup and restore, and an MCP endpoint for AI assistants. It needs a PostgreSQL database, so this template installs the DiscVault launcher: one container that creates and updates the whole stack (PostgreSQL, API, worker and MCP) through the Docker socket and serves it on one port. Mounting the Docker socket gives the launcher control over Docker on your server. Passkeys only work on an https address with a domain name: put a reverse proxy in front of it and fill in RP_ID and RP_ORIGINS. Nederlands: DiscVault is een zelf te hosten beheerder voor je 4K UHD-, Blu-ray- en dvd-collectie: barcodes scannen, metadata opzoeken, posters, kijklijst, gebruikers en groepen, inloggen met passkeys, back-up en terugzetten, en een MCP-eindpunt voor AI-assistenten. Het heeft een PostgreSQL-database nodig, dus deze template installeert de DiscVault-launcher: een container die de hele stack (PostgreSQL, API, worker en MCP) via de Docker-socket aanmaakt en bijwerkt en op een poort aanbiedt. De Docker-socket geeft de launcher controle over Docker op je server. Passkeys werken alleen op een https-adres met een domeinnaam: zet er een reverse proxy voor en vul RP_ID en RP_ORIGINS in.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/discvault",
+      "container": "/data",
+      "mode": "rw",
+      "description": "DiscVault data: posters, profiles, backups. / DiscVault-gegevens: posters, profielen, back-ups.",
+      "required": true
+    },
+    {
+      "name": "Launcher config",
+      "host": "/mnt/cache/appdata/discvault-launcher",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Launcher state, the generated Compose file, generated secrets and boot logs. / Status van de launcher, gegenereerde secrets en logboeken.",
+      "required": true
+    },
+    {
+      "name": "Docker socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Required so the launcher can create and update the DiscVault stack. Mounting the Docker socket gives this container control over Docker on your server, which is how the launcher manages the stack. Only install it if you trust the launcher image. / Het koppelen van de Docker-socket geeft deze container controle over Docker op je server; zo beheert de launcher de stack.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "6080",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Port of the DiscVault web interface; the launcher proxies it to the app (and /mcp to the MCP server). / Poort van de webinterface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Release channel",
+      "key": "DISCVAULT_CHANNEL",
+      "value": "latest",
+      "description": "Which DiscVault release to run: latest (production), beta, auto (the channel built into this launcher image) or manual (the image below). / Welke DiscVault-release draait.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "DiscVault image (manual channel only)",
+      "key": "DISCVAULT_IMAGE",
+      "value": "auto",
+      "description": "Only used when the release channel is manual: a tag such as v26.10.17 or a full image reference; digest pinning is supported (ghcr.io/helmerznl/discvault:beta@sha256:DIGEST) and turns automatic updates off. / Alleen bij kanaal manual.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "App data on the host",
+      "key": "DISCVAULT_DATA_DIR_HOST",
+      "value": "/mnt/user/appdata/discvault",
+      "description": "The same folder as App data above, as the Docker host sees it; it must be identical. / Dezelfde map als App data, zoals de Docker-host hem ziet; moet identiek zijn.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL data on the host",
+      "key": "DISCVAULT_POSTGRES_DATA_DIR_HOST",
+      "value": "/mnt/user/appdata/discvault-postgres",
+      "description": "Folder for the PostgreSQL data. Use a folder of its own: PostgreSQL only reads the password when it first initialises it. / Map voor de PostgreSQL-gegevens; gebruik een eigen map.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "Europe/Amsterdam",
+      "description": "Container and stack timezone; change it to yours. / Tijdzone van de container en de stack.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Passkey domain (RP_ID)",
+      "key": "RP_ID",
+      "value": "",
+      "description": "The domain DiscVault is opened on, without scheme or port, for example vault.example.com. Empty means localhost, which only works on the server itself. Passkeys are bound to it. / Het domein waarop DiscVault wordt geopend.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey addresses (RP_ORIGINS)",
+      "key": "RP_ORIGINS",
+      "value": "",
+      "description": "The full address(es) in the browser, comma separated, for example https://vault.example.com. Empty means http://localhost:6080. / Het volledige adres in de browser.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey name (RP_NAME)",
+      "key": "RP_NAME",
+      "value": "DiscVault",
+      "description": "The name your browser shows with a passkey. / De naam die je browser bij een passkey toont.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Password sign-in",
+      "key": "LEGACY_AUTH_ENABLED",
+      "value": "false",
+      "description": "Opt-in password and two-step verification sign-in; passkeys remain the recommended method. An existing install also has to enable it in Users and roles with a fresh passkey. / Inloggen met wachtwoord naast passkeys.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL password",
+      "key": "POSTGRES_PASSWORD",
+      "value": "",
+      "description": "Optional, stable. Empty: the launcher makes one in /config/stack.env on the first start. It only takes effect when the PostgreSQL folder is first initialised.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "JWT secret",
+      "key": "JWT_SECRET",
+      "value": "",
+      "description": "Optional, stable signing secret. Empty: the launcher makes one in /config/stack.env on the first start. Never change it afterwards.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Key encryption key",
+      "key": "DISCVAULT_NEXT_KEY_ENCRYPTION_KEY",
+      "value": "",
+      "description": "Optional separate key for the MovieVault credentials stored in PostgreSQL. Empty derives them from the JWT secret. Setting it on an existing install makes stored credentials unreadable, so set it before first use.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Compose project name",
+      "key": "DISCVAULT_PROJECT_NAME",
+      "value": "discvault_stack",
+      "description": "Name of the Docker Compose project of the managed stack. Give every parallel install its own value.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Stack network",
+      "key": "DISCVAULT_NETWORK",
+      "value": "discvault-stack",
+      "description": "Docker network of the managed stack. Give every parallel install its own value.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Always recreate stack",
+      "key": "DISCVAULT_ALWAYS_RECREATE_STACK",
+      "value": "false",
+      "description": "Recreate the stack at every start after pulling the images. For troubleshooting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Check health SHA after deploy",
+      "key": "DISCVAULT_CHECK_HEALTH_SHA",
+      "value": "true",
+      "description": "Verify the revision reported by /api/next/health against the deployed image and fail the start on a mismatch.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Resync PostgreSQL password",
+      "key": "DISCVAULT_POSTGRES_SYNC_PASSWORD",
+      "value": "false",
+      "description": "When PostgreSQL rejects the password, run ALTER USER to make it match the launcher configuration. This writes to your database; leave off unless you know the configured password is the one you want.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin dedup execution",
+      "key": "DISCVAULT_ADMIN_DEDUP_EXECUTE_ENABLED",
+      "value": "false",
+      "description": "Enables the destructive duplicate merge in the admin area. Keep off unless you reviewed the matching and report workflow.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Boot log retention",
+      "key": "DISCVAULT_BOOT_LOG_RETENTION",
+      "value": "50",
+      "description": "How many launcher boot logs to keep in /config/logs.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Rollout lock timeout (seconds)",
+      "key": "DISCVAULT_ROLLOUT_LOCK_TIMEOUT",
+      "value": "300",
+      "description": "How long the launcher waits for the rollout lock before the start fails, to avoid update races.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

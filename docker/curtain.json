@@ -1,0 +1,227 @@
+{
+  "name": "curtain",
+  "repo": "ggarden/curtain:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://hub.docker.com/r/ggarden/curtain",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--read-only --cap-drop=ALL --security-opt=no-new-privileges",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:1939]/",
+  "icon": "https://raw.githubusercontent.com/ggardenhire/curtain/main/client/public/curtain.png",
+  "project": "https://github.com/ggardenhire/curtain",
+  "description": "curtain is a public-facing, read-only dashboard for your Unraid server. It shows visitors a curated, admin-approved view: live metrics (CPU load, memory, uptime, disk), a storage breakdown pie, quick links to your public services, and optionally posters for the three most recently added movies. SECURITY: curtain is intentionally UNAUTHENTICATED - treat everything it serves as public. It is read-only by design (no write/control endpoints), reads only the specific env vars you set (an allowlist - it never enumerates the environment), and sees only the host paths you bind-mount READ-ONLY. Run it non-root with no added capabilities (this template does). Only mount what you are comfortable exposing, and do not expose it to the internet without a reverse proxy you trust.",
+  "paths": [
+    {
+      "name": "Movies (host path)",
+      "host": "/mnt/cache/data/media/movies",
+      "container": "/data/movies",
+      "mode": "ro",
+      "description": "Your movie library, mounted READ-ONLY. Backs the Storage 'Movies' wedge and 'Recently Added'.",
+      "required": false
+    },
+    {
+      "name": "Shows (host path)",
+      "host": "/mnt/cache/data/media/shows",
+      "container": "/data/shows",
+      "mode": "ro",
+      "description": "Your TV library, mounted READ-ONLY. Backs the Storage 'Shows' wedge.",
+      "required": false
+    },
+    {
+      "name": "Photos (host path)",
+      "host": "",
+      "container": "/data/photos",
+      "mode": "ro",
+      "description": "Optional photo library, mounted READ-ONLY (used only if you add a matching Storage 3 entry).",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "1939",
+      "container": "1939",
+      "protocol": "tcp",
+      "description": "Port the dashboard is served on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Server Name",
+      "key": "SERVER_NAME",
+      "value": "curtain",
+      "description": "Dashboard title, rendered as typed.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Contact URL",
+      "key": "CONTACT_URL",
+      "value": "",
+      "description": "Optional footer link to your site/portfolio. Must be http(s); invalid URLs are dropped.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Contact Label",
+      "key": "CONTACT_LABEL",
+      "value": "",
+      "description": "Optional text for the contact link.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Disk Path",
+      "key": "DISK_PATH",
+      "value": "/data/movies",
+      "description": "In-container path whose filesystem total/free drives the Disk metric and the pie's Free/Other. Point it at one of the mounted paths below.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Movies Path (Posters)",
+      "key": "MOVIES_PATH",
+      "value": "/data/movies",
+      "description": "In-container path to the movie library used for the 'Recently Added' posters. Leave as /data/movies to reuse the Movies mount below; unset to disable the feature. Update 'TMDB API Key' to pull posters from TMDB.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TMDB API Key",
+      "key": "TMDB_API_KEY",
+      "value": "",
+      "description": "Optional. Used server-side only (never sent to the browser) to fetch a poster when a movie has no local poster image. Leave blank to use local posters only.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Storage 1 Name",
+      "key": "STORAGE_1_NAME",
+      "value": "Movies",
+      "description": "Label for storage wedge 1.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Storage 1 Path",
+      "key": "STORAGE_1_PATH",
+      "value": "/data/movies",
+      "description": "In-container path measured for wedge 1 (matches the Movies mount).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Storage 2 Name",
+      "key": "STORAGE_2_NAME",
+      "value": "Shows",
+      "description": "Label for storage wedge 2.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Storage 2 Path",
+      "key": "STORAGE_2_PATH",
+      "value": "/data/shows",
+      "description": "In-container path measured for wedge 2 (matches the Shows mount).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Storage 3 Name",
+      "key": "STORAGE_3_NAME",
+      "value": "",
+      "description": "Label for storage wedge 3 (optional).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Storage 3 Path",
+      "key": "STORAGE_3_PATH",
+      "value": "",
+      "description": "In-container path measured for wedge 3 (optional; add a matching mount).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 1 Label",
+      "key": "LINK_1_LABEL",
+      "value": "",
+      "description": "Quick link 1 text (e.g. Plex).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 1 URL",
+      "key": "LINK_1_URL",
+      "value": "",
+      "description": "Quick link 1 URL. Must be http(s).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 1 Icon",
+      "key": "LINK_1_ICON",
+      "value": "",
+      "description": "Quick link 1 icon. Local /logos/plex.png etc., or an external http(s) image URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 2 Label",
+      "key": "LINK_2_LABEL",
+      "value": "",
+      "description": "Quick link 2 text.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 2 URL",
+      "key": "LINK_2_URL",
+      "value": "",
+      "description": "Quick link 2 URL. Must be http(s).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 2 Icon",
+      "key": "LINK_2_ICON",
+      "value": "",
+      "description": "Quick link 2 icon. Local /logos/*.png, or an external http(s) image URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 3 Label",
+      "key": "LINK_3_LABEL",
+      "value": "",
+      "description": "Quick link 3 text.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 3 URL",
+      "key": "LINK_3_URL",
+      "value": "",
+      "description": "Quick link 3 URL. Must be http(s).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Link 3 Icon",
+      "key": "LINK_3_ICON",
+      "value": "",
+      "description": "Quick link 3 icon. Local /logos/*.png, or an external http(s) image URL.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

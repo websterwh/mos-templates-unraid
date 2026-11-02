@@ -1,0 +1,1347 @@
+{
+  "name": "BookshelfNG",
+  "repo": "ghcr.io/snapetech-org/chaptarrng:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://ghcr.io/snapetech-org/chaptarrng",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --stop-timeout=30600",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]/",
+  "icon": "https://raw.githubusercontent.com/snapetech-org/chaptarrng/main/Logo/512.png",
+  "project": "https://github.com/snapetech-org/chaptarrng",
+  "description": "ChaptarrNG keeps the BookshelfNG Unraid app identity, appdata, media mounts, and port while migrating the existing library on first startup.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/bookshelfng",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Persistent BookshelfNG database, settings, and logs.",
+      "required": false
+    },
+    {
+      "name": "Media",
+      "host": "/mnt/cache/media",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Ebook and audiobook library root.",
+      "required": false
+    },
+    {
+      "name": "Downloads",
+      "host": "/mnt/cache/downloads",
+      "container": "/download",
+      "mode": "rw",
+      "description": "Downloads shared with the configured download client.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "8787",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "Web UI Port for the standalone web interface.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "BookshelfNG migration and rollback supervisor",
+      "key": "CHAPTARR_BOOKSHELF_COMPATIBILITY",
+      "value": "true",
+      "description": "Enable the automatic first-start migration with health checks and rollback.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BookshelfNG migration timing",
+      "key": "BOOKSHELFNG_MIGRATION_MODE",
+      "value": "automatic",
+      "description": "Set automatic to migrate on first start, manual or ask to defer, or retry after a clean rollback and a successful source preview.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID for files created by this service.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for files created by this service.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Etc/UTC",
+      "description": "Time zone used by this service.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf instance name",
+      "key": "BOOKSHELF__APP__INSTANCENAME",
+      "value": "",
+      "description": "Optional legacy Bookshelf instance name override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf theme",
+      "key": "BOOKSHELF__APP__THEME",
+      "value": "",
+      "description": "Optional legacy Bookshelf theme override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf launch browser",
+      "key": "BOOKSHELF__APP__LAUNCHBROWSER",
+      "value": "",
+      "description": "Optional legacy Bookshelf launch browser override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf API key",
+      "key": "BOOKSHELF__AUTH__APIKEY",
+      "value": "",
+      "description": "Optional legacy Bookshelf API key override.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Bookshelf authentication enabled",
+      "key": "BOOKSHELF__AUTH__ENABLED",
+      "value": "",
+      "description": "Optional legacy Bookshelf authentication enabled override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf authentication method",
+      "key": "BOOKSHELF__AUTH__METHOD",
+      "value": "",
+      "description": "Optional legacy Bookshelf authentication method override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf authentication requirement",
+      "key": "BOOKSHELF__AUTH__REQUIRED",
+      "value": "",
+      "description": "Optional legacy Bookshelf authentication requirement override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf trust CGNAT client addresses",
+      "key": "BOOKSHELF__AUTH__TRUSTCGNATIPADDRESSES",
+      "value": "",
+      "description": "Optional legacy Bookshelf trust CGNAT client addresses override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf requests per minute",
+      "key": "BOOKSHELF__SERVER__REQUESTSPERMINUTE",
+      "value": "",
+      "description": "Optional legacy Bookshelf requests per minute override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf trusted proxies",
+      "key": "BOOKSHELF__SERVER__TRUSTEDPROXIES",
+      "value": "",
+      "description": "Optional legacy Bookshelf trusted proxies override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf allowed origins",
+      "key": "BOOKSHELF__SERVER__ALLOWEDORIGINS",
+      "value": "",
+      "description": "Optional legacy Bookshelf allowed origins override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf maximum request body size",
+      "key": "BOOKSHELF__SERVER__MAXREQUESTBODYSIZE",
+      "value": "",
+      "description": "Optional legacy Bookshelf maximum request body size override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf log level",
+      "key": "BOOKSHELF__LOG__LEVEL",
+      "value": "",
+      "description": "Optional legacy Bookshelf log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf log rotation count",
+      "key": "BOOKSHELF__LOG__ROTATE",
+      "value": "",
+      "description": "Optional legacy Bookshelf log rotation count override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf SQL logging",
+      "key": "BOOKSHELF__LOG__SQL",
+      "value": "",
+      "description": "Optional legacy Bookshelf SQL logging override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf console log level",
+      "key": "BOOKSHELF__LOG__CONSOLELEVEL",
+      "value": "",
+      "description": "Optional legacy Bookshelf console log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf syslog server",
+      "key": "BOOKSHELF__LOG__SYSLOGSERVER",
+      "value": "",
+      "description": "Optional legacy Bookshelf syslog server override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf syslog port",
+      "key": "BOOKSHELF__LOG__SYSLOGPORT",
+      "value": "",
+      "description": "Optional legacy Bookshelf syslog port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf syslog level",
+      "key": "BOOKSHELF__LOG__SYSLOGLEVEL",
+      "value": "",
+      "description": "Optional legacy Bookshelf syslog level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf update mechanism",
+      "key": "BOOKSHELF__UPDATE__MECHANISM",
+      "value": "",
+      "description": "Optional legacy Bookshelf update mechanism override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf automatic updates",
+      "key": "BOOKSHELF__UPDATE__AUTOMATICALLY",
+      "value": "",
+      "description": "Optional legacy Bookshelf automatic updates override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf update script path",
+      "key": "BOOKSHELF__UPDATE__SCRIPTPATH",
+      "value": "",
+      "description": "Optional legacy Bookshelf update script path override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf update branch",
+      "key": "BOOKSHELF__UPDATE__BRANCH",
+      "value": "",
+      "description": "Optional legacy Bookshelf update branch override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr instance name",
+      "key": "AUDIOARR__APP__INSTANCENAME",
+      "value": "",
+      "description": "Optional legacy Audioarr instance name override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr theme",
+      "key": "AUDIOARR__APP__THEME",
+      "value": "",
+      "description": "Optional legacy Audioarr theme override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr launch browser",
+      "key": "AUDIOARR__APP__LAUNCHBROWSER",
+      "value": "",
+      "description": "Optional legacy Audioarr launch browser override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr API key",
+      "key": "AUDIOARR__AUTH__APIKEY",
+      "value": "",
+      "description": "Optional legacy Audioarr API key override.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Audioarr authentication enabled",
+      "key": "AUDIOARR__AUTH__ENABLED",
+      "value": "",
+      "description": "Optional legacy Audioarr authentication enabled override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr authentication method",
+      "key": "AUDIOARR__AUTH__METHOD",
+      "value": "",
+      "description": "Optional legacy Audioarr authentication method override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr authentication requirement",
+      "key": "AUDIOARR__AUTH__REQUIRED",
+      "value": "",
+      "description": "Optional legacy Audioarr authentication requirement override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr trust CGNAT client addresses",
+      "key": "AUDIOARR__AUTH__TRUSTCGNATIPADDRESSES",
+      "value": "",
+      "description": "Optional legacy Audioarr trust CGNAT client addresses override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr requests per minute",
+      "key": "AUDIOARR__SERVER__REQUESTSPERMINUTE",
+      "value": "",
+      "description": "Optional legacy Audioarr requests per minute override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr trusted proxies",
+      "key": "AUDIOARR__SERVER__TRUSTEDPROXIES",
+      "value": "",
+      "description": "Optional legacy Audioarr trusted proxies override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr allowed origins",
+      "key": "AUDIOARR__SERVER__ALLOWEDORIGINS",
+      "value": "",
+      "description": "Optional legacy Audioarr allowed origins override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr maximum request body size",
+      "key": "AUDIOARR__SERVER__MAXREQUESTBODYSIZE",
+      "value": "",
+      "description": "Optional legacy Audioarr maximum request body size override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr log level",
+      "key": "AUDIOARR__LOG__LEVEL",
+      "value": "",
+      "description": "Optional legacy Audioarr log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr log rotation count",
+      "key": "AUDIOARR__LOG__ROTATE",
+      "value": "",
+      "description": "Optional legacy Audioarr log rotation count override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr SQL logging",
+      "key": "AUDIOARR__LOG__SQL",
+      "value": "",
+      "description": "Optional legacy Audioarr SQL logging override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr console log level",
+      "key": "AUDIOARR__LOG__CONSOLELEVEL",
+      "value": "",
+      "description": "Optional legacy Audioarr console log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr syslog server",
+      "key": "AUDIOARR__LOG__SYSLOGSERVER",
+      "value": "",
+      "description": "Optional legacy Audioarr syslog server override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr syslog port",
+      "key": "AUDIOARR__LOG__SYSLOGPORT",
+      "value": "",
+      "description": "Optional legacy Audioarr syslog port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr syslog level",
+      "key": "AUDIOARR__LOG__SYSLOGLEVEL",
+      "value": "",
+      "description": "Optional legacy Audioarr syslog level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr update mechanism",
+      "key": "AUDIOARR__UPDATE__MECHANISM",
+      "value": "",
+      "description": "Optional legacy Audioarr update mechanism override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr automatic updates",
+      "key": "AUDIOARR__UPDATE__AUTOMATICALLY",
+      "value": "",
+      "description": "Optional legacy Audioarr automatic updates override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr update script path",
+      "key": "AUDIOARR__UPDATE__SCRIPTPATH",
+      "value": "",
+      "description": "Optional legacy Audioarr update script path override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr update branch",
+      "key": "AUDIOARR__UPDATE__BRANCH",
+      "value": "",
+      "description": "Optional legacy Audioarr update branch override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr instance name",
+      "key": "READARR__APP__INSTANCENAME",
+      "value": "",
+      "description": "Optional legacy Readarr instance name override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr theme",
+      "key": "READARR__APP__THEME",
+      "value": "",
+      "description": "Optional legacy Readarr theme override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr launch browser",
+      "key": "READARR__APP__LAUNCHBROWSER",
+      "value": "",
+      "description": "Optional legacy Readarr launch browser override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr API key",
+      "key": "READARR__AUTH__APIKEY",
+      "value": "",
+      "description": "Optional legacy Readarr API key override.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Readarr authentication enabled",
+      "key": "READARR__AUTH__ENABLED",
+      "value": "",
+      "description": "Optional legacy Readarr authentication enabled override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr authentication method",
+      "key": "READARR__AUTH__METHOD",
+      "value": "",
+      "description": "Optional legacy Readarr authentication method override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr authentication requirement",
+      "key": "READARR__AUTH__REQUIRED",
+      "value": "",
+      "description": "Optional legacy Readarr authentication requirement override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr trust CGNAT client addresses",
+      "key": "READARR__AUTH__TRUSTCGNATIPADDRESSES",
+      "value": "",
+      "description": "Optional legacy Readarr trust CGNAT client addresses override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr requests per minute",
+      "key": "READARR__SERVER__REQUESTSPERMINUTE",
+      "value": "",
+      "description": "Optional legacy Readarr requests per minute override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr trusted proxies",
+      "key": "READARR__SERVER__TRUSTEDPROXIES",
+      "value": "",
+      "description": "Optional legacy Readarr trusted proxies override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr allowed origins",
+      "key": "READARR__SERVER__ALLOWEDORIGINS",
+      "value": "",
+      "description": "Optional legacy Readarr allowed origins override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr maximum request body size",
+      "key": "READARR__SERVER__MAXREQUESTBODYSIZE",
+      "value": "",
+      "description": "Optional legacy Readarr maximum request body size override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr log level",
+      "key": "READARR__LOG__LEVEL",
+      "value": "",
+      "description": "Optional legacy Readarr log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr log rotation count",
+      "key": "READARR__LOG__ROTATE",
+      "value": "",
+      "description": "Optional legacy Readarr log rotation count override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr SQL logging",
+      "key": "READARR__LOG__SQL",
+      "value": "",
+      "description": "Optional legacy Readarr SQL logging override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr console log level",
+      "key": "READARR__LOG__CONSOLELEVEL",
+      "value": "",
+      "description": "Optional legacy Readarr console log level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr syslog server",
+      "key": "READARR__LOG__SYSLOGSERVER",
+      "value": "",
+      "description": "Optional legacy Readarr syslog server override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr syslog port",
+      "key": "READARR__LOG__SYSLOGPORT",
+      "value": "",
+      "description": "Optional legacy Readarr syslog port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr syslog level",
+      "key": "READARR__LOG__SYSLOGLEVEL",
+      "value": "",
+      "description": "Optional legacy Readarr syslog level override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr update mechanism",
+      "key": "READARR__UPDATE__MECHANISM",
+      "value": "",
+      "description": "Optional legacy Readarr update mechanism override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr automatic updates",
+      "key": "READARR__UPDATE__AUTOMATICALLY",
+      "value": "",
+      "description": "Optional legacy Readarr automatic updates override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr update script path",
+      "key": "READARR__UPDATE__SCRIPTPATH",
+      "value": "",
+      "description": "Optional legacy Readarr update script path override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr update branch",
+      "key": "READARR__UPDATE__BRANCH",
+      "value": "",
+      "description": "Optional legacy Readarr update branch override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HARDCOVER",
+      "key": "HARDCOVER",
+      "value": "true",
+      "description": "Preserve the native Hardcover mode used by the prior Unraid template; set false only if the old service used the softcover image.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HARDCOVER_NATIVE",
+      "key": "HARDCOVER_NATIVE",
+      "value": "true",
+      "description": "Preserve native Hardcover provider IDs unless the prior service explicitly set this false.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HARDCOVER_AUTH",
+      "key": "HARDCOVER_AUTH",
+      "value": "",
+      "description": "Personal Hardcover API token. Existing settings and environment values are retained.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Hardcover API key",
+      "key": "HARDCOVER_API_KEY",
+      "value": "",
+      "description": "Optional legacy Hardcover API key. Keep the prior value if configured.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Hardcover API URL",
+      "key": "HARDCOVER_API_URL",
+      "value": "",
+      "description": "Optional custom Hardcover API endpoint. Keep the prior value if configured.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hardcover Apify token",
+      "key": "HARDCOVER_APIFY_TOKEN",
+      "value": "",
+      "description": "Optional Apify token used by the legacy Goodreads provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Goodreads Apify actor",
+      "key": "HARDCOVER_APIFY_GOODREADS_ACTOR",
+      "value": "",
+      "description": "Optional Goodreads Apify actor override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Goodreads Apify input template",
+      "key": "HARDCOVER_APIFY_GOODREADS_INPUT_TEMPLATE",
+      "value": "",
+      "description": "Optional Goodreads Apify input template override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow API key query parameter",
+      "key": "BOOKSHELF_ALLOW_API_KEY_QUERY",
+      "value": "",
+      "description": "Keep the existing API-key query-string policy when configured.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Diagnostics enabled",
+      "key": "BOOKSHELF_DIAGNOSTICS_ENABLED",
+      "value": "",
+      "description": "Preserve the existing opt-in diagnostics setting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Diagnostics authorization token",
+      "key": "BOOKSHELF_DIAGNOSTICS_AUTH_TOKEN",
+      "value": "",
+      "description": "Preserve the existing diagnostics token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Diagnostics OTLP endpoint",
+      "key": "BOOKSHELF_DIAGNOSTICS_OTLP_ENDPOINT",
+      "value": "",
+      "description": "Preserve the configured diagnostics collector endpoint.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Metadata source overrides",
+      "key": "BOOKSHELF_METADATA_SOURCES",
+      "value": "",
+      "description": "Preserve the configured metadata source selection.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Google Books API key",
+      "key": "GOOGLE_BOOKS_API_KEY",
+      "value": "",
+      "description": "Preserve the optional Google Books metadata provider credential.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Europeana API key",
+      "key": "EUROPEANA_API_KEY",
+      "value": "",
+      "description": "Preserve the optional Europeana metadata provider credential.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Open Library contact email",
+      "key": "OPEN_LIBRARY_CONTACT_EMAIL",
+      "value": "",
+      "description": "Preserve the configured Open Library contact email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC issuer URL",
+      "key": "BOOKSHELF_OIDC_ISSUER_URL",
+      "value": "",
+      "description": "Preserve the existing OIDC provider issuer URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC client ID",
+      "key": "BOOKSHELF_OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Preserve the existing OIDC confidential client ID.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC client secret",
+      "key": "BOOKSHELF_OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Preserve the existing OIDC confidential client secret.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC redirect URI",
+      "key": "BOOKSHELF_OIDC_REDIRECT_URI",
+      "value": "",
+      "description": "Preserve the configured OIDC HTTPS callback URI.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC scopes",
+      "key": "BOOKSHELF_OIDC_SCOPES",
+      "value": "",
+      "description": "Preserve the configured OIDC scopes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC allowed email addresses",
+      "key": "BOOKSHELF_OIDC_ALLOWED_EMAILS",
+      "value": "",
+      "description": "Preserve the OIDC email allow-list.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC allowed email domains",
+      "key": "BOOKSHELF_OIDC_ALLOWED_EMAIL_DOMAINS",
+      "value": "",
+      "description": "Preserve the OIDC domain allow-list.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC allow any verified user",
+      "key": "BOOKSHELF_OIDC_ALLOW_ANY_VERIFIED_USER",
+      "value": "",
+      "description": "Preserve the explicit verified-user admission choice.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow private OIDC issuer",
+      "key": "BOOKSHELF_OIDC_ALLOW_PRIVATE_ISSUER",
+      "value": "",
+      "description": "Preserve explicit trust for a private-network identity provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC provider branding hint",
+      "key": "BOOKSHELF_OIDC_PROVIDER",
+      "value": "",
+      "description": "Preserve the configured OIDC provider branding hint.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SeerrNG API key",
+      "key": "BOOKSHELF_SEERRNG_API_KEY",
+      "value": "",
+      "description": "Preserve the existing SeerrNG service credential.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Merge multipart audiobooks",
+      "key": "BOOKSHELF_M4B_MERGE",
+      "value": "false",
+      "description": "Preserve the legacy opt-in audiobook merge behavior.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audiobook merge AAC bitrate",
+      "key": "BOOKSHELF_M4B_AAC_BITRATE_KBPS",
+      "value": "128",
+      "description": "AAC bitrate used by legacy multipart audiobook merging.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FFmpeg executable path",
+      "key": "BOOKSHELF_FFMPEG_PATH",
+      "value": "",
+      "description": "Optional path to the ffmpeg executable used by audiobook merging.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Legacy metadata server URL",
+      "key": "METADATA_URL",
+      "value": "",
+      "description": "Preserve the configured Readarr-compatible metadata server URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Chromium executable path",
+      "key": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH",
+      "value": "",
+      "description": "Preserve the Direct Download Chromium executable override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Maximum path length",
+      "key": "MAX_PATH",
+      "value": "",
+      "description": "Optional path-length override used by filesystem operations.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Maximum filename length",
+      "key": "MAX_NAME",
+      "value": "",
+      "description": "Optional filename-length override used by filesystem operations.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf port override",
+      "key": "BOOKSHELF_PORT",
+      "value": "",
+      "description": "Optional old BookshelfNG environment override; leave blank to use the saved config.xml value.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf URL base override",
+      "key": "BOOKSHELF_URLBASE",
+      "value": "",
+      "description": "Optional old BookshelfNG environment override; leave blank to use the saved config.xml value.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf server port",
+      "key": "BOOKSHELF__SERVER__PORT",
+      "value": "",
+      "description": "Optional legacy server port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf URL base",
+      "key": "BOOKSHELF__SERVER__URLBASE",
+      "value": "",
+      "description": "Optional legacy server URL base override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf bind address",
+      "key": "BOOKSHELF__SERVER__BINDADDRESS",
+      "value": "",
+      "description": "Optional legacy server bind-address override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf SSL enabled",
+      "key": "BOOKSHELF__SERVER__ENABLESSL",
+      "value": "",
+      "description": "Optional legacy server SSL override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf SSL port",
+      "key": "BOOKSHELF__SERVER__SSLPORT",
+      "value": "",
+      "description": "Optional legacy server SSL-port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf SSL certificate path",
+      "key": "BOOKSHELF__SERVER__SSLCERTPATH",
+      "value": "",
+      "description": "Optional legacy server certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf SSL certificate password",
+      "key": "BOOKSHELF__SERVER__SSLCERTPASSWORD",
+      "value": "",
+      "description": "Optional legacy server certificate password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Audioarr server port",
+      "key": "AUDIOARR__SERVER__PORT",
+      "value": "",
+      "description": "Optional legacy Audioarr server port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr URL base",
+      "key": "AUDIOARR__SERVER__URLBASE",
+      "value": "",
+      "description": "Optional legacy Audioarr URL base override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr bind address",
+      "key": "AUDIOARR__SERVER__BINDADDRESS",
+      "value": "",
+      "description": "Optional legacy Audioarr bind-address override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr SSL enabled",
+      "key": "AUDIOARR__SERVER__ENABLESSL",
+      "value": "",
+      "description": "Optional legacy Audioarr SSL override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr SSL port",
+      "key": "AUDIOARR__SERVER__SSLPORT",
+      "value": "",
+      "description": "Optional legacy Audioarr SSL-port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr SSL certificate path",
+      "key": "AUDIOARR__SERVER__SSLCERTPATH",
+      "value": "",
+      "description": "Optional legacy Audioarr certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr SSL certificate password",
+      "key": "AUDIOARR__SERVER__SSLCERTPASSWORD",
+      "value": "",
+      "description": "Optional legacy Audioarr certificate password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Readarr server port",
+      "key": "READARR__SERVER__PORT",
+      "value": "",
+      "description": "Optional legacy Readarr server port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr URL base",
+      "key": "READARR__SERVER__URLBASE",
+      "value": "",
+      "description": "Optional legacy Readarr URL base override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr bind address",
+      "key": "READARR__SERVER__BINDADDRESS",
+      "value": "",
+      "description": "Optional legacy Readarr bind-address override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr SSL enabled",
+      "key": "READARR__SERVER__ENABLESSL",
+      "value": "",
+      "description": "Optional legacy Readarr SSL override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr SSL port",
+      "key": "READARR__SERVER__SSLPORT",
+      "value": "",
+      "description": "Optional legacy Readarr SSL-port override.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr SSL certificate path",
+      "key": "READARR__SERVER__SSLCERTPATH",
+      "value": "",
+      "description": "Optional legacy Readarr certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr SSL certificate password",
+      "key": "READARR__SERVER__SSLCERTPASSWORD",
+      "value": "",
+      "description": "Optional legacy Readarr certificate password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Bookshelf PostgreSQL host",
+      "key": "BOOKSHELF__POSTGRES__HOST",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL host.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL port",
+      "key": "BOOKSHELF__POSTGRES__PORT",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL user",
+      "key": "BOOKSHELF__POSTGRES__USER",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL user.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL password",
+      "key": "BOOKSHELF__POSTGRES__PASSWORD",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Bookshelf PostgreSQL main database",
+      "key": "BOOKSHELF__POSTGRES__MAINDB",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL main database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL log database",
+      "key": "BOOKSHELF__POSTGRES__LOGDB",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL log database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL cache database",
+      "key": "BOOKSHELF__POSTGRES__CACHEDB",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL cache database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL SSL mode",
+      "key": "BOOKSHELF__POSTGRES__SSLMODE",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL TLS mode.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL root certificate",
+      "key": "BOOKSHELF__POSTGRES__ROOTCERT",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL root certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bookshelf PostgreSQL no reset on close",
+      "key": "BOOKSHELF__POSTGRES__NORESETONCLOSE",
+      "value": "",
+      "description": "Optional old BookshelfNG PostgreSQL connection setting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL host",
+      "key": "AUDIOARR__POSTGRES__HOST",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL host.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL port",
+      "key": "AUDIOARR__POSTGRES__PORT",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL user",
+      "key": "AUDIOARR__POSTGRES__USER",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL user.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL password",
+      "key": "AUDIOARR__POSTGRES__PASSWORD",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Audioarr PostgreSQL main database",
+      "key": "AUDIOARR__POSTGRES__MAINDB",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL main database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL log database",
+      "key": "AUDIOARR__POSTGRES__LOGDB",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL log database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL cache database",
+      "key": "AUDIOARR__POSTGRES__CACHEDB",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL cache database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL SSL mode",
+      "key": "AUDIOARR__POSTGRES__SSLMODE",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL TLS mode.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL root certificate",
+      "key": "AUDIOARR__POSTGRES__ROOTCERT",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL root certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audioarr PostgreSQL no reset on close",
+      "key": "AUDIOARR__POSTGRES__NORESETONCLOSE",
+      "value": "",
+      "description": "Optional old Audioarr PostgreSQL connection setting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL host",
+      "key": "READARR__POSTGRES__HOST",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL host.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL port",
+      "key": "READARR__POSTGRES__PORT",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL user",
+      "key": "READARR__POSTGRES__USER",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL user.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL password",
+      "key": "READARR__POSTGRES__PASSWORD",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Readarr PostgreSQL main database",
+      "key": "READARR__POSTGRES__MAINDB",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL main database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL log database",
+      "key": "READARR__POSTGRES__LOGDB",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL log database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL cache database",
+      "key": "READARR__POSTGRES__CACHEDB",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL cache database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL SSL mode",
+      "key": "READARR__POSTGRES__SSLMODE",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL TLS mode.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL root certificate",
+      "key": "READARR__POSTGRES__ROOTCERT",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL root certificate path.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Readarr PostgreSQL no reset on close",
+      "key": "READARR__POSTGRES__NORESETONCLOSE",
+      "value": "",
+      "description": "Optional old Readarr PostgreSQL connection setting.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

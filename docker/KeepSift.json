@@ -1,0 +1,148 @@
+{
+  "name": "KeepSift",
+  "repo": "ghcr.io/vonhex/keepsift:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/vonhex/keepsift/pkgs/container/keepsift",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5800]/",
+  "icon": "https://raw.githubusercontent.com/vonhex/keepsift/main/assets/icon-256.png",
+  "project": "https://github.com/vonhex/keepsift",
+  "description": "KeepSift cleans out a huge Gmail inbox with your own local AI, without losing the emails that matter. It scans Gmail's Promotions, Social, Updates and Forums tabs, groups years of mail by sender, and removes the senders you pick, either by labelling them \"To Delete\" for review or by moving them to Gmail Trash (recoverable for 30 days). Every email first passes a rule-based safety net that keeps product and license keys, activation, verification and sign-in links, codes, gift cards, receipts, attachments and starred mail, and learns each sender's repeated footer so boilerplate doesn't block cleanup. An optional model double-check catches what rules can't. It can also sort new mail, flag phishing and write reply drafts for you to review. Works with any OpenAI-compatible model server (llama.cpp, LM Studio, Ollama, vLLM); your email is never sent to a cloud AI. The full app opens in your browser. Free for non-commercial use (PolyForm Noncommercial 1.0.0). Provided as is, with no warranty and no liability for deleted email: start with the \"To Delete\" label and Preview, and keep a backup.",
+  "paths": [
+    {
+      "name": "App Data",
+      "host": "/mnt/cache/appdata/keepsift/",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings, Gmail login (.env), history database and logs.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "5880",
+      "container": "5800",
+      "protocol": "tcp",
+      "description": "Port for KeepSift in your browser.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "VNC Port",
+      "host": "5900",
+      "container": "5900",
+      "protocol": "tcp",
+      "description": "Optional: direct VNC access with a VNC client. Leave empty to not expose it.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Model Server URL",
+      "key": "KEEPSIFT_MODEL_URL",
+      "value": "",
+      "description": "Your OpenAI-compatible server, ending in /v1, e.g. http://192.168.1.20:8080/v1 (llama.cpp), :1234/v1 (LM Studio), :11434/v1 (Ollama). Pre-fills the setup wizard on first start; change it later under Settings, Model.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Login",
+      "key": "WEB_AUTHENTICATION",
+      "value": "0",
+      "description": "Set to 1 to require a username and password for the Web UI. Recommended if anyone else can reach this port, since the Gmail app password is stored inside.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Login Username",
+      "key": "WEB_AUTHENTICATION_USERNAME",
+      "value": "",
+      "description": "Username for Web Login.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Login Password",
+      "key": "WEB_AUTHENTICATION_PASSWORD",
+      "value": "",
+      "description": "Password for Web Login.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Allow Web Login over http",
+      "key": "WEB_AUTHENTICATION_ALLOW_INSECURE",
+      "value": "1",
+      "description": "Web Login normally requires https (Secure Connection). 1 allows it over plain http on your LAN; set to 0 and Secure Connection to 1 for https.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure Connection",
+      "key": "SECURE_CONNECTION",
+      "value": "0",
+      "description": "Set to 1 to serve the Web UI over https with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Display Width",
+      "key": "DISPLAY_WIDTH",
+      "value": "1280",
+      "description": "Width of the app's screen in pixels.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Display Height",
+      "key": "DISPLAY_HEIGHT",
+      "value": "860",
+      "description": "Height of the app's screen in pixels.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dark Web UI",
+      "key": "DARK_MODE",
+      "value": "0",
+      "description": "Set to 1 for a dark frame around the app. KeepSift's own light/dark switch is in its header.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "User ID",
+      "key": "USER_ID",
+      "value": "500",
+      "description": "User the app runs as (99 = nobody on Unraid).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Group ID",
+      "key": "GROUP_ID",
+      "value": "500",
+      "description": "Group the app runs as (100 = users on Unraid).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Umask",
+      "key": "UMASK",
+      "value": "0002",
+      "description": "Permission mask for files KeepSift creates in App Data.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

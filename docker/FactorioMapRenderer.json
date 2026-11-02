@@ -1,0 +1,99 @@
+{
+  "name": "Factorio-Map-Renderer",
+  "repo": "tunefish92/factoriomaprenderer:latest",
+  "category": [
+    "Game Server"
+  ],
+  "registry": "https://hub.docker.com/r/tunefish92/factoriomaprenderer",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/Tunefish92/FactorioMapRenderer/main/unraid/factorio-map-renderer.png",
+  "project": "https://github.com/Tunefish92/FactorioMapRenderer",
+  "description": "Interactive map of your Factorio save game. Shows every planet and space platform: zoomed out in the colours of the game's map view, zoomed in in the game's own graphics and ground textures, plus the solar system with every planet and platform. The factory (buildings, belts, pipes, rails, power), resources and patches, enemy bases, players, train stops, map tags and production statistics, with search and click-to-inspect. The save game is chosen in the web UI by an admin: upload a save .zip, take the newest save from a folder (e.g. your Factorio server's saves, mounted at /saves) or copy it over SSH. With the server's RCON the running game is saved first, and a Server tab shows the server's state. A \"Refresh snapshot\" button fetches the current state again. Visitors only see the map. The game reads the save: Factorio's free headless server comes with the image. Icons, names, sprites, ground textures and the star map (Factorio 2.1.23 with Space Age) are included; the page loads nothing from other sites. Reads saves from Factorio 1.0 on, tested up to 2.1.24.",
+  "paths": [
+    {
+      "name": "Data Path",
+      "host": "/mnt/cache/appdata/factorio-map-renderer",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The rendered map, mods, the downloaded headless server and the save game source settings (including the RCON password).",
+      "required": true
+    },
+    {
+      "name": "Server Saves",
+      "host": "",
+      "container": "/saves",
+      "mode": "ro",
+      "description": "Optional: the saves folder of your Factorio server, e.g. /mnt/user/appdata/factorio/saves. Choose 'Folder' with the path /saves in the map.",
+      "required": false
+    },
+    {
+      "name": "Game Folder",
+      "host": "",
+      "container": "/game",
+      "mode": "ro",
+      "description": "Optional, normally not needed. A Factorio for Linux (the folder with bin and data): reads the saves instead of the downloaded headless server and gives the map the icons and names of exactly your game.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port the map is served on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Admin Password",
+      "key": "FMR_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Required, at least 8 characters. Only admins who log in with it (Save game tab of the side panel) can choose or refresh the save game.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Download Newer Headless Server",
+      "key": "FMR_DOWNLOAD_HEADLESS",
+      "value": "true",
+      "description": "For saves newer than the headless server in the image, download a newer one from factorio.com (once per version). false never contacts factorio.com.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max Zoom",
+      "key": "FMR_MAX_ZOOM",
+      "value": "9",
+      "description": "Highest rendered zoom level, 5 to 10. 9 is 16 pixels per game tile; each level less renders about four times faster and needs a quarter of the disk space.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID that owns the data path; the app runs as this user. Unraid default: 99 (nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID that owns the data path. Unraid default: 100 (users).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}
