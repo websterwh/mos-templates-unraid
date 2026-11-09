@@ -1,0 +1,227 @@
+{
+  "name": "Ferret",
+  "repo": "ferretproject/ferret:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://hub.docker.com/r/ferretproject/ferret",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user 99:100",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]/",
+  "icon": "https://raw.githubusercontent.com/ferret-project/ferret/main/apps/web/public/icon-512.png",
+  "project": "https://github.com/ferret-project/ferret",
+  "description": "Ferret is a self-hosted home inventory for the whole family: find anything you own. Add things by photo, barcode or a walk through a room, find them again by searching for what they are, print QR labels for boxes, and keep warranties, manuals, maintenance and an insurance report in one place. Several households and people with roles, a REST API and an MCP server for Claude and other AI assistants. Set PUBLIC_URL and start it: Ferret makes its own secrets the first time. Then make a key file (Settings, Server, Keys) and keep it off the server: without FILES_KEY, uploaded photos and documents can't be read. Every AI feature is optional and runs on your own models (Ollama, an OpenAI-compatible server, Qdrant, docling): set their addresses under \"Show more settings\". The help, from setup to the AI stack, is built in at /docs.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/ferret",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The database and the uploaded files (encrypted). Must belong to nobody:users (99:100).",
+      "required": true
+    },
+    {
+      "name": "Backups",
+      "host": "",
+      "container": "/backups",
+      "mode": "rw",
+      "description": "Optional nightly backups, encrypted and checked: a folder, ideally on another disk or machine. Set BACKUP_DIR to /backups as well. Must belong to nobody:users (99:100).",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI",
+      "host": "8787",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "The port for the web app, the API and /mcp.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "AUTH_SECRET",
+      "key": "AUTH_SECRET",
+      "value": "",
+      "description": "Leave empty: Ferret makes one the first time and keeps it in its data folder. To set your own: openssl rand -base64 32.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "FILES_KEY",
+      "key": "FILES_KEY",
+      "value": "",
+      "description": "The key every photo and document is sealed with. Leave empty: Ferret makes one the first time and keeps it in its data folder (appdata backups include it). To set your own: openssl rand -base64 32. Either way, make a key file once Ferret runs (Settings, Server, Keys) and keep it off the server: without the key, nothing uploaded can be read.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUBLIC_URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "The address people use to reach Ferret, e.g. http://192.168.1.10:8787 or https://ferret.example.com behind a reverse proxy.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "VAPID_SUBJECT",
+      "key": "VAPID_SUBJECT",
+      "value": "",
+      "description": "Push notifications work without setup. Apple's push service (iPhones, iPads, Safari) needs a contact on a public domain, e.g. mailto:you@example.com; without one, push reaches only other browsers when Ferret is reached by a local name or address. Leave empty to use admin@ the PUBLIC_URL's host.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ALLOW_SIGNUP",
+      "key": "ALLOW_SIGNUP",
+      "value": "true",
+      "description": "Set to false once everyone has an account (invited people can still join from their link). Every account but the first confirms its email, so more accounts need MAIL_URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUP_DIR",
+      "key": "BACKUP_DIR",
+      "value": "",
+      "description": "Set to /backups to turn on nightly backups into the Backups folder above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "key": "TRUSTED_PROXIES",
+      "value": "",
+      "description": "Behind a reverse proxy (Nginx Proxy Manager, SWAG, Traefik, a tunnel): its IP address(es), comma separated, so visitors' own addresses are believed from it and nobody else.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MAIL_URL",
+      "key": "MAIL_URL",
+      "value": "",
+      "description": "Email for Ferret itself (account confirmations, password resets, invitations), as an Apprise mailto:// or mailtos:// URL. Needs APPRISE_URL.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "APPRISE_URL",
+      "key": "APPRISE_URL",
+      "value": "",
+      "description": "An Apprise API container (caronc/apprise, with APPRISE_STATEFUL_MODE=disabled), e.g. http://192.168.1.10:8000: reminders to ntfy, Pushover, Telegram, email and more, and Ferret's own email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OLLAMA_URL",
+      "key": "OLLAMA_URL",
+      "value": "",
+      "description": "Optional: Ollama, for reading photos (VISION_MODEL, default qwen3-vl:8b) and search by meaning (EMBED_MODEL, default qwen3-embedding:8b).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CHAT_URL",
+      "key": "CHAT_URL",
+      "value": "",
+      "description": "Optional: an OpenAI-compatible server (\u2026/v1) for Ask Ferret and reading documents (CHAT_MODEL, default gpt-oss-120b). Without it the vision model does both.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "QDRANT_URL",
+      "key": "QDRANT_URL",
+      "value": "",
+      "description": "Optional: Qdrant, for search by meaning (needs OLLAMA_URL too).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "QDRANT_API_KEY",
+      "key": "QDRANT_API_KEY",
+      "value": "",
+      "description": "Qdrant's API key, if it has one.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "DOCLING_URL",
+      "key": "DOCLING_URL",
+      "value": "",
+      "description": "Optional: docling-serve, for the text of PDFs and photographed documents (manuals, receipts).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BARCODE_LOOKUP",
+      "key": "BARCODE_LOOKUP",
+      "value": "",
+      "description": "Set to upcitemdb to look up barcodes nobody in your household has named yet (only the barcode is sent; 100 lookups a day free).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "VAPID_PUBLIC_KEY",
+      "key": "VAPID_PUBLIC_KEY",
+      "value": "",
+      "description": "Optional: push notifications to the installed app. Generate both keys with: npx web-push generate-vapid-keys",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "VAPID_PRIVATE_KEY",
+      "key": "VAPID_PRIVATE_KEY",
+      "value": "",
+      "description": "The private half of the push keys above.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC_ISSUER",
+      "key": "OIDC_ISSUER",
+      "value": "",
+      "description": "Optional single sign-on (Authelia, Authentik, Pocket ID, Keycloak\u2026): the provider's address. Redirect URI: PUBLIC_URL/api/auth/callback/oidc",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC_CLIENT_ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": "The client registered at the provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC_CLIENT_SECRET",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "The client's secret.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC_NAME",
+      "key": "OIDC_NAME",
+      "value": "",
+      "description": "The provider's name on the sign-in button, e.g. Authelia.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MAX_UPLOAD_MB",
+      "key": "MAX_UPLOAD_MB",
+      "value": "25",
+      "description": "The largest upload accepted, in MB.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

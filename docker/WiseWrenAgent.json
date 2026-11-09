@@ -14,14 +14,14 @@
   "web_ui_url": null,
   "icon": "https://raw.githubusercontent.com/Ferdinand99/Wise-Wren/main/assets/brand/wren-icon.png",
   "project": "https://hedgerow.tools/Wise-Wren/",
-  "description": "The agent for Wise Wren: it runs on each server Wren keeps up to date. It connects out to your Wise Wren server (no ports are opened), reports what runs on this server, and carries out the updates and rollbacks someone approved in Wren, with a snapshot first and a health check after. ROOT-EQUIVALENT: this container gets the Docker socket, and access to the Docker socket is root access to the whole server. It also runs as root and mounts Unraid's /boot/config so it can update template containers the way Unraid does. Only install it if you trust your Wise Wren server and everyone who can sign in to it as editor or admin, and keep its token secret. What limits it: Wren can never send a command line, only ask for an approved update of a named target. The agent re-checks every job against Docker and its own agent.toml (in the Config folder): which folders it may touch (roots) and, with allow/deny, which containers and stacks may be updated at all. Without , every target may be updated once someone approves it in Wren. Setup: in Wren, Servers, Add server; copy the token into WW_AGENT_TOKEN and Wren's address into WW_SERVER_URL. Keep the paths as they are: every folder Wren touches must be mounted at the same path inside the agent. If your appdata pool isn't called cache, add its /mnt/POOL/appdata at the same path. Snapshots are rollback points, not backups.",
+  "description": "The agent for Wise Wren: it runs on each server Wren keeps up to date. It connects out to your Wise Wren server (no ports are opened), reports what runs on this server, and carries out the updates and rollbacks someone approved in Wren, with a snapshot first and a health check after. ROOT-EQUIVALENT: this container gets the Docker socket, and access to the Docker socket is root access to the whole server. It also runs as root and mounts Unraid's /boot/config so it can update template containers the way Unraid does. Only install it if you trust your Wise Wren server and everyone who can sign in to it as editor or admin, and keep its token secret. What limits it: Wren can never send a command line, only ask for an approved update of a named target. The agent re-checks every job against Docker and its own agent.toml (in the Config folder): which folders it may touch (roots) and, with allow/deny, which containers and stacks may be updated at all. Without an allow list the agent refuses every update and rollback, so start with allow = [\"*\"] in agent.toml (or set it on the server's Agent settings page in Wren once the agent has connected) and narrow it later. With WW_AGENT_SELF_UPDATE=1 Wren can also update this agent itself to Wren's own version; the old container stays until the new one has checked in. Setup: in Wren, Servers, Add server; copy the token into WW_AGENT_TOKEN and Wren's address into WW_SERVER_URL. Keep the paths as they are: every folder Wren touches must be mounted at the same path inside the agent. If your appdata pool isn't called cache, add its /mnt/POOL/appdata at the same path. Snapshots are rollback points, not backups.",
   "paths": [
     {
       "name": "Config",
       "host": "/mnt/cache/appdata/wren-agent",
       "container": "/config",
       "mode": "rw",
-      "description": "agent.toml (optional): roots, allow/deny and script stacks. See docs/agent.md in the Wise Wren repository.",
+      "description": "agent.toml: the allow list (required: without it the agent refuses every update), roots and script stacks. See docs/agent.md in the Wise Wren repository.",
       "required": true
     },
     {
@@ -112,6 +112,14 @@
       "key": "RUST_LOG",
       "value": "info",
       "description": "Log level filter.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Self-update",
+      "key": "WW_AGENT_SELF_UPDATE",
+      "value": "",
+      "description": "Set to 1 to let your Wise Wren server update this agent to its own release (one click per agent, by an admin). The old container stays until the new one has reached Wren; otherwise it comes back by itself. Leave empty to update by hand.",
       "required": false,
       "mask": false
     }

@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8080]/",
   "icon": "https://raw.githubusercontent.com/williamkunz/strata-docker/main/icon.png",
   "project": "https://github.com/Niko1221/Strata",
-  "description": "ATTENTION, if your Strata container's Repository is ghcr.io/williamkunz/strata: this template now uses Strata's official image (ghcr.io/niko1221/strata:latest-cuda13). I no longer build or update my own image, and an existing install stays on it. Either reinstall Strata from the Apps tab with the same Data path (recommended), or edit the container: set Repository to ghcr.io/niko1221/strata:latest-cuda13 and Extra Parameters to --runtime=nvidia --ulimit memlock=-1:-1 --shm-size=2g --stop-timeout 120, then Apply. Either way the downloaded model files are reused. Strata runs the Qwen3.8-Flash-Next mixture-of-experts model on an NVIDIA GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image. Requirements: the Nvidia Driver plugin on driver 580 or newer and an RTX 20/30/40/50 card. For a GTX 10, P100 or V100, or a driver from 575 to 579, change the Repository tag to latest-cuda12. You also need 32 GB of RAM or more (more RAM allows a larger, better model) and room for the model on an SSD pool. First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: edit them and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
+  "description": "Strata runs the Qwen3.8-Flash-Next mixture-of-experts model on an NVIDIA GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image. Requirements: the Nvidia Driver plugin on driver 580 or newer and an RTX 20/30/40/50 card. For a GTX 10, P100 or V100, or a driver from 575 to 579, change the Repository tag to latest-cuda12. You also need 32 GB of RAM or more (more RAM allows a larger, better model) and room for the model on an SSD pool. First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: edit them and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
   "paths": [
     {
       "name": "Data",
@@ -41,7 +41,7 @@
       "name": "GPU",
       "key": "NVIDIA_VISIBLE_DEVICES",
       "value": "all",
-      "description": "The cards the container sees: a UUID (GPU-xxxxxxxx-...) from the Nvidia Driver plugin page or nvidia-smi -L, several separated by commas, or all.",
+      "description": "The cards the container sees: a UUID (GPU-xxxxxxxx-...) from the Nvidia Driver plugin page or nvidia-smi -L, several separated by commas, or all. With exactly two RTX 30 or two RTX 50 class cards, a supported Qwen3.8 file and a context up to 128k, Strata uses its all-cards split engine by itself.",
       "required": true,
       "mask": false
     },
@@ -49,7 +49,7 @@
       "name": "Model",
       "key": "MODEL",
       "value": "",
-      "description": "Empty: Strata picks the model it recommends for this server and says so in the log. Or a size such as IQ2_XS, IQ3_XXS, IQ3_S or Q2_0; see docs/MODELS.md in the Strata repository for what each needs.",
+      "description": "Empty: Strata picks the model it recommends for this server and says so in the log. Or a size such as IQ2_XS, IQ3_XXS, IQ3_S or Q2_0. Unsloth's files, such as UD-IQ1_M, UD-IQ2_XS, UD-IQ3_XXS or UD-Q4_K_XL, need Model family unsloth; Gyro-S and Gyro-M need gyro. See docs/MODELS.md in the Strata repository for what each needs.",
       "required": false,
       "mask": false
     },
@@ -57,7 +57,7 @@
       "name": "Model family",
       "key": "FAMILY",
       "value": "",
-      "description": "Empty: Strata's recommendation, which may differ by hardware. Or qwen, unsloth, gyro, coder or swift (thinks shorter), when a size exists in several families. qwen is the original ISTA-DASLab packs.",
+      "description": "Empty: Strata's recommendation, which may differ by hardware. Or qwen, unsloth, gyro, coder, nvfp4 or swift (thinks shorter), when a size exists in several families. qwen is the original ISTA-DASLab packs.",
       "required": false,
       "mask": false
     },
@@ -102,10 +102,10 @@
       "mask": false
     },
     {
-      "name": "Tune a small card",
+      "name": "Allow tuning to change answers",
       "key": "TUNE_ALLOW_SMALL",
       "value": "0",
-      "description": "1 allows tuning on a card Strata considers too small to tune.",
+      "description": "1 lets the tuner also try settings that can change answers very slightly. 0 keeps only settings that leave answers the same.",
       "required": true,
       "mask": false
     },
@@ -113,7 +113,7 @@
       "name": "Parallel requests",
       "key": "PARALLEL",
       "value": "",
-      "description": "Requests answered at the same time, 1 to 8. Empty: fitted to the card.",
+      "description": "Requests answered at the same time, 1 to 8. Empty: fitted to the card. With 2 or more, Strata uses the MTP drafter, because its default DFlash2 drafter answers one request at a time.",
       "required": false,
       "mask": false
     },

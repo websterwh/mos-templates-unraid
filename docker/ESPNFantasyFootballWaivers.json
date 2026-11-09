@@ -1,0 +1,225 @@
+{
+  "name": "ESPN-Fantasy-Football-Waivers",
+  "repo": "ghcr.io/sirbusta/espn-fantasy-football-waivers:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/SirBusta/espn-fantasy-football-waivers/pkgs/container/espn-fantasy-football-waivers",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/SirBusta/espn-fantasy-football-waivers/main/assets/icon.png",
+  "project": "https://github.com/SirBusta/espn-fantasy-football-waivers",
+  "description": "Emails you your ESPN fantasy football league's waiver results: who claimed whom, what they dropped, and the FAAB bid. ESPN doesn't send these itself. Set your league ID and email (SMTP) settings below. Private leagues also need two cookies from espn.com, espn_s2 and SWID; each field below says where to find them, and the README has the full steps. It reads your league's waiver schedule from ESPN and checks 5 minutes after each waiver run (then once a minute until ESPN has processed it), so there's nothing to look up. When no claims went through you get a short \"No waiver claims today\" email, so you know it's working. Those stop by themselves when the season ends and start again after next season's draft. You can also include free-agent pickups, drops and trades. The first time it starts, it records your league's existing activity without emailing, so you only hear about new moves. If ESPN can't be reached for a while (for example, expired cookies), it emails you once. Unofficial tool; not affiliated with or endorsed by ESPN.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/espn-fantasy-football-waivers",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Remembers which moves you've already been emailed about.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "League ID",
+      "key": "LEAGUE_ID",
+      "value": "",
+      "description": "Open your league on fantasy.espn.com: it's the number after leagueId= in the address bar, e.g. 123456.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "ESPN espn_s2 cookie",
+      "key": "ESPN_S2",
+      "value": "",
+      "description": "Private leagues only (most are). Log in at espn.com in Chrome or Edge, press F12, open Application &gt; Cookies &gt; https://fantasy.espn.com, type espn_s2 in the Filter box and click the row. Copy the whole value from the panel below the list (the table cuts it off), with 'Show URL-decoded' unticked. Don't click Log out on espn.com in that browser afterward, or the cookie stops working.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "ESPN SWID cookie",
+      "key": "SWID",
+      "value": "",
+      "description": "Private leagues only. Same place as espn_s2: filter for SWID and copy its value, including the curly braces, e.g. {1A2B3C4D-...}.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Email to",
+      "key": "EMAIL_TO",
+      "value": "",
+      "description": "Who gets the emails. Separate several addresses with commas, no spaces.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP server",
+      "key": "SMTP_HOST",
+      "value": "smtp.gmail.com",
+      "description": "Mail server to send through. Gmail: smtp.gmail.com (port 587, starttls). Outlook/Hotmail: smtp-mail.outlook.com (587, starttls). iCloud: smtp.mail.me.com (587, starttls). Yahoo: smtp.mail.yahoo.com (465, ssl).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP port",
+      "key": "SMTP_PORT",
+      "value": "587",
+      "description": "587 for starttls, 465 for ssl.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP security",
+      "key": "SMTP_SECURITY",
+      "value": "starttls",
+      "description": "starttls (port 587), ssl (port 465) or none.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP username",
+      "key": "SMTP_USER",
+      "value": "",
+      "description": "Login for the account the emails are sent from, usually its full email address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP password",
+      "key": "SMTP_PASSWORD",
+      "value": "",
+      "description": "Most providers need an app password here, not your normal password. Gmail: turn on 2-Step Verification, then create one at myaccount.google.com/apppasswords and type it without spaces. iCloud and Yahoo have app passwords in their account security settings too.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Email from",
+      "key": "EMAIL_FROM",
+      "value": "",
+      "description": "Sender address. Leave blank to use the SMTP username.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Check times",
+      "key": "CHECK_TIMES",
+      "value": "auto",
+      "description": "auto (recommended): check 5 minutes after each of your league's waiver runs, using the schedule ESPN reports, then every minute until ESPN has processed the run. Or fixed 24-hour HH:MM times in your server's time zone, e.g. 09:15 or 09:15,13:00 (with Check days). Or interval to check every 15 minutes all week.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Check days",
+      "key": "CHECK_DAYS",
+      "value": "",
+      "description": "Only for fixed Check times: days to check, comma separated, no spaces, e.g. Wed,Thu,Fri,Sat,Sun. Blank means every day. Not needed with auto.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Notify about",
+      "key": "NOTIFY_TYPES",
+      "value": "WAIVER",
+      "description": "Any of WAIVER (waiver claims), FA (free-agent pickups), TRADE (trades) and DROP (players dropped without a pickup), comma separated, no spaces, e.g. WAIVER,DROP or WAIVER,FA,TRADE,DROP. With Check times set to auto, pickups, drops and trades made between waiver runs come in the next waiver run's email; set Check times to interval to get them within 15 minutes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Send test email on start",
+      "key": "SEND_TEST_EMAIL",
+      "value": "false",
+      "description": "Set to true, apply, and check your inbox to confirm the email settings work. Set back to false afterward. To check the league ID and cookies, open the container's Logs: 'Connected to' followed by your league's name means they work.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email when nothing is new",
+      "key": "NOTIFY_WHEN_EMPTY",
+      "value": "true",
+      "description": "Send a short 'No waiver claims today' email after a waiver run with no claims, so you know it's working. Paused automatically between seasons. Not sent with Check times set to interval.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Check every (minutes)",
+      "key": "POLL_MINUTES",
+      "value": "15",
+      "description": "How often to check with Check times set to interval (or in a league without waivers).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Season",
+      "key": "SEASON",
+      "value": "",
+      "description": "Blank follows your league's latest season automatically, including before it's renewed for the new year.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Minutes after waiver run",
+      "key": "AUTO_DELAY_MINUTES",
+      "value": "5",
+      "description": "With Check times set to auto: how long after each scheduled waiver run to check. ESPN usually starts within a couple of minutes; if it hasn't processed the run yet, the app checks once a minute until it has.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email existing activity on first start",
+      "key": "SEND_ON_FIRST_RUN",
+      "value": "false",
+      "description": "true emails the league's recent activity the first time it starts, instead of only new moves.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Retries",
+      "key": "RETRIES",
+      "value": "3",
+      "description": "If a scheduled check can't reach ESPN, how many times to try again.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Minutes between retries",
+      "key": "RETRY_MINUTES",
+      "value": "15",
+      "description": "Wait between retries.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Alert after failures",
+      "key": "ALERT_AFTER_FAILURES",
+      "value": "",
+      "description": "Failed checks in a row before the one-time 'can't reach your league' email. Blank: after a fixed-time check's retries, or 8 checks (2 hours) otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID that owns the Data folder. 99 (nobody) is the Unraid default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID that owns the Data folder. 100 (users) is the Unraid default.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

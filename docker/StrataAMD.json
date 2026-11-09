@@ -12,16 +12,16 @@
   "extra_parameters": "--device /dev/kfd --device /dev/dri --group-add video --ulimit memlock=-1:-1 --shm-size=2g --stop-timeout 120",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]/",
-  "icon": "https://raw.githubusercontent.com/Aurial/strata-unraid-amd/main/icon.png",
+  "icon": "https://raw.githubusercontent.com/Aurial/Unraid-Community-Apps/main/icon.png",
   "project": "https://github.com/Niko1221/Strata",
-  "description": "Strata AMD runs the Qwen3.8-Flash-Next mixture-of-experts model on an AMD GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image, ROCm build. For NVIDIA cards use the separate Strata template instead. Requirements: the amdgpu kernel driver, which Unraid ships as standard (Linux 6.8+) \u2014 no driver plugin needed. Pick your card family under Branch when installing: latest-rocm-gfx120x for the RX 9000 series and Radeon AI PRO R9700 (default), latest-rocm-gfx110x for the RX 7000 series, latest-rocm-gfx1151 for Ryzen AI Max (Strix Halo). The RX 6000 series has no image yet. You also need RAM for the model's experts plus about 10 GB: roughly 44 GB (Q2_0), 46 GB (IQ2_XS), 53 GB (IQ3_XXS) or 60 GB (IQ3_S) total, and room for the model on an SSD pool (about 80 GB IQ3_XXS, 90 GB IQ3_S). First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. The model name the API serves is listed at http:// :[PORT:8080]/v1/models. RAM: by default Strata also copies the model's experts into system RAM, even ones the cards already hold \u2014 a two-card server used about 59 GiB this way. On a busy server cap it under Engine settings: resident-budget-gib=8 keeps in RAM only what the cards do not hold (about 23 GiB measured, with Parallel requests 2, costing about 9% on cold prompt speed). The model fills the GPU memory too: stop other GPU workloads before starting. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec \"Strata AMD\" strata launch --show-key --preset docker (the container name has a space, so quote it). Clients send it as Authorization: Bearer KEY. Changing settings: the default image tags (latest-rocm-*) follow the maintainer; once your setup is tuned you can pin a version by editing the Repository tag, for example ghcr.io/niko1221/strata:0.2.7-rocm-gfx120x. Edit settings and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
+  "description": "Strata AMD runs the Qwen3.8-Flash-Next mixture-of-experts model on an AMD GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image, ROCm build. For NVIDIA cards use the separate Strata template instead. Before you press Apply: by default Strata also copies the model's experts into system RAM, even ones the GPU already holds. On a server that runs other containers this can use most of your memory (measured: about 59 GiB for the container, leaving 4 GiB for everything else). Set Engine settings to resident-budget-gib=8 (two 32 GB cards) and Parallel requests to 2 unless this server is dedicated to Strata. Single-card servers: see the README before choosing a budget. Requirements: the amdgpu kernel driver, which Unraid ships as standard (Linux 6.8+) \u2014 no driver plugin needed. Pick your card family under Branch when installing: latest-rocm-gfx120x for the RX 9000 series and Radeon AI PRO R9700 (default), latest-rocm-gfx110x for the RX 7000 series, latest-rocm-gfx1151 for Ryzen AI Max (Strix Halo). The RX 6000 series has no image yet. You also need RAM for the model's experts plus about 10 GB: roughly 44 GB (Q2_0), 46 GB (IQ2_XS), 53 GB (IQ3_XXS) or 60 GB (IQ3_S) total, and room for the model on an SSD pool (about 80 GB IQ3_XXS, 90 GB IQ3_S). First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. The model name the API serves is listed at http:// :[PORT:8080]/v1/models. RAM: by default Strata also copies the model's experts into system RAM, even ones the cards already hold \u2014 a two-card server used about 59 GiB this way. On a busy server cap it under Engine settings: resident-budget-gib=8 keeps in RAM only what the cards do not hold (about 23 GiB measured, with Parallel requests 2, costing about 9% on cold prompt speed). The model fills the GPU memory too: stop other GPU workloads before starting. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata-AMD strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: the default image tags (latest-rocm-*) follow the maintainer; once your setup is tuned you can pin a version by editing the Repository tag, for example ghcr.io/niko1221/strata:0.2.7-rocm-gfx120x. Edit settings and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
   "paths": [
     {
       "name": "Data",
       "host": "/mnt/cache/appdata/strata-amd",
       "container": "/data",
       "mode": "rw",
-      "description": "The model, the prepared pack, presets, tuning and the API key: tens of GB, the log names the size. Use a direct pool path (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads the model files while it runs. Typical space: about 80 GB (IQ3_XXS), 90 GB (IQ3_S); Unsloth files are bigger (UD-IQ4_XS 94 GB, UD-Q4_K_XL 111 GB downloads).",
+      "description": "The model, the prepared pack, presets, tuning and the API key: tens of GB, the log names the size. Use a direct pool path (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads the model files while it runs. Typical space: about 80 GB (IQ3_XXS), 90 GB (IQ3_S); Unsloth files are bigger (UD-IQ4_XS 94 GB, UD-Q4_K_XL 111 GB downloads). Keep this path stable: pointing it at a new, empty folder starts a full model download again.",
       "required": true
     },
     {
@@ -49,7 +49,7 @@
       "name": "GPUs",
       "key": "GPUS",
       "value": "all",
-      "description": "The cards the engine uses: numbers as the monitor lists them (0, or 0,1 to split the model across both), or all / empty for the engine's choice. Every named card must match the card family of the Branch.",
+      "description": "The cards the engine uses: numbers as Strata lists them (0, or 0,1 to split the model across two). On a server with several cards, name them explicitly rather than leaving all. Every named card must match the card family of the Branch.",
       "required": true,
       "mask": false
     },
@@ -81,7 +81,7 @@
       "name": "Context length",
       "key": "CONTEXT",
       "value": "128k",
-      "description": "How much text it remembers at once; longer costs RAM. 128k suits chat; agentic clients (for example Hermes) want 256k.",
+      "description": "How much text it remembers at once; longer costs RAM. 128k suits chat; agentic clients (for example Hermes) want 256k. The client's configured window must not be larger than this value.",
       "required": true,
       "mask": false
     },
@@ -121,7 +121,7 @@
       "name": "Parallel requests",
       "key": "PARALLEL",
       "value": "",
-      "description": "Requests answered at the same time, 1 to 8; each extra request costs RAM. Empty: fitted to the card.",
+      "description": "Requests answered at the same time, 1 to 8; each extra request costs RAM. 2 is enough for one chat client plus its helper tasks. Empty: fitted to the card (4 on a two-card test server).",
       "required": false,
       "mask": false
     },
@@ -145,7 +145,7 @@
       "name": "Engine settings",
       "key": "STRATA_SET",
       "value": "",
-      "description": "Advanced engine settings, space separated, like strata launch --set. The most useful one on shared servers: resident-budget-gib=8 caps the experts kept in RAM (Strata otherwise also copies into RAM the experts the cards already hold: about 59 GiB measured on a two-card server, about 23 GiB capped, at about 9% cost on cold prompt speed).",
+      "description": "Advanced engine settings, space separated, like strata launch --set. The most useful one on a shared server: resident-budget-gib=8 caps the experts kept in RAM that the GPUs do not hold (Strata otherwise also copies into RAM the experts the cards already hold). Measured on two 32 GB cards: about 59 GiB for the container uncapped, about 23 GiB capped, at about 9% cost on cold prompt speed. Suits two or more cards; on a single card see the README. Empty: Strata decides.",
       "required": false,
       "mask": false
     }

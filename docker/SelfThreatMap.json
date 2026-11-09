@@ -1,0 +1,171 @@
+{
+  "name": "SelfThreatMap",
+  "repo": "ghcr.io/s3lfcod3r/selfthreatmap:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/s3lfcod3r/selfthreatmap/pkgs/container/selfthreatmap",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/s3lfcod3r/selfthreatmap/main/unraid/icon.png",
+  "project": "https://github.com/s3lfcod3r/selfthreatmap",
+  "description": "Echtzeit-Angriffskarte direkt aus eurer lokalen CrowdSec-Datenbank. Features: - Login + 2FA (TOTP) sch\u00fctzt das gesamte Dashboard (standardm\u00e4\u00dfig aktiv) - Interaktive Weltkarte mit animierten Angriffspfeilen (D3.js) - Live-Feed mit Suche, Filter und Pagination - Ban-Status-Anzeige und IP-Unban direkt aus dem Dashboard - Dynamische IP-Whitelist (verhindert Selbst-Ban bei IP-Wechsel) - 10 Farbthemen, Sound-Alarm, CSV-Export - Vollst\u00e4ndig responsive \u2014 Desktop und Mobile Beim ersten Aufruf im Browser legst du Benutzer + Passwort an; 2FA aktivierst du danach in den Einstellungen (QR-Code scannen). WICHTIG: Das /config-Volume mounten, sonst ist der Login nach einem Update weg. Voraussetzung: CrowdSec muss als Docker-Container auf Unraid laufen. Tipp \u2014 CrowdSec Datenpfad herausfinden: docker inspect crowdsec | grep -A5 \"Mounts\"",
+  "paths": [
+    {
+      "name": "Config (Login-Daten)",
+      "host": "/mnt/cache/appdata/selfthreatmap",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Persistenter Speicher f\u00fcr Benutzerkonto + 2FA-Einstellungen (auth.json). WICHTIG: Ohne dieses Volume ist der angelegte Login nach einem Container-Update weg. Empfohlen: /mnt/user/appdata/selfthreatmap",
+      "required": true
+    },
+    {
+      "name": "CrowdSec Datenpfad",
+      "host": "",
+      "container": "/crowdsec/data",
+      "mode": "ro",
+      "description": "Pfad zum CrowdSec data-Verzeichnis (enth\u00e4lt crowdsec.db und optional GeoLite2-City.mmdb). Tipp: docker inspect crowdsec | grep -A5 Mounts",
+      "required": true
+    },
+    {
+      "name": "CrowdSec Postoverflows-Pfad",
+      "host": "",
+      "container": "/crowdsec/postoverflows",
+      "mode": "rw",
+      "description": "Pfad zum postoverflows-Verzeichnis. Wird f\u00fcr die dynamische IP-Whitelist ben\u00f6tigt (WHITELIST_ENABLED=true). Kann leer gelassen werden wenn Whitelist deaktiviert.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Dashboard Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port f\u00fcr das Web-Dashboard \u2014 frei w\u00e4hlbar, z.B. 8080, 5757, etc.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Server Breitengrad (LAT)",
+      "key": "SERVER_LAT",
+      "value": "0.0",
+      "description": "Breitengrad eures Servers \u2014 erscheint als Zielpunkt auf der Karte. Tipp: Rechtsklick auf Google Maps \u2192 Was ist hier?",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Server L\u00e4ngengrad (LON)",
+      "key": "SERVER_LON",
+      "value": "0.0",
+      "description": "L\u00e4ngengrad eures Servers \u2014 erscheint als Zielpunkt auf der Karte. Tipp: Rechtsklick auf Google Maps \u2192 Was ist hier?",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Server Name",
+      "key": "SERVER_NAME",
+      "value": "MeinServer",
+      "description": "Anzeigename eures Servers im Dashboard (z.B. Hamburg, Berlin, Homelab).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Sprache (LANGUAGE)",
+      "key": "LANGUAGE",
+      "value": "de",
+      "description": "Oberfl\u00e4chensprache des Dashboards: de (Deutsch) oder en (Englisch).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI-URL",
+      "key": "CROWDSEC_LAPI_URL",
+      "value": "http://crowdsec:8080",
+      "description": "Adresse der CrowdSec Local API, z. B. http://192.168.1.7:8080 (CrowdSec mit eigener IP auf br0) oder http://crowdsec:8080 (gleiches Docker-Netz). Wird f\u00fcr IP-Unban und die Ban-Entfernung der dynamischen Whitelist genutzt \u2014 ein Docker-Socket ist nicht mehr n\u00f6tig.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI Machine-ID",
+      "key": "CROWDSEC_LAPI_MACHINE_ID",
+      "value": "selfthreatmap",
+      "description": "Name einer eigenen CrowdSec-Maschine. Anlegen im CrowdSec-Container: cscli machines add selfthreatmap --password 'LANGES-PASSWORT' -f /dev/null (das -f /dev/null ist wichtig, sonst werden die Zugangsdaten von CrowdSec selbst \u00fcberschrieben). Leer = Unban deaktiviert.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrowdSec LAPI Passwort",
+      "key": "CROWDSEC_LAPI_PASSWORD",
+      "value": "",
+      "description": "Passwort der oben genannten CrowdSec-Maschine (aus cscli machines add \u2026 --password).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Dynamische Whitelist aktivieren",
+      "key": "WHITELIST_ENABLED",
+      "value": "true",
+      "description": "Verhindert Selbst-Ban bei wechselnder IP (typisch bei deutschen Heimanschl\u00fcssen). Eigene IP wird alle 15 Minuten in die Whitelist-Datei geschrieben (greift ab dem n\u00e4chsten CrowdSec-Neustart); ein Ban auf die eigene IP wird bis dahin per LAPI entfernt.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Whitelist Datei-Pfad",
+      "key": "WHITELIST_FILE",
+      "value": "/crowdsec/postoverflows/s01-whitelist/my-whitelist.yaml",
+      "description": "Pfad zur Whitelist-YAML innerhalb des Containers. Nur \u00e4ndern wenn ihr einen anderen Postoverflows-Pfad nutzt.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Whitelist Pr\u00fcfintervall (Sekunden)",
+      "key": "WHITELIST_INTERVAL",
+      "value": "900",
+      "description": "Wie oft die eigene IP gepr\u00fcft und ggf. gewhitelistet wird. Standard: 900 Sekunden (15 Minuten).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cache TTL (Sekunden)",
+      "key": "CACHE_TTL",
+      "value": "60",
+      "description": "Wie lange die Metrik-Daten gecacht werden bevor sie neu aus der DB geladen werden. Standard: 60 Sekunden.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tage zur\u00fcck (DAYS_BACK)",
+      "key": "DAYS_BACK",
+      "value": "365",
+      "description": "Wie viele Tage Angriffs-Historie angezeigt wird. Standard: 365 Tage.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login aktivieren (AUTH_ENABLED)",
+      "key": "AUTH_ENABLED",
+      "value": "true",
+      "description": "Sch\u00fctzt das gesamte Dashboard mit Benutzername + Passwort + optionaler 2FA. Benutzer/Passwort werden beim ERSTEN Aufruf im Browser angelegt, 2FA danach in den Einstellungen (QR-Code). Nur auf false setzen, wenn die Map in einem komplett isolierten LAN l\u00e4uft.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cookie nur \u00fcber HTTPS (COOKIE_SECURE)",
+      "key": "COOKIE_SECURE",
+      "value": "false",
+      "description": "Auf true setzen, wenn das Dashboard ausschlie\u00dflich \u00fcber HTTPS (Reverse-Proxy) erreichbar ist. Dann wird das Login-Cookie nur verschl\u00fcsselt \u00fcbertragen.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

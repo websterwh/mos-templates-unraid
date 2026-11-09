@@ -1,0 +1,211 @@
+{
+  "name": "protonvpn",
+  "repo": "ghcr.io/andrebrait/protonvpn-cli-docker:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/andrebrait/protonvpn-cli-docker/pkgs/container/protonvpn-cli-docker",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--cap-add=NET_ADMIN --device=/dev/net/tun --sysctl net.ipv4.conf.all.src_valid_mark=1",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8788]/",
+  "icon": "https://raw.githubusercontent.com/andrebrait/protonvpn-cli-docker/main/images/icon-256.png",
+  "project": "https://github.com/andrebrait/protonvpn-cli-docker",
+  "description": "Official Proton VPN CLI with a WebUI and shared VPN network. Proton does not officially support headless use. Open WebUI to sign in (including TOTP) and configure settings, or use the Console button for interactive protonvpn commands. FIDO2 is console-only and unverified. Set a WebUI password: leaving it empty enables open access, even if API_KEY is set. Attach other containers with --network=container:protonvpn and publish their application ports on this VPN container. Set LAN_NETWORKS to your trusted LAN CIDRs for direct application access. Drop NET_RAW from attached containers (--cap-drop=NET_RAW), never grant them NET_ADMIN, and start them only after this container is healthy. The kill switch prevents accidental leaks, not hostile code. If this VPN container is recreated, recreate attached containers to join its new network namespace. The forwarded port is shown in the WebUI and /config/forwarded_port; configure your torrent listener to match it. The supervisor handles reconnects; Docker health status alone does not trigger restarts. Requires cgroup v2, xt_cgroup, WireGuard kernel support and /dev/net/tun. This project is not affiliated with Proton AG.",
+  "paths": [
+    {
+      "name": "Configuration",
+      "host": "/mnt/cache/appdata/protonvpn",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Persistent Proton session tokens, settings, CLI logs and forwarded_port. Protect this directory and backups as sensitive data.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8788",
+      "container": "8788",
+      "protocol": "tcp",
+      "description": "WebUI and API TCP port. If WEBUI_PORT is changed, also change this container port to match.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "WebUI password",
+      "key": "WEBUI_PASSWORD",
+      "value": "",
+      "description": "Optional WebUI password, not your Proton password. Empty enables open WebUI/API access with a warning; API_KEY alone does not secure open mode.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "API key",
+      "key": "API_KEY",
+      "value": "",
+      "description": "Optional separate bearer credential for scripts and for Prometheus/VictoriaMetrics scraping of /metrics, which needs it whenever WEBUI_PASSWORD is set. Generate with: openssl rand -hex 32. Also set WEBUI_PASSWORD: an API key does not secure open mode.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "LAN networks",
+      "key": "LAN_NETWORKS",
+      "value": "",
+      "description": "Comma-separated trusted IPv4/IPv6 CIDRs allowed outside the tunnel, e.g. 192.168.1.0/24. Needed for direct LAN access to attached application ports. Empty allows no additional LAN networks.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Server",
+      "key": "SERVER",
+      "value": "",
+      "description": "Exact server name, e.g. NL#914. Non-empty overrides COUNTRY/CITY and locks this WebUI field. Empty uses saved settings or automatic selection.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Country",
+      "key": "COUNTRY",
+      "value": "",
+      "description": "Country code or full name. Ignored when SERVER is set. Non-empty locks this WebUI field; empty uses saved settings or automatic selection.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "City",
+      "key": "CITY",
+      "value": "",
+      "description": "City filter. Ignored when SERVER is set. Non-empty locks this WebUI field; empty uses saved settings or automatic selection.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "P2P",
+      "key": "P2P",
+      "value": "",
+      "description": "Request P2P servers. Empty uses saved settings; non-empty locks this WebUI field. Values: true, false.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure Core",
+      "key": "SECURE_CORE",
+      "value": "",
+      "description": "Request Secure Core servers. Empty uses saved settings; non-empty locks this WebUI field. Values: true, false.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tor",
+      "key": "TOR",
+      "value": "",
+      "description": "Request Tor servers. Empty uses saved settings; non-empty locks this WebUI field. Values: true, false.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NetShield",
+      "key": "NETSHIELD",
+      "value": "",
+      "description": "NetShield protection level. Empty uses saved settings then CLI default; non-empty locks this WebUI field. Values: off, malware-only, malware-ads-trackers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Port forwarding",
+      "key": "PORT_FORWARDING",
+      "value": "",
+      "description": "NAT-PMP port forwarding; requires an eligible plan/server. Empty uses saved settings then CLI default; non-empty locks this WebUI field. Port appears in WebUI and /config/forwarded_port. Values: off, on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "VPN Accelerator",
+      "key": "VPN_ACCELERATOR",
+      "value": "",
+      "description": "VPN Accelerator. Empty uses saved settings then CLI default; non-empty locks this WebUI field. Values: off, on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Moderate NAT",
+      "key": "MODERATE_NAT",
+      "value": "",
+      "description": "Moderate NAT. Empty uses saved settings then CLI default; non-empty locks this WebUI field. Values: off, on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "IPv6",
+      "key": "IPV6",
+      "value": "",
+      "description": "IPv6 VPN setting. Empty uses saved settings then CLI default; non-empty locks this WebUI field. Values: off, on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Custom DNS",
+      "key": "CUSTOM_DNS",
+      "value": "",
+      "description": "off, or on --dns 1.1.1.1,8.8.8.8 (comma-separated IPv4/IPv6 addresses). Empty uses saved settings then CLI default; non-empty locks this WebUI field.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Anonymous crash reports",
+      "key": "ANONYMOUS_CRASH_REPORTS",
+      "value": "",
+      "description": "Anonymous CLI crash reports. Empty uses saved settings then Python startup default off, leaving WebUI editable. Non-empty locks this WebUI field. Values: off, on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Internal WebUI port",
+      "key": "WEBUI_PORT",
+      "value": "8788",
+      "description": "Internal WebUI/API listen port, decimal 1-65535 without leading zeros. Invalid values stop startup. Update the container port mapping if changed; attached applications must use different listen ports.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebUI allowed networks",
+      "key": "WEBUI_ALLOWED_NETWORKS",
+      "value": "",
+      "description": "Optional comma-separated IPv4/IPv6 CIDRs or addresses allowed to reach the WebUI and API port, as the container sees the source address. Empty allows any non-VPN source. Loopback needs 127.0.0.1/32 listed. Proton tunnel connections to this HTTP port are always blocked. Invalid values stop startup. Recreate the container to change.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "UTC",
+      "description": "Timezone for log timestamps, e.g. Europe/Amsterdam.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Debug logging",
+      "key": "DEBUG",
+      "value": "",
+      "description": "Enable verbose CLI and NetworkManager logging with true. Empty uses the image default false. Review logs before sharing. Values: false, true.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reconnect interval",
+      "key": "RECONNECT_INTERVAL",
+      "value": "30",
+      "description": "Supervisor connection-check interval in seconds, at least 1. Default 30. Docker health status does not itself restart the container.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

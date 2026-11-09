@@ -1,0 +1,123 @@
+{
+  "name": "android-backup",
+  "repo": "louij2/android-backup:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/louij2/android-backup",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --device-cgroup-rule=c 189:* rmw",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:9872]/",
+  "icon": "https://raw.githubusercontent.com/louij2/android-backup/main/unraid/icon.png",
+  "project": "https://github.com/louij2/android-backup",
+  "description": "Backs up Android phones and tablets to your array over ADB, with no root and no app on the device. Plug a device in, or give it a Wi-Fi address, and it gets one backup per day: shared storage (photos, downloads, documents), every user-installed APK, contacts as vCard, SMS and call log in SMS Backup & Restore format, and settings. Files deleted on the phone are kept in the backup. Private app data (logins, app databases) can't be backed up without root. Status page + Prometheus /metrics on port 9872, optional Discord alerts.",
+  "paths": [
+    {
+      "name": "Backups",
+      "host": "/mnt/cache/backups/android",
+      "container": "/backups",
+      "mode": "rw",
+      "description": "Each device gets a model-serial folder. It holds messages and contacts in plain text, so use a private share.",
+      "required": true
+    },
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/android-backup",
+      "container": "/config",
+      "mode": "rw",
+      "description": "State, logs and the adb key devices trust; keep this folder private",
+      "required": true
+    },
+    {
+      "name": "USB devices",
+      "host": "/dev/bus/usb",
+      "container": "/dev/bus/usb",
+      "mode": "rw",
+      "description": "For devices plugged into the server",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI",
+      "host": "9872",
+      "container": "9872",
+      "protocol": "tcp",
+      "description": "Status page and /metrics",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Backup interval (hours)",
+      "key": "BACKUP_INTERVAL_HOURS",
+      "value": "24",
+      "description": "Minimum time between good backups of a device",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Wi-Fi devices",
+      "key": "ADB_TARGETS",
+      "value": "",
+      "description": "Optional comma list of host:port, e.g. 192.168.1.50:5555. See the README for setup.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/London",
+      "description": "Timezone for logs and snapshot dates",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord webhook",
+      "key": "DISCORD_WEBHOOK_URL",
+      "value": "",
+      "description": "Optional: alert on failed backups",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Notify on success",
+      "key": "NOTIFY_SUCCESS",
+      "value": "false",
+      "description": "true = also post successful backups",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Retry minutes",
+      "key": "RETRY_MINUTES",
+      "value": "60",
+      "description": "Wait after a failed attempt",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Snapshots to keep",
+      "key": "KEEP_SNAPSHOTS",
+      "value": "30",
+      "description": "Dated contacts/SMS/settings snapshots per device",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Only these serials",
+      "key": "SERIALS",
+      "value": "",
+      "description": "Optional comma list; default = every authorised device",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

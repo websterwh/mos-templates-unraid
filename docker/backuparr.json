@@ -1,0 +1,163 @@
+{
+  "name": "backuparr",
+  "repo": "rsaturns/backuparr:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/rsaturns/backuparr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8990]/",
+  "icon": "https://raw.githubusercontent.com/rsaturns/backuparr/main/webui/static/logo.png",
+  "project": "https://github.com/rsaturns/backuparr",
+  "description": "Backup your Arrs. Scheduled config/database backups for Radarr, Sonarr, Lidarr, Whisparr, Prowlarr, Profilarr, Bazarr, Tdarr, SABnzbd, NZBGet, Tautulli, Jellyfin, Emby, Plex, Seerr and LazyLibrarian, sent to every destination you enable: Local storage, Google Drive, OneDrive and Dropbox. Apps, destinations, schedule, retention and restores are all set up in the web UI. Most apps are backed up through their own API, so they need only a URL (your server's IP and the app's port) and an API key. Jellyfin, Emby, Plex, Seerr and LazyLibrarian also need their folder mapped below, and Bazarr needs its backup folder only to restore. Leave the paths for apps you don't use empty. Docs: https://rsaturns.github.io/backuparr/",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/backuparr",
+      "container": "/config/backuparr",
+      "mode": "rw",
+      "description": "Backuparr's settings, encrypted credentials and, with the Local destination, the backups themselves. Back this folder up or keep a cloud destination enabled.",
+      "required": true
+    },
+    {
+      "name": "Jellyfin backups folder",
+      "host": "",
+      "container": "/mnt/jellyfin-backups",
+      "mode": "rw",
+      "description": "Needed to back up Jellyfin: the folder Jellyfin writes its backups to, e.g. /mnt/user/appdata/jellyfin/data/data/backups for the linuxserver image. See https://rsaturns.github.io/backuparr/apps/jellyfin/",
+      "required": false
+    },
+    {
+      "name": "Emby config folder",
+      "host": "",
+      "container": "/mnt/emby",
+      "mode": "ro",
+      "description": "Needed to back up Emby: the folder Emby has at /config, e.g. /mnt/user/appdata/emby. Set Access Mode to Read/Write to restore from the web UI. See https://rsaturns.github.io/backuparr/apps/emby/",
+      "required": false
+    },
+    {
+      "name": "Plex data folder",
+      "host": "",
+      "container": "/mnt/plex",
+      "mode": "ro",
+      "description": "Needed to back up Plex: its Plex Media Server folder, e.g. /mnt/user/appdata/plex/Library/Application Support/Plex Media Server. Set Access Mode to Read/Write to restore from the web UI. See https://rsaturns.github.io/backuparr/apps/plex/",
+      "required": false
+    },
+    {
+      "name": "Seerr config folder",
+      "host": "",
+      "container": "/mnt/seerr",
+      "mode": "ro",
+      "description": "Needed to back up Seerr: the folder Seerr has at /app/config, e.g. /mnt/user/appdata/seerr. Set Access Mode to Read/Write to restore from the web UI. See https://rsaturns.github.io/backuparr/apps/seerr/",
+      "required": false
+    },
+    {
+      "name": "LazyLibrarian config folder",
+      "host": "",
+      "container": "/mnt/lazylibrarian",
+      "mode": "rw",
+      "description": "Needed to back up LazyLibrarian: the folder LazyLibrarian has at /config, e.g. /mnt/user/appdata/lazylibrarian. Read/Write, so each backup's file is removed from it and restores work. See https://rsaturns.github.io/backuparr/apps/lazylibrarian/",
+      "required": false
+    },
+    {
+      "name": "Bazarr backup folder",
+      "host": "",
+      "container": "/mnt/bazarr-backup",
+      "mode": "rw",
+      "description": "Needed only to restore Bazarr: its backup folder, e.g. /mnt/user/appdata/bazarr/backup. See https://rsaturns.github.io/backuparr/apps/bazarr/",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "8990",
+      "container": "8990",
+      "protocol": "tcp",
+      "description": "Port of the Backuparr web UI.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User the container runs as. 99 is Unraid's nobody.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group the container runs as. 100 is Unraid's users.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "077",
+      "description": "Permissions of new files. The default 077 lets only the container user read backups; set 022 if another user reads the backup folder.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOG_LEVEL",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "Logging level for backup and restore runs, e.g. DEBUG.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUPARR_FORCE_HTTPS",
+      "key": "BACKUPARR_FORCE_HTTPS",
+      "value": "",
+      "description": "Set to true only behind your own TLS reverse proxy. Leave empty on plain HTTP, or login fails. See https://rsaturns.github.io/backuparr/environment-variables/",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUPARR_TRUSTED_PROXY",
+      "key": "BACKUPARR_TRUSTED_PROXY",
+      "value": "",
+      "description": "With BACKUPARR_FORCE_HTTPS: your reverse proxy's IP address, so the login lockout sees each client's own address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUPARR_DISABLE_AUTH",
+      "key": "BACKUPARR_DISABLE_AUTH",
+      "value": "",
+      "description": "Set to true only when an authenticating reverse proxy protects the whole UI and the port isn't reachable any other way. See https://rsaturns.github.io/backuparr/security/",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BACKUPARR_SECRETS_KEY",
+      "key": "BACKUPARR_SECRETS_KEY",
+      "value": "",
+      "description": "Optional: replaces the generated secrets.key that encrypts credentials in config.json. Leave empty to use the generated key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "RCLONE_CONFIG_PASS",
+      "key": "RCLONE_CONFIG_PASS",
+      "value": "",
+      "description": "Optional: replaces the generated password that encrypts rclone.conf. Leave empty to use the generated one.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,179 @@
+{
+  "name": "accounts-balance-tracker",
+  "repo": "ghcr.io/dodert/accounts-balance-tracker:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/dodert/accounts-balance-tracker/pkgs/container/accounts-balance-tracker",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/dodert/unraid-templates/main/accounts-balance-tracker.png",
+  "project": "https://github.com/dodert/accounts-balance-tracker",
+  "description": "Self-hosted tracker of your accounts balances over time: bank, savings, investment, pension, crypto, cash and loans. Record each account's balance whenever you want and see the total and its evolution in charts. CSV import/export, optional login with one-time codes. SQLite by default, PostgreSQL optional.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/accounts-balance-tracker",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8000",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Web interface port",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Default currency",
+      "key": "DEFAULT_CURRENCY",
+      "value": "EUR",
+      "description": "Currency for new accounts and for the total of all currencies (ISO 4217 code: EUR, USD, GBP...)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exchange-rate service",
+      "key": "FX_URL",
+      "value": "https://api.frankfurter.app",
+      "description": "Exchange-rate service (Frankfurter API or a self-hosted copy of it). Only currencies and dates are sent, never amounts",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login user",
+      "key": "AUTH_USERNAME",
+      "value": "",
+      "description": "User for the login screen. Set it together with the password; leave both empty for no login",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login password",
+      "key": "AUTH_PASSWORD",
+      "value": "",
+      "description": "Password for the login screen. Changing it logs everyone out",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Login one-time code (OTP)",
+      "key": "AUTH_TOTP",
+      "value": "false",
+      "description": "true = also ask for a code from an authenticator app. The first login shows a QR code to add it; to show a new one, delete .totp_secret in the Data folder",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Several users",
+      "key": "MULTI_USER",
+      "value": "false",
+      "description": "true = several users by invitation, each with their own encrypted database. The login user and password above are then the admin's (go to /admin to invite people), and the one-time code is always asked",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Account days",
+      "key": "ACCOUNT_DAYS",
+      "value": "30",
+      "description": "Several users only: days a new account lasts; then its data is deleted and the user blocked. The admin can extend it. 0 = no expiry",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max users",
+      "key": "MAX_USERS",
+      "value": "100",
+      "description": "Several users only: most users that can sign up",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max database size (MB)",
+      "key": "MAX_DB_MB",
+      "value": "10",
+      "description": "Several users only: most size of each user's database, in MB",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Country of last login",
+      "key": "COUNTRY_DB",
+      "value": "true",
+      "description": "Several users only: true = download DB-IP's free country database once a month, to show the country of each user's last login. The IP is never sent to another service",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exchange-rate requests a day",
+      "key": "FX_DAILY_LIMIT",
+      "value": "90",
+      "description": "Several users only: most requests a day to the exchange-rate service, for all users together (then the stored rates are used)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API docs",
+      "key": "API_DOCS",
+      "value": "false",
+      "description": "true = interactive API docs at /docs and /redoc, and the schema at /openapi.json (behind the login). Off by default",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id the app runs as",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id the app runs as",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Madrid",
+      "description": "Time zone",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DATABASE_URL",
+      "key": "DATABASE_URL",
+      "value": "",
+      "description": "Optional. Empty = SQLite in /data. PostgreSQL: postgresql+psycopg://user:pass@host:5432/balances",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "FORWARDED_ALLOW_IPS",
+      "value": "127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7",
+      "description": "IPs or CIDR ranges of the reverse proxies whose X-Forwarded-For header is trusted (the real client IP). Default: local and Docker networks. Set your proxy's IP to be stricter",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

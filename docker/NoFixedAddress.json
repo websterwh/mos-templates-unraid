@@ -1,0 +1,160 @@
+{
+  "name": "No-Fixed-Address",
+  "repo": "ghcr.io/mdr6273/no-fixed-address:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://ghcr.io/mdr6273/no-fixed-address",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--cap-drop=ALL --security-opt=no-new-privileges --read-only --tmpfs /tmp",
+  "post_parameters": null,
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/mdr6273/unraid-apps/main/icons/nofixedaddress.png",
+  "project": "https://github.com/mdr6273/no-fixed-address",
+  "description": "Self-hosted dynamic DNS for Cloudflare DNS. Keeps A (and optionally AAAA) records pointed at your server's current public IP address, so names like home.example.com keep working after your ISP changes it. There is no third-party account to renew or confirm every month: all it needs is a Cloudflare API token limited to the zones your records are in. It can also notify you through Discord, Slack, ntfy, Gotify, Apprise or any webhook. It checks at startup and then every 5 minutes by default, and only writes when something has changed. Set Dry run to true for the first start to see what it would change without changing anything. The project page has step-by-step setup instructions, including creating the token.",
+  "paths": [],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Cloudflare API token",
+      "key": "CF_API_TOKEN",
+      "value": "",
+      "description": "A Cloudflare API token with Zone / Zone / Read and Zone / DNS / Edit permissions, limited to the zones your records are in. Create it under My Profile, API Tokens in the Cloudflare dashboard. The README has step-by-step instructions.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Records",
+      "key": "RECORDS",
+      "value": "",
+      "description": "Comma-separated full names to keep updated, for example home.example.com,vpn.example.com (not just home). They can be in different domains: each name's zone is found automatically. One name is often enough: point your other names at it with CNAME records.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Check interval (seconds)",
+      "key": "INTERVAL",
+      "value": "300",
+      "description": "How often to check whether the public IP has changed. 300 is every 5 minutes, 3600 is hourly, 86400 is once a day. A check always runs when the container starts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update A records (IPv4)",
+      "key": "IPV4",
+      "value": "true",
+      "description": "Keep A records pointed at the public IPv4 address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update AAAA records (IPv6)",
+      "key": "IPV6",
+      "value": "false",
+      "description": "Keep AAAA records pointed at the public IPv6 address. The container needs IPv6 connectivity for this: use Host networking or a custom network with IPv6 enabled.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Proxied",
+      "key": "PROXIED",
+      "value": "",
+      "description": "true or false to set Cloudflare's proxy on every record, or blank to leave each record as it is. Records used for VPNs, game servers and similar must not be proxied.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Create missing records",
+      "key": "CREATE_IF_MISSING",
+      "value": "false",
+      "description": "Create records that do not exist yet. When false, a missing record is logged as an error and skipped.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dry run",
+      "key": "DRY_RUN",
+      "value": "false",
+      "description": "Log what would change without changing anything. Useful for the first start.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Notification URL",
+      "key": "NOTIFY_URL",
+      "value": "",
+      "description": "Optional webhook to tell you when records change, when something needs attention, and when it works again: a Discord or Slack webhook, an ntfy topic, a Gotify or Apprise API URL, or anything that accepts JSON or text. Blank turns notifications off. The README explains where each URL comes from.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Notification format",
+      "key": "NOTIFY_FORMAT",
+      "value": "auto",
+      "description": "auto recognises Discord and Slack webhook URLs. For any other service, choose it here.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TTL (seconds)",
+      "key": "TTL",
+      "value": "",
+      "description": "1 for automatic, or 60 to 86400. Blank leaves each record's TTL as it is. Ignored for proxied records, which always use automatic TTL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "debug also logs every check and API call, which helps when reporting a problem. The token and the notification URL are never logged.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API token file",
+      "key": "CF_API_TOKEN_FILE",
+      "value": "",
+      "description": "Alternative to the API token field: the path inside the container of a file holding the token, mapped in with a Path. Set one or the other, not both.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "IPv4 lookup URLs",
+      "key": "IPV4_SOURCES",
+      "value": "",
+      "description": "Comma-separated URLs used to find the public IPv4 address, tried in order. Use https:// URLs. Blank uses https://1.1.1.1/cdn-cgi/trace, https://api.ipify.org and https://ifconfig.me/ip.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "IPv6 lookup URLs",
+      "key": "IPV6_SOURCES",
+      "value": "",
+      "description": "Comma-separated URLs used to find the public IPv6 address, tried in order. Use https:// URLs. Blank uses https://[2606:4700:4700::1111]/cdn-cgi/trace and https://api6.ipify.org.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API URL",
+      "key": "CF_API_URL",
+      "value": "",
+      "description": "Leave blank. Only for testing against a stand-in for the Cloudflare API: the API token is sent to this URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "State directory",
+      "key": "STATE_DIR",
+      "value": "",
+      "description": "Leave blank. Where the health check's timestamp is kept; defaults to /tmp/nofixedaddress.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

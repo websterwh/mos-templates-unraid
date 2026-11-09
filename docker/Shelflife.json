@@ -1,0 +1,195 @@
+{
+  "name": "Shelflife",
+  "repo": "ghcr.io/au12/shelflife:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/au12/shelflife/pkgs/container/shelflife",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8585]/",
+  "icon": "https://raw.githubusercontent.com/au12/shelflife/main/icon.png",
+  "project": "https://github.com/au12/shelflife",
+  "description": "Find the biggest, least-watched movies and TV shows in your Plex libraries and reclaim the space. Shelflife reads watch history from Tautulli and lists everything nobody has watched in a while (or ever), sorted by size on disk, with a seasons view, per-title watch history and a keep list for titles you never want to see again. Optionally connects to Sonarr and Radarr to delete movies, shows or individual seasons and to change monitoring, so deleted media doesn't download again. Read-only unless you connect Sonarr or Radarr.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/shelflife",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database (keep list, settings, cached history) and poster cache.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8585",
+      "container": "8585",
+      "protocol": "tcp",
+      "description": "Port for the web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Tautulli URL",
+      "key": "TAUTULLI_URL",
+      "value": "",
+      "description": "Base URL of Tautulli, including any HTTP root, e.g. http://192.168.1.10:8181",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Tautulli API key",
+      "key": "TAUTULLI_API_KEY",
+      "value": "",
+      "description": "Tautulli \u2192 Settings \u2192 Web Interface \u2192 API key.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Plex token (optional)",
+      "key": "PLEX_TOKEN",
+      "value": "",
+      "description": "Optional. Reads file sizes straight from Plex (much faster syncs for big TV libraries, counts every version of a movie) and adds Open in Plex links. Leave blank to get sizes through Tautulli.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Plex URL (optional)",
+      "key": "PLEX_URL",
+      "value": "",
+      "description": "Only used with a Plex token. Leave blank to use the server address Tautulli already knows, e.g. http://192.168.1.10:32400",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sonarr URL (optional)",
+      "key": "SONARR_URL",
+      "value": "",
+      "description": "Turns on deleting shows and seasons and changing their monitoring, e.g. http://192.168.1.10:8989",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sonarr API key",
+      "key": "SONARR_API_KEY",
+      "value": "",
+      "description": "Sonarr \u2192 Settings \u2192 General \u2192 API Key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Radarr URL (optional)",
+      "key": "RADARR_URL",
+      "value": "",
+      "description": "Turns on deleting movies, e.g. http://192.168.1.10:7878",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Radarr API key",
+      "key": "RADARR_API_KEY",
+      "value": "",
+      "description": "Radarr \u2192 Settings \u2192 General \u2192 API Key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Sonarr link URL",
+      "key": "SONARR_PUBLIC_URL",
+      "value": "",
+      "description": "Address your browser uses for Show in Sonarr links, if it differs from Sonarr URL (e.g. https://sonarr.yourdomain.com).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Radarr link URL",
+      "key": "RADARR_PUBLIC_URL",
+      "value": "",
+      "description": "Address your browser uses for Show in Radarr links, if it differs from Radarr URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hide deleted titles for (days)",
+      "key": "DELETED_HIDE_DAYS",
+      "value": "7",
+      "description": "Titles deleted from Shelflife stay hidden this long while Plex catches up with the removed files.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sync every (hours)",
+      "key": "SYNC_INTERVAL_HOURS",
+      "value": "12",
+      "description": "How often to re-read libraries and watch history. You can also sync from the web UI.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Ignore libraries",
+      "key": "IGNORE_LIBRARIES",
+      "value": "",
+      "description": "Comma-separated library names or section ids to leave out, e.g. Home Videos,Kids Movies",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sync concurrency",
+      "key": "SYNC_CONCURRENCY",
+      "value": "4",
+      "description": "Parallel requests to Tautulli when walking TV seasons (Tautulli-only mode).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login user",
+      "key": "AUTH_USER",
+      "value": "",
+      "description": "Optional. Set this and a password to require signing in. Leave blank for no login (fine on a LAN or behind a proxy with its own auth).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login password",
+      "key": "AUTH_PASS",
+      "value": "",
+      "description": "Password for the sign-in page.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Verify SSL",
+      "key": "VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if Tautulli or Plex use a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id that owns files in /config.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id that owns files in /config.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

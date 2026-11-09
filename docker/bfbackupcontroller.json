@@ -1,0 +1,108 @@
+{
+  "name": "bfbackup-controller",
+  "repo": "delsolger/bfbackup:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/delsolger/bfbackup",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout 30",
+  "post_parameters": "controller",
+  "web_ui_url": "http://[IP]:[PORT:7700]/",
+  "icon": "https://raw.githubusercontent.com/delsol-ger/bfbackup/main/CI/icon/icon-512.png",
+  "project": "https://github.com/delsol-ger/bfbackup",
+  "description": "BFBackup controller: web UI, schedules and database. Backs up folders incrementally and fast over the LAN to other servers (running the bfbackup-peer container), to local disks or to USB drives. Backups are plain files and folders on the target: no repository, no archive format, you can open and copy them without BFBackup. You need one controller and, for backups to other servers, one bfbackup-peer per server. Peers connect to port 7701 with a token you create in the web UI. Made for Unraid, works on any Linux Docker host.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/bfbackup",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database, hook scripts (hooks/), database snapshots (db-backups/).",
+      "required": true
+    },
+    {
+      "name": "Storage",
+      "host": "/mnt",
+      "container": "/mnt",
+      "mode": "rw,slave",
+      "description": "Shares to back up from, or to restore and store backups into (/mnt/user), and USB or unassigned disks (/mnt/disks). Same paths as on the host, so paths in the UI match Unraid. The single array disks and pools are only used to move deleted files into the trash without copying; they are never shown. Use 'Allowed roots' to narrow what BFBackup may touch.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "7700",
+      "container": "7700",
+      "protocol": "tcp",
+      "description": "Web interface. Keep it in your LAN or VPN, never forward it to the internet.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Peer port",
+      "host": "7701",
+      "container": "7701",
+      "protocol": "tcp",
+      "description": "Peers connect here. Must be reachable from every peer.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Allowed roots",
+      "key": "BFB_ROOTS",
+      "value": "/mnt",
+      "description": "Comma-separated folders inside the container BFBackup may read and write. Nothing outside is reachable, symlinks included.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Owner UID for written files",
+      "key": "BFB_UID",
+      "value": "99",
+      "description": "Files and folders BFBackup creates get this owner (99 = nobody on Unraid). Empty: leave as root.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Owner GID for written files",
+      "key": "BFB_GID",
+      "value": "100",
+      "description": "100 = users on Unraid.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Initial admin password",
+      "key": "BFB_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Optional. Only used when no password is set yet; otherwise you choose it on first visit of the web UI.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Peer transport",
+      "key": "BFB_TRANSPORT",
+      "value": "auto",
+      "description": "auto: accept encrypted and unencrypted peers (older versions, BFB_TRANSPORT=plain). tls: refuse unencrypted peers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "BFB_LOG_LEVEL",
+      "value": "info",
+      "description": "debug, info, warn or error.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:9898]",
   "icon": "https://raw.githubusercontent.com/alex-red/unraid-ca-templates/master/templates/images/backrest-icon.png",
   "project": "https://github.com/garethgeorge/backrest",
-  "description": "Web UI and orchestrator for Restic backup. Backrest is a web-accessible backup solution built on top of restic and providing a WebUI which wraps the restic CLI and makes it easy to create repos, browse snapshots, and restore files. Additionally, Backrest can run in the background and take an opinionated approach to scheduling snapshots and orchestrating repo health operations. Features: - Import your existing restic repositories - Cron scheduled backups and health operations (e.g. prune and forget) - UI for browing and restoring files from snapshots - Configurable backup notifications (e.g. Discord, Slack, Shoutrrr, Gotify) - Add shell command hooks to run before and after backup operations. - Compatible with rclone remotes - Cross-platform support (Linux, macOS, Windows, FreeBSD, Docker) - Backup to any restic supported storage (e.g. S3, B2, Azure, GCS, local, SFTP, and all rclone remotes) Github: https://github.com/garethgeorge/backrest Documentation: https://garethgeorge.github.io/backrest/introduction/getting-started",
+  "description": "Web UI and orchestrator for Restic backup. Backrest is a web-accessible backup solution built on top of restic and providing a WebUI which wraps the restic CLI and makes it easy to create repos, browse snapshots, and restore files. Additionally, Backrest can run in the background and take an opinionated approach to scheduling snapshots and orchestrating repo health operations. Features: - Import your existing restic repositories - Cron scheduled backups and health operations (e.g. prune and forget) - UI for browsing and restoring files from snapshots - Configurable backup notifications (e.g. Discord, Slack, Shoutrrr, Gotify) - Add shell command hooks to run before and after backup operations. - Compatible with rclone remotes - Backup to any restic supported storage (e.g. S3, B2, Azure, GCS, local, SFTP, and all rclone remotes) Inside Backrest, use /backup/... for backup plan paths and /repos/... for local repos. These are the container paths of the mappings below, not the Unraid host paths. Github: https://github.com/garethgeorge/backrest Documentation: https://garethgeorge.github.io/backrest/introduction/getting-started",
   "paths": [
     {
       "name": "Config",
@@ -22,6 +22,14 @@
       "container": "/config",
       "mode": "rw",
       "description": "location of the config.json file",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/backrest/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "backrest data directory. The restic binary and the operation database are placed here.",
       "required": true
     },
     {
@@ -33,27 +41,35 @@
       "required": true
     },
     {
-      "name": "Data",
-      "host": "/mnt/cache/appdata/backrest/data",
-      "container": "/data",
+      "name": "Temp",
+      "host": "/mnt/cache/appdata/backrest/tmp",
+      "container": "/tmp",
       "mode": "rw",
-      "description": null,
+      "description": "temporary files used by restic and rclone.",
       "required": true
+    },
+    {
+      "name": "Path to backup",
+      "host": "/mnt/cache/backup",
+      "container": "/backup",
+      "mode": "rw",
+      "description": "Folder with the data to back up, e.g. /mnt/user. In Backrest plans use /backup in place of this path, e.g. /mnt/user/apps becomes /backup/apps. Read/Write is needed to restore files.",
+      "required": false
     },
     {
       "name": "Restic repos",
       "host": "/mnt/cache/appdata/backrest/repos",
       "container": "/repos",
       "mode": "rw",
-      "description": "(optional) - mount restic repositories on the filesystem",
+      "description": "(optional) Folder to store local restic repos. In Backrest set the repo URI to /repos/name in place of this path. The default is in appdata (usually cache), for local repos point this at a separate share or disk from the data you back up. Not needed for cloud/SFTP/rclone repos.",
       "required": false
     },
     {
-      "name": "Path to backup",
-      "host": "/mnt/cache/backup",
-      "container": "/backup",
-      "mode": "ro",
-      "description": "mount directories for backup",
+      "name": "Rclone config",
+      "host": "/mnt/cache/appdata/backrest/rclone",
+      "container": "/root/.config/rclone",
+      "mode": "rw",
+      "description": "(optional) - rclone config directory, needed when using rclone remotes.",
       "required": false
     }
   ],
@@ -94,10 +110,18 @@
       "mask": false
     },
     {
+      "name": "TMPDIR",
+      "key": "TMPDIR",
+      "value": "/tmp",
+      "description": "path for temporary files used by restic and rclone.",
+      "required": true,
+      "mask": false
+    },
+    {
       "name": "TZ",
       "key": "TZ",
       "value": "America/Toronto",
-      "description": "Timezone",
+      "description": "Timezone, used for backup schedules",
       "required": false,
       "mask": false
     }

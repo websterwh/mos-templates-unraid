@@ -1,0 +1,123 @@
+{
+  "name": "nextasks",
+  "repo": "ghcr.io/derkezorm/nextasks",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/DerKezorm/nextasks/pkgs/container/nextasks",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/DerKezorm/unraid-templates/main/icons/nextasks.png",
+  "project": "https://github.com/DerKezorm/nextasks",
+  "description": "Tasks for families and small groups on your own server. One container, SQLite, and a calm look of its own. Spaces such as Family or Garden have their members and their lists. A task has a due date with an optional time, repeats, a priority, tags, subtasks, a note in Markdown, a link and attachments, and it can be assigned to one or more people of the space: whoever ticks it off first, ticks it off for everybody. Lists show as a list or as columns, and quick entry turns \"Milk tomorrow 9am #groceries !!\" into a task due tomorrow at nine. Every account also has a private space of its own. Notifications are chosen per person in one table: a daily report and a weekly report by mail, web push to the browser, and the iPhone app through a push relay that only carries encrypted messages. nextasks installs from the browser as an app, speaks English and German, and has an API for Home Assistant, n8n and your own scripts. Accounts come by invitation only, with a second factor (TOTP, which the operator can require for everybody) and sign-in through any number of OpenID Connect providers side by side. Backups run on a schedule and can be downloaded, uploaded and restored. This is an early release: keep a backup and open an issue when something is wrong.",
+  "paths": [
+    {
+      "name": "Data (Container Path: /data)",
+      "host": "/mnt/cache/appdata/nextasks",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Holds the SQLite database nextasks.db, the files of attachments, the key secret.key, backups, logs and your own languages. Keep it on a local disk, not on a network share.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8510",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Port you reach nextasks at. Container port: 8000",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id that should own the files in /data. 99 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id that should own the files in /data. 100 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Time Zone",
+      "key": "TZ",
+      "value": "",
+      "description": "The time zone of accounts that have not chosen one of their own, for example Europe/Berlin. Leave blank for UTC.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup Code",
+      "key": "NEXTASKS_SETUP_TOKEN",
+      "value": "",
+      "description": "The code the first account needs to become the operator. Leave blank: nextasks makes a new one at every start until it is set up and writes it to the container log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Public URL",
+      "key": "NEXTASKS_PUBLIC_URL",
+      "value": "",
+      "description": "The address people use to reach nextasks, for example https://tasks.example.com when it sits behind a reverse proxy. Used for invitation links, links in mails, the QR code of the iPhone app and the return address of OpenID Connect. Leave blank to take the address of the request; the setting in the interface wins when set.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "NEXTASKS_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Addresses or networks of your reverse proxies, comma separated, for example 172.16.0.0/12. Only their X-Forwarded-For and X-Forwarded-Proto are believed, so only they can tell nextasks that a request came in over https; without it every sign-in seems to come from the proxy and the brake against password guessing cannot tell people apart.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Push Relay",
+      "key": "NEXTASKS_PUSH_RELAY",
+      "value": "https://push.nexapps.dev",
+      "description": "The relay that hands notifications to Apple for the iPhone app. Only encrypted messages and the device's ticket go there. Empty: nothing goes out, and the app plans its own reminders.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Container Port (host networking only)",
+      "key": "NEXTASKS_PORT",
+      "value": "",
+      "description": "Leave this empty unless you switched Network Type to Host. In bridge mode the WebUI Port above already does the job and setting this will break it, because the mapping still points at 8000. On host networking the port inside the container is the port on your server, so use this to move nextasks off 8000 if something else is already there.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secret Key",
+      "key": "NEXTASKS_SECRET_KEY",
+      "value": "",
+      "description": "Protects the server-side secrets (the client secrets of sign-in providers, the mail password, the seeds of second factors, the key of web push). Leave blank: nextasks creates one on first start and keeps it in /data/secret.key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secure Cookie",
+      "key": "NEXTASKS_COOKIE_SECURE",
+      "value": "auto",
+      "description": "auto marks the session cookie Secure when the request arrived over https, also behind a proxy listed under Trusted Proxies that sends X-Forwarded-Proto. Use on only if a proxy terminates TLS and forwards plain http without that header, and never if nextasks should also be reachable over http, or nobody can sign in. off never marks it.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

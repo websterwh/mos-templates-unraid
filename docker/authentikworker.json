@@ -2,182 +2,126 @@
   "name": "authentik-worker",
   "repo": "ghcr.io/goauthentik/server:2025.8.1",
   "category": [
-    "Network"
+    "Security"
   ],
-  "registry": "https://github.com/goauthentik/authentik",
+  "registry": "https://github.com/goauthentik/authentik/",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": "--user root",
+  "extra_parameters": "--restart unless-stopped -u root",
   "post_parameters": "worker",
   "web_ui_url": null,
-  "icon": "https://raw.githubusercontent.com/Zuerrex/icons/main/authentik.png",
-  "project": "https://goauthentik.io",
-  "description": "The Authentik worker container processes background jobs, scheduled tasks, and asynchronous operations for the server. It handles actions such as sending emails, running LDAP/SCIM syncs, processing login events, and managing provisioning.",
+  "icon": "https://raw.githubusercontent.com/ibracorp/app-logos/main/authentik-worker/authentik_worker.png",
+  "project": "https://github.com/goauthentik/authentik",
+  "description": "authentik is an open-source Identity Provider focused on flexibility and versatility. You can use authentik in an existing environment to add support for new protocols, implement sign-up/recovery/etc. in your application so you don't have to deal with it, and many other things. This is the worker. You will need the Authentik app which is the server.",
   "paths": [
     {
-      "name": "Docker Socket Volume",
+      "name": "Backups",
       "host": "",
-      "container": "/var/run/docker.sock",
+      "container": "/backups",
       "mode": "rw",
-      "description": "Mounts Docker socket for container management.",
+      "description": "Container Path: /backups",
       "required": false
     },
     {
-      "name": "Media Volume",
-      "host": "/mnt/cache/appdata/authentik/media",
+      "name": "Media",
+      "host": "",
       "container": "/media",
       "mode": "rw",
-      "description": "Stores uploaded media and assets.",
-      "required": true
+      "description": "Container Path: /media",
+      "required": false
     },
     {
-      "name": "Certificates Volume",
-      "host": "/mnt/cache/appdata/authentik/certs",
+      "name": "Certs",
+      "host": "",
       "container": "/certs",
       "mode": "rw",
-      "description": "Stores SSL/TLS certificates.",
-      "required": true
+      "description": "Container Path: /certs",
+      "required": false
     },
     {
-      "name": "Custom Templates Volume",
-      "host": "/mnt/cache/appdata/authentik/templates",
+      "name": "Docker Socket",
+      "host": "",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Container Path: /var/run/docker.sock",
+      "required": false
+    },
+    {
+      "name": "Custom Templates",
+      "host": "",
       "container": "/templates",
       "mode": "rw",
-      "description": "Stores custom Authentik templates.",
-      "required": true
+      "description": "Container Path: /templates",
+      "required": false
     }
   ],
   "ports": [],
   "variables": [
     {
-      "name": "Secret Key",
-      "key": "AUTHENTIK_SECRET_KEY",
+      "name": "Redis Host",
+      "key": "AUTHENTIK_REDIS__HOST",
       "value": "",
-      "description": "Cryptographic key for Authentik.",
+      "description": "Redis Host:",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL Host",
+      "key": "AUTHENTIK_POSTGRESQL__HOST",
+      "value": "",
+      "description": "PostgreSQL Host:",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL DB User",
+      "key": "AUTHENTIK_POSTGRESQL__USER",
+      "value": "",
+      "description": "PostgreSQL DB User: authentik",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL DB Name",
+      "key": "AUTHENTIK_POSTGRESQL__NAME",
+      "value": "",
+      "description": "PostgreSQL DB Name: authentik",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL DB Password",
+      "key": "AUTHENTIK_POSTGRESQL__PASSWORD",
+      "value": "",
+      "description": "PostgreSQL DB Password:",
       "required": true,
       "mask": true
     },
     {
-      "name": "Redis Host",
-      "key": "AUTHENTIK_REDIS__HOST",
-      "value": "redis",
-      "description": "Host/IP of the Redis server.",
-      "required": true,
+      "name": "Error Reporting",
+      "key": "AUTHENTIK_ERROR_REPORTING__ENABLED",
+      "value": "true",
+      "description": "Error Reporting: True or False",
+      "required": false,
       "mask": false
+    },
+    {
+      "name": "Secret Key",
+      "key": "AUTHENTIK_SECRET_KEY",
+      "value": "",
+      "description": "https://passwordsgenerator.net/ - SAME AS THE AUTHENTIK SERVER",
+      "required": true,
+      "mask": true
     },
     {
       "name": "Redis Password",
       "key": "AUTHENTIK_REDIS__PASSWORD",
       "value": "",
-      "description": "Password of Redis server.",
+      "description": "Container Variable: AUTHENTIK_REDIS__PASSWORD",
       "required": false,
       "mask": true
-    },
-    {
-      "name": "PostgreSQL Host",
-      "key": "AUTHENTIK_POSTGRESQL__HOST",
-      "value": "postgresql",
-      "description": "Host/IP of the PostgreSQL database.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "PostgreSQL User",
-      "key": "AUTHENTIK_POSTGRESQL__USER",
-      "value": "postgres",
-      "description": "Username for PostgreSQL access.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "PostgreSQL Database Name",
-      "key": "AUTHENTIK_POSTGRESQL__NAME",
-      "value": "authentik",
-      "description": "Name of the PostgreSQL database.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "PostgreSQL Password",
-      "key": "AUTHENTIK_POSTGRESQL__PASSWORD",
-      "value": "",
-      "description": "Password for the PostgreSQL user.",
-      "required": true,
-      "mask": true
-    },
-    {
-      "name": "Enable Error Reporting",
-      "key": "AUTHENTIK_ERROR_REPORTING__ENABLED",
-      "value": "true",
-      "description": "Enable/disable sending error reports (true/false).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Host",
-      "key": "AUTHENTIK_EMAIL__HOST",
-      "value": "smtp.gmail.com",
-      "description": "SMTP server hostname.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Port",
-      "key": "AUTHENTIK_EMAIL__PORT",
-      "value": "587",
-      "description": "SMTP server port.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Username",
-      "key": "AUTHENTIK_EMAIL__USERNAME",
-      "value": "example@localhost",
-      "description": "SMTP account username.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Password",
-      "key": "AUTHENTIK_EMAIL__PASSWORD",
-      "value": "",
-      "description": "For Gmail, visit https://myaccount.google.com/apppasswords",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Email Use TLS",
-      "key": "AUTHENTIK_EMAIL__USE_TLS",
-      "value": "true",
-      "description": "Enable TLS for SMTP (true/false).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Use SSL",
-      "key": "AUTHENTIK_EMAIL__USE_SSL",
-      "value": "false",
-      "description": "Enable SSL for SMTP (true/false).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email Timeout",
-      "key": "AUTHENTIK_EMAIL__TIMEOUT",
-      "value": "10",
-      "description": "SMTP timeout in seconds.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Email From Address",
-      "key": "AUTHENTIK_EMAIL__FROM",
-      "value": "authintik@localhost",
-      "description": "Default \u201cFrom\u201d email address.",
-      "required": false,
-      "mask": false
     }
   ],
   "devices": [],

@@ -1,0 +1,75 @@
+{
+  "name": "Contrack",
+  "repo": "ghcr.io/arvarik/contrack:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/arvarik/contrack/pkgs/container/contrack",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 -e NODE_COMPILE_CACHE=/tmp/compile-cache",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3210]",
+  "icon": "https://raw.githubusercontent.com/arvarik/contrack/main/public/icon-512.png",
+  "project": "https://github.com/arvarik/contrack",
+  "description": "Self-hosted personal CRM for managing contacts, notes, interactions, and relationships in one SQLite database. Search runs locally on built-in CPU models, and AI providers (Gemini, OpenAI, Anthropic, or an OpenAI-compatible server) are optional and configured inside the app. Sign-in is enabled by default; open the WebUI after first start to create the admin account. All database files, uploads, snapshots, and the encryption key live in /mnt/user/appdata/contrack.",
+  "paths": [
+    {
+      "name": "App Data",
+      "host": "/mnt/cache/appdata/contrack",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "Persistent storage for curator.db, uploads, backups, and secret.key.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "3210",
+      "container": "3210",
+      "protocol": "tcp",
+      "description": "HTTP port for the Contrack WebUI and API.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Require Sign-In",
+      "key": "AUTH_REQUIRED",
+      "value": "true",
+      "description": "Require account sign-in (true or false). Keep true whenever the port is reachable beyond localhost; first visit creates the admin account.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "Optional external root origin with http or https and no path (for example https://crm.example.com) when behind a reverse proxy. Used for passkeys, mail links, OAuth, and CSRF checks.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Reverse Proxy Hops",
+      "key": "TRUST_PROXY_HOPS",
+      "value": "0",
+      "description": "Number of reverse proxies in front of Contrack (0 to 10). Set to 1 behind a single reverse proxy so X-Forwarded-* headers are trusted.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed Hosts",
+      "key": "ALLOWED_HOSTS",
+      "value": "",
+      "description": "Optional comma-separated hostnames allowed before the first account is created or while sign-in is off (for example nas.tail1234.ts.net).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

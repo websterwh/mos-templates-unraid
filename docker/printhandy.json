@@ -1,6 +1,6 @@
 {
   "name": "print-handy",
-  "repo": "ghcr.io/catduckgnaf/print-handy",
+  "repo": "ghcr.io/catduckgnaf/print-handy:latest",
   "category": [
     "Productivity"
   ],
@@ -9,660 +9,75 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--user 1000:1000 --cap-drop ALL --security-opt no-new-privileges:true --shm-size 256m --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 --restart unless-stopped --health-cmd &quot;python3 /usr/local/bin/print-handy-healthcheck&quot; --health-interval 30s --health-timeout 10s --health-start-period 90s --health-retries 3",
+  "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8088]/",
   "icon": "https://raw.githubusercontent.com/catduckgnaf/catduck-unraid-templates/main/templates/img/print-handy.png",
   "project": "https://github.com/catduckgnaf/print-handy",
-  "description": "Print Handy Discord bot, Moonraker listener, OrcaSlicer and the bundled Spoolman API in one supervised container. Includes the alert-only camera watchdog: spaghetti, detached-part, empty-bed and stall checks post a camera photo to Discord (tune it with the Camera watch variables). Timelapse capture is off by default: set the Timelapse capture variable below to record timelapses inside the container (a camera source for your printer family is required; the optional SSH timelapse archive in the config file is a separate thing and is never required for capture or delivery). Print Handy is the interface; Spoolman's web UI is not included. The Spoolman API listens on 127.0.0.1:8000 inside the container and no port is published by default; the advanced Spoolman port and SPOOLMAN_HOST fields below expose it on the LAN only when you opt in (#443). The Web UI (simple status plus picker configuration that syncs to the YAML settings) is on by default so the WebUI link above works: with no access token set, the first visit opens a setup page where you set a password (stored hashed in appdata) or confirm it stays open on your network; a token, if set, is used instead (#708). Printers are external services. UPGRADE NOTE \u2014 this project was renamed from Print Buddy to Print Handy, and this template is a NEW Community Applications app (the old one was print-buddy): existing Print Buddy installs do not auto-migrate. Install this template, copy your old appdata (/mnt/user/appdata/print-buddy) into the new print-handy appdata paths (renaming any print_buddy_* state files to print_handy_*), move the configuration values across from the old PRINT_BUDDY__... names to the new PRINT_HANDY__... variable names, start this container and check it is healthy, then remove the old app. Full steps are in https://github.com/catduckgnaf/print-handy/blob/main/docs/RENAME-MIGRATION.md. CHOOSING A TAG: pick latest (stable, the default) or nightly in the Tag field when you install. latest moves only when a new release is published. nightly is rebuilt every night from the newest main commit that passed the full CI suite; features may be unfinished and settings may change without a release note. Use latest for a printer you rely on, and nightly to try current code or confirm a fix before it ships. Never run a nightly and a stable container with the same bot token at the same time.",
+  "description": "Share a model link or file in Discord, Telegram or Matrix. Choose filament, review the estimate and approve the exact job before it reaches your printer. Runs locally with no Print Handy cloud; chat providers carry what you send, and model downloads or optional hosted AI use the network. Camera monitoring and AI features are optional. A camera alert is not proof that a print is safe unattended. See the printer support guide for supported connection paths and hardware verification limits. Not affiliated with Bambu Lab. Full setup and upgrade instructions are in the Print Handy docs: https://catduckgnaf.github.io/print-handy-docs/ (Docker setup guide: https://github.com/catduckgnaf/print-handy/blob/main/docs/DOCKER.md).",
   "paths": [
     {
-      "name": "State",
-      "host": "/mnt/cache/appdata/print-handy/hermes",
-      "container": "/data/hermes",
+      "name": "Appdata Storage",
+      "host": "/mnt/cache/appdata/print-handy",
+      "container": "/data",
       "mode": "rw",
-      "description": "Runtime state, prompts, hardware and job records. Back this up.",
+      "description": "Single persistent storage path for all Print Handy data. Runtime state, sliced jobs, records, cache, timelapses, config, and the bundled Spoolman database are stored under this folder.",
       "required": true
     },
     {
-      "name": "Archive",
-      "host": "/mnt/cache/appdata/print-handy/archive",
-      "container": "/data/archive",
+      "name": "Timelapse Archive",
+      "host": "/mnt/cache/appdata/print-handy/timelapses",
+      "container": "/data/timelapses",
       "mode": "rw",
-      "description": "Sliced jobs and G-code. Back this up.",
-      "required": true
-    },
-    {
-      "name": "Records",
-      "host": "/mnt/cache/appdata/print-handy/records",
-      "container": "/data/records",
-      "mode": "rw",
-      "description": "Print records. Back this up.",
-      "required": true
-    },
-    {
-      "name": "Cache",
-      "host": "/mnt/cache/appdata/print-handy/cache",
-      "container": "/data/cache",
-      "mode": "rw",
-      "description": "Regenerable cache.",
-      "required": true
-    },
-    {
-      "name": "Spoolman data",
-      "host": "/mnt/cache/appdata/print-handy/spoolman",
-      "container": "/data/spoolman",
-      "mode": "rw",
-      "description": "Bundled Spoolman database, config, logs and backups. Back this up.",
-      "required": true
-    },
-    {
-      "name": "Account tokens",
-      "host": "/mnt/cache/appdata/print-handy/dot-config",
-      "container": "/data/.config",
-      "mode": "rw",
-      "description": "Site tokens (MakerWorld, Thingiverse, MyMiniFactory, Cults3D, Creality Cloud) so they survive container updates. Must be owned by 1000:1000.",
+      "description": "Finished timelapses are copied here. The default folder is inside Appdata; point this at another share (for example a media share) to keep timelapses somewhere else.",
       "required": false
     }
   ],
   "ports": [
     {
-      "name": "Web UI port",
+      "name": "Web UI Port",
       "host": "8088",
       "container": "8088",
       "protocol": "tcp",
-      "description": "Container port of the Web UI, so the WebUI link works (PRINT_HANDY__WEBUI__PORT must match this port). While the Web UI is disabled below, nothing answers on it.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Spoolman port",
-      "host": "7912",
-      "container": "8000",
-      "protocol": "tcp",
-      "description": "OPTIONAL, LAN only (#443): publishes the bundled Spoolman API (container port 8000) so Moonraker on printer hardware (for example a ZMod AD5X) and Home Assistant can reach it at http:// :7912. Leave this mapping deleted to keep Spoolman loopback-only inside the container. Publishing it also requires SPOOLMAN_HOST=0.0.0.0 below, or Spoolman still refuses the connection. The API is unauthenticated: never forward this port from a router.",
-      "required": false,
+      "description": "Host port for the Print Handy Web UI. If port 8088 is already in use by another service or Docker container on your server, change this host port.",
+      "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "Settings file",
-      "key": "PRINT_HANDY_CONFIG",
-      "value": "/app/config/docker.yaml",
-      "description": "Leave as is, or point at a mounted YAML file for list settings.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Bot mode",
-      "key": "PRINT_HANDY__BOT__MODE",
-      "value": "standalone",
-      "description": "Must be standalone in Docker.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Discord bot token",
-      "key": "DISCORD_BOT_TOKEN",
-      "value": "",
-      "description": "Secret. Leave empty to stage the listener and Spoolman without the Discord bot.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Discord channel ID",
-      "key": "PRINT_HANDY__DISCORD__CHAT_ID",
-      "value": "",
-      "description": "Channel Print Handy uses.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Allowed user IDs",
-      "key": "PRINT_HANDY__DISCORD__ALLOWED_USER_IDS",
-      "value": "",
-      "description": "Optional whitelist of Discord user IDs allowed to use the bot, comma or space separated. Leave empty (the default) and everyone who can post in the print channel can use the bot \u2014 the channel is the access boundary.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Denied user IDs",
-      "key": "PRINT_HANDY__DISCORD__DENIED_USER_IDS",
-      "value": "",
-      "description": "Optional deny list of Discord user IDs, comma or space separated. A denied user is refused even when whitelisted or the approval user; a refusal is logged and answered once per user per hour.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Discord approval user ID",
-      "key": "PRINT_HANDY__DISCORD__APPROVAL_USER_ID",
-      "value": "",
-      "description": "Discord user ID allowed to approve prints; always allowed to use the bot as well. Empty leaves approvals to the allowed users (or, with no whitelist, the channel).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Discord timezone",
-      "key": "PRINT_HANDY__DISCORD__TIMEZONE",
-      "value": "America/New_York",
-      "description": "IANA timezone for display times and the daily session reset, for example America/New_York. Separate from the container timezone below.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Printer model",
-      "key": "PRINT_HANDY__PRINTER__MODEL",
-      "value": "klipper.generic",
-      "description": "flashforge.ad5x, flashforge.ad5m, flashforge.ad5m_pro, flashforge.creator5, flashforge.creator5_pro, sovol.sv06, klipper.generic, octoprint.marlin, bambulab.a1 or bambulab.p1s (Bambu Lab models are offline only).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Moonraker URL",
-      "key": "PRINT_HANDY__SERVICES__MOONRAKER_URL",
-      "value": "",
-      "description": "Klipper printers, for example http://printer.example:7125. Fluidd is not needed here.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Moonraker API key",
-      "key": "MOONRAKER_API_KEY",
-      "value": "",
-      "description": "Secret, only when Moonraker requires an API key.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Flashforge stock LAN host",
-      "key": "PRINT_HANDY__FLASHFORGE_STOCK__HOST",
-      "value": "",
-      "description": "Stock Flashforge printer LAN address for IFS presence and screen-error alerts. Empty leaves the printer offline; set it together with the serial and check code below.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Flashforge serial",
-      "key": "AD5X_SERIAL",
-      "value": "",
-      "description": "Secret. The stock printer serial number; never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Flashforge check code",
-      "key": "AD5X_CHECK_CODE",
-      "value": "",
-      "description": "Secret. The stock printer check code; never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Bambu LAN host",
-      "key": "PRINT_HANDY__BAMBU__LAN_HOST",
-      "value": "",
-      "description": "Bambu Lab printers: LAN address for read-only status, plain host with no scheme or port. Set it together with the Bambu serial below; empty disables LAN status.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Bambu serial",
-      "key": "PRINT_HANDY__BAMBU__LAN_SERIAL",
-      "value": "",
-      "description": "Bambu Lab printers: the printer serial number for read-only LAN status. Set it together with the Bambu LAN host.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Bambu LAN access code",
-      "key": "BAMBU_LAN_PASSWORD",
-      "value": "",
-      "description": "Secret. The Bambu Lab printer LAN access code for read-only status; never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "OctoPrint URL",
-      "key": "PRINT_HANDY__SERVICES__OCTOPRINT_URL",
-      "value": "",
-      "description": "octoprint.marlin printers only.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "OctoPrint API key",
-      "key": "OCTOPRINT_API_KEY",
-      "value": "",
-      "description": "Secret, octoprint.marlin printers only.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Spoolman URL",
-      "key": "PRINT_HANDY__SERVICES__SPOOLMAN_URL",
-      "value": "http://127.0.0.1:8000",
-      "description": "Bundled Spoolman API by default. To use an existing external Spoolman, set its URL here and set Bundled Spoolman to false; nothing is migrated.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Bundled Spoolman",
-      "key": "PRINT_HANDY_BUNDLED_SPOOLMAN",
-      "value": "true",
-      "description": "true runs the bundled Spoolman API; false uses the external Spoolman URL.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Spoolman bind host",
-      "key": "SPOOLMAN_HOST",
-      "value": "127.0.0.1",
-      "description": "Host the bundled Spoolman API binds to inside the container (#443). Default 127.0.0.1 keeps it loopback-only and unexposed, even with the Spoolman port mapping above present. Set 0.0.0.0 ONLY when you publish the Spoolman port for LAN Moonraker (printer hardware) or Home Assistant access; the API is unauthenticated, so keep it on the LAN and never forward it from a router.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "OrcaSlicer channel",
-      "key": "PRINT_HANDY_ORCA_CHANNEL",
-      "value": "stable",
-      "description": "Bundled OrcaSlicer channel selected at startup: stable (default) or preview. alpha, the old name for preview, is still accepted for now. Any other value stops the container at startup.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Camera watch",
-      "key": "PRINT_HANDY__VISUAL_WATCH__ENABLED",
-      "value": "true",
-      "description": "Camera watchdog: posts a Discord photo alert for spaghetti, a detached part, an empty bed or a stalled print. Alert only; it never controls the printer. Needs a camera snapshot and a vision endpoint (see docs/DOCKER.md).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Camera watch sensitivity",
-      "key": "PRINT_HANDY__VISUAL_WATCH__SENSITIVITY",
-      "value": "3",
-      "description": "How readily the camera watchdog alerts, 1 (quietest) to 5 (most alerts). 3 is the original behavior; periodic checks run every 30, 20, 15, 10 or 7.5 minutes for levels 1 to 5.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Vision chat URL",
-      "key": "PRINT_HANDY__SERVICES__VISION_CHAT_URL",
-      "value": "",
-      "description": "OpenAI-compatible endpoint for camera checks and roasts. Empty disables both; set it together with the vision API key below.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Camera snapshot URL",
-      "key": "PRINT_HANDY__SERVICES__CAMERA_SNAPSHOT_URL",
-      "value": "",
-      "description": "Camera snapshot URL for the camera watchdog. Empty derives it from the Moonraker host.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_ENABLED",
-      "value": "false",
-      "description": "In-container timelapse capture (#246): starts the bundled go2rtc to normalise the camera source on loopback. Off by default and opt-in; off keeps the printer-rendered timelapse behaviour. This variable is an environment override: when set it wins over timelapse.capture_enabled in a mounted config file. Capture needs a camera source for your printer family (a Moonraker webcam, Bambu stills or X1 RTSPS stream, a PrusaLink-registered camera, or an AD5X accessory camera; Elegoo SDCP has no verified camera source yet \u2014 see docs/DOCKER.md). Separate from the optional SSH timelapse archive (timelapse.archive_host / archive_dir in the config file): that only archives printer-rendered videos and is never required for capture or for a video to be attached. go2rtc's API/RTSP stay on loopback and are never published.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture source",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_SOURCE_URL",
-      "value": "",
-      "description": "Optional explicit capture camera source (MJPEG/RTSP URL or a go2rtc ffmpeg: source). Empty derives it from the camera snapshot URL / Moonraker webcam. A URL here may carry camera credentials; it is written only to the generated go2rtc config (0600) inside the container.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture trigger",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_TRIGGER",
-      "value": "interval",
-      "description": "Stage 2 frame capture trigger (#246): interval (a frame every capture interval), layer (a frame on each layer change), or both.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture interval (s)",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_INTERVAL_S",
-      "value": "5.0",
-      "description": "Seconds between captured frames for the interval trigger (#246 stage 2).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture max frames",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_MAX_FRAMES",
-      "value": "3600",
-      "description": "Per-job cap on captured frames (#246 stage 2); 0 disables the cap.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture max bytes",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_MAX_BYTES",
-      "value": "536870912",
-      "description": "Per-job cap on captured frame bytes (#246 stage 2); 0 disables the cap.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Timelapse capture encoder",
-      "key": "PRINT_HANDY__TIMELAPSE__CAPTURE_ENCODER",
-      "value": "auto",
-      "description": "Encoder preference for the Stage 3 timelapse encode (#246): auto, vaapi, nvenc, qsv or cpu. Capture itself never encodes.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Vision model",
-      "key": "PRINT_HANDY__VISION__MODEL",
-      "value": "gemini-latest",
-      "description": "Model the vision endpoint uses for camera checks.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Roast",
-      "key": "PRINT_HANDY__VISION__ROAST_ENABLED",
-      "value": "true",
-      "description": "The one-line roast added to print-started and print-complete posts. On by default: it runs whenever an LLM/vision endpoint is available (the vision chat URL and API key above), on every platform, Telegram included. Set false to turn roasts off; camera checks keep working either way.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Local failure detector",
-      "key": "PRINT_HANDY__VISION__LOCAL_DETECTOR_ENABLED",
-      "value": "false",
-      "description": "Built-in ONNX failure detector for the camera watchdog (#455): judges camera frames on this machine when no vision endpoint is configured, so a no-LLM, no-cloud install still gets bad-print detection. Off by default. The pinned model (Obico failure detector, about 202 MB) downloads once into the Hermes home and is SHA-256 verified. It detects failures only; the empty-plate check, roasts and label reads still need a vision endpoint.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Local detector model path",
-      "key": "PRINT_HANDY__VISION__LOCAL_MODEL_PATH",
-      "value": "",
-      "description": "Path to the local failure detector's ONNX model file. Empty uses the default location (a models folder under the Hermes home) and the pinned model; set it to a model file you placed yourself to run fully offline.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Auto light-off minutes",
-      "key": "PRINT_HANDY__VISION__AUTO_LIGHT_OFF_MINUTES",
-      "value": "0",
-      "description": "Auto light-off (#516): the printer light turns on when a print starts and off again after the plate has been seen empty for this many minutes. 0 = off (the default). Needs a vision endpoint, like the camera watchdog. 30 is the suggested value.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Light object",
-      "key": "PRINT_HANDY__VISION__LIGHT_OBJECT",
-      "value": "",
-      "description": "The Moonraker light object the auto light-off switches, for example 'led chamber_led', 'neopixel sb_leds' or 'output_pin caselight'. Leave empty to auto-discover: the printer's light object is used only when there is exactly one.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Ask brand for new spools",
-      "key": "PRINT_HANDY__SPOOL__PROMPT_BRAND",
-      "value": "false",
-      "description": "Ask for the brand/vendor during the conversational new-spool walkthrough (#512). Off by default: the walkthrough skips brand and the spool is created without one. Set true if you track brands.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Vision API key",
-      "key": "CLIPROXY_API_KEY",
-      "value": "",
-      "description": "Secret. Key for the vision chat URL above.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Discord chat LLM",
-      "key": "PRINT_HANDY__DISCORD__CHAT_LLM_ENABLED",
-      "value": "true",
-      "description": "Free-text chat replies from the LLM below on Discord. On by default. Set false to run Discord as a pure bot: unmatched text gets the short not-understood reply, while the LLM stays configured for /print-design (which inherits it). Roasts and camera checks keep their own vision settings either way.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "LLM chat URL",
-      "key": "PRINT_HANDY__LLM__CHAT_URL",
-      "value": "",
-      "description": "Optional OpenAI-compatible chat URL for standalone free-text replies. Empty means unmatched text gets the command list; set it together with the LLM model and key below.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "LLM model",
-      "key": "PRINT_HANDY__LLM__MODEL",
-      "value": "",
-      "description": "LLM model name, required when the LLM chat URL is set.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "MakerWorld token",
-      "key": "MAKERWORLD_TOKEN",
-      "value": "",
-      "description": "Secret, optional. MakerWorld account token (the token cookie). A file in /data/.config/bambu/token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Thingiverse App Token",
-      "key": "THINGIVERSE_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Thingiverse App Token from your app at thingiverse.com/developers. A file in /data/.config/thingiverse/token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Cults3D API key",
-      "key": "CULTS3D_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Cults3D nickname:key (listing only; Cults never shares files). A file in /data/.config/cults3d/token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Creality Cloud token",
-      "key": "CREALITYCLOUD_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Creality Cloud login for downloads, written model_user_id:model_token (both cookie values). A token file in /data/.config/crealitycloud/token wins over this; the bot's Connect account button explains both.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Thangs token",
-      "key": "THANGS_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Thangs login token (the accessToken value) for downloads. Lasts about 7 days. A token file in /data/.config/thangs/token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Nexprint token",
-      "key": "NEXPRINT_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Nexprint login token (the auth_token cookie) for downloads. A token file in /data/.config/nexprint/token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "MyMiniFactory sign-in",
-      "key": "MYMINIFACTORY_OAUTH_TOKEN",
-      "value": "",
-      "description": "Secret, optional. MyMiniFactory OAuth access token for downloads (see the bot's Connect account steps; lasts about a week). A file in /data/.config/myminifactory/oauth_token wins over this.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "LLM API key",
-      "key": "LLM_API_KEY",
-      "value": "",
-      "description": "Secret. Key for the LLM chat URL above.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Web UI",
-      "key": "PRINT_HANDY__WEBUI__ENABLED",
-      "value": "true",
-      "description": "Web UI (#286, #440): a simple status page plus picker configuration that syncs to the YAML settings file. On by default so the WebUI link works. With the access token below empty, the first visit shows a setup page where you set a password or confirm you want it open on your LAN; nothing else is served until you choose. Set false to turn it off entirely; then nothing listens and the Web UI port above answers nothing.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Web UI bind host",
-      "key": "PRINT_HANDY__WEBUI__HOST",
-      "value": "0.0.0.0",
-      "description": "Host the Web UI binds to inside the container. The template default 0.0.0.0 makes it reachable through the Web UI port mapping. Use 127.0.0.1 to keep it inside the container.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Web UI port setting",
-      "key": "PRINT_HANDY__WEBUI__PORT",
-      "value": "8088",
-      "description": "Port the Web UI listens on inside the container; must match the Web UI port mapping above. 0 disables the listener even when the Web UI is enabled.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Web UI access token",
-      "key": "WEBUI_ACCESS_TOKEN",
-      "value": "",
-      "description": "Secret, optional. Empty: the Web UI's first-run setup page asks you to set a password or leave it open. Set a long random value to use a token instead (it overrides the setup choice): the WebUI link then opens the login page, where you paste it once to get a browser session; API clients (the Home Assistant integration) send it, or the setup password, as the X-WebUI-Token header. Never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Live camera in Discord",
-      "key": "PRINT_HANDY__LIVE_STREAM__ENABLED",
-      "value": "false",
-      "description": "Live camera viewing in Discord (#311): an Activity page in the configured voice channel, served by this container through a named Cloudflare Tunnel. Off by default; when true, the fields below, the Discord application ID and both live secrets are all required before the Activity server starts. Setup: docs/DISCORD-BOT-SETUP.md.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live voice channel ID",
-      "key": "PRINT_HANDY__LIVE_STREAM__VOICE_CHANNEL_ID",
-      "value": "",
-      "description": "The one private Discord voice channel the live Activity is launched in. Keep it limited to your household; the bot never names another channel.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live auto-start on print",
-      "key": "PRINT_HANDY__LIVE_STREAM__AUTO_START_ON_PRINT",
-      "value": "false",
-      "description": "Start the live view automatically when a print starts and post the Activity pointer. Off by default; /print-live start is the manual trigger.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live feed max height",
-      "key": "PRINT_HANDY__LIVE_STREAM__MAX_HEIGHT",
-      "value": "720",
-      "description": "Live feed height cap in pixels (144-2160); width follows the camera's aspect.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live feed FPS",
-      "key": "PRINT_HANDY__LIVE_STREAM__FPS",
-      "value": "15",
-      "description": "Live feed frame-rate cap (1-60).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live feed max bitrate (kbps)",
-      "key": "PRINT_HANDY__LIVE_STREAM__MAX_BITRATE_KBPS",
-      "value": "2500",
-      "description": "Live feed bitrate cap in kbit/s (100-20000).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live feed encoder",
-      "key": "PRINT_HANDY__LIVE_STREAM__ENCODER",
-      "value": "auto",
-      "description": "Encoder preference for the live feed: auto, vaapi, qsv, nvenc or cpu.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live empty timeout (s)",
-      "key": "PRINT_HANDY__LIVE_STREAM__EMPTY_TIMEOUT_S",
-      "value": "300",
-      "description": "Seconds the live view may stay empty of viewers before the session ends itself.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live Activity origin",
-      "key": "PRINT_HANDY__LIVE_STREAM__ACTIVITY_ORIGIN",
-      "value": "",
-      "description": "Public https origin the Activity page is served from: the named Cloudflare Tunnel's hostname, mapped in the Discord Developer Portal.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Live Activity port",
-      "key": "PRINT_HANDY__LIVE_STREAM__PORT",
-      "value": "8091",
-      "description": "Loopback port the Activity server binds inside the container; the tunnel ingress points here. The settings default is 0 (no port chosen), the template pre-fills 8091 so the tunnel target is fixed; nothing publishes this port.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Discord application ID",
-      "key": "DISCORD_CLIENT_ID",
-      "value": "",
-      "description": "The Discord application's ID (a plain identifier from the Developer Portal, not a secret). Required for the live view's OAuth exchange when it is enabled.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Discord client secret",
-      "key": "DISCORD_CLIENT_SECRET",
-      "value": "",
-      "description": "Secret. The Discord application's client secret, used server-side for the live view's OAuth exchange. Never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Live session secret",
-      "key": "LIVE_STREAM_SESSION_SECRET",
-      "value": "",
-      "description": "Secret. Signs the live view's Activity session markers; use a long random value. Never a setting in a config file.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Cloudflare Tunnel token",
-      "key": "TUNNEL_TOKEN",
-      "value": "",
-      "description": "Secret. Token of the named Cloudflare Tunnel for the live view. It belongs to the cloudflared connector you run alongside Print Handy (on Unraid, a separate cloudflared container); Print Handy itself never reads it \u2014 the field keeps it beside the other live-view fields.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Container timezone",
+      "name": "Container Timezone",
       "key": "TZ",
       "value": "America/New_York",
-      "description": "IANA timezone for the container's local time \u2014 log timestamps, scheduled and timed features and the bundled services' timestamps \u2014 for example Europe/London. The image default is America/New_York; an unknown name is logged at startup and the default is used. Separate from the Discord display timezone above.",
+      "description": "IANA timezone for the container's local time (e.g. America/New_York, Europe/London, America/Chicago). Controls log timestamps, scheduled jobs, and internal timestamps.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Visible Devices",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "",
+      "description": "OPTIONAL (NVIDIA GPUs only): GPU UUID (e.g. GPU-xxxxxxxx) or 'all' for NVENC timelapse encoding. Requires the Unraid Nvidia-Driver plugin and '--runtime=nvidia' added to Extra Parameters.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Driver Capabilities",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,video,utility",
+      "description": "OPTIONAL (NVIDIA GPUs only): Driver libraries the NVIDIA runtime mounts. Default is compute,video,utility (or all).",
       "required": false,
       "mask": false
     }
   ],
-  "devices": [],
+  "devices": [
+    {
+      "name": "Hardware Acceleration (Intel / AMD)",
+      "host": "/dev/dri",
+      "container": "/dev/dri",
+      "description": "OPTIONAL: Direct Rendering Infrastructure (/dev/dri) device pass-through for hardware-accelerated timelapse encoding on Intel (QuickSync / VA-API) or AMD (VA-API). Requires GPU drivers installed on Unraid.",
+      "required": false
+    }
+  ],
   "labels": []
 }

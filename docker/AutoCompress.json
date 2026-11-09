@@ -1,0 +1,99 @@
+{
+  "name": "AutoCompress",
+  "repo": "ghcr.io/rcodehub/autocompress:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io/rcodehub/autocompress",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/refs/heads/main/templates/autocompress.png",
+  "project": "https://github.com/rcodehub/AutoCompress",
+  "description": "Scans one or more folders on a schedule and compresses every sub-folder into its own RAR archive (adjustable compression level, recovery record, optional password and split volumes), tests the archive, adds a CRC32 to the file name or writes an SFV file, then deletes the original folder or moves it to a trash folder. Web UI with live status, settings, history, statistics and themes. Uses the RARLAB rar program in trial mode unless you add your own licence key. Created entirely by AI (Claude). It has been tested, but not in every situation - it can delete your original folders, so try a dry run first, keep backups of data you cannot replace, and do your own due diligence before exposing it to the internet.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/autocompress",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Settings, history, statistics and logs. Keep the Container Path /data.",
+      "required": true
+    },
+    {
+      "name": "Folders to compress",
+      "host": "",
+      "container": "/source",
+      "mode": "rw",
+      "description": "Every sub-folder of this folder is compressed into its own .rar archive (read/write). Choose the share that holds the folders, e.g. /mnt/user/to-compress. Keep the Container Path /source. More folders: use Add another Path and add them as sources in the web UI.",
+      "required": true
+    },
+    {
+      "name": "Archive output (optional)",
+      "host": "",
+      "container": "/output",
+      "mode": "rw",
+      "description": "Optional, e.g. /mnt/user/archives. If set, the .rar files are written here instead of next to the folders. Must not be inside the folder to compress. Keep the Container Path /output.",
+      "required": false
+    },
+    {
+      "name": "Trash folder (optional)",
+      "host": "",
+      "container": "/trash",
+      "mode": "rw",
+      "description": "Optional, e.g. /mnt/user/trash. If set, compressed folders are moved here instead of deleted. Must not be inside the folder to compress (or a parent of it). Keep the Container Path /trash.",
+      "required": false
+    },
+    {
+      "name": "All shares (optional)",
+      "host": "",
+      "container": "/mnt/user",
+      "mode": "rw",
+      "description": "Optional, for the Compress folder button. Enter /mnt/user to let the web UI browse and compress any share, not just the folder above. Gives the container read/write access to all your shares, so leave it empty unless you need it. Keep the Container Path /mnt/user.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8845",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the web UI.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "Timezone for the times shown in logs.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UI username",
+      "key": "UI_USERNAME",
+      "value": "admin",
+      "description": "Login name for the web UI (only used when a password is set). Default admin.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UI password",
+      "key": "UI_PASSWORD",
+      "value": "",
+      "description": "Set a password to require a login for the web UI. Blank = no login.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

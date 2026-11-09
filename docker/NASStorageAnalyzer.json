@@ -1,0 +1,171 @@
+{
+  "name": "NAS-Storage-Analyzer",
+  "repo": "ghcr.io/helmerznl/nas-storage-analyzer-aio:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/helmerzNL/NAS-Storage-Analyzer/pkgs/container/nas-storage-analyzer-aio",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--shm-size=256m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/helmerzNL/unraid-community-apps/main/icons/nas-storage-analyzer.png",
+  "project": "https://github.com/helmerzNL/NAS-Storage-Analyzer",
+  "description": "English: See how much space your shares use, per share, folder and file type: a dashboard with growth over time, a treemap, and lists of the largest and the longest-unused files and folders. It scans read-only: it lists folders and reads sizes and dates, never opens a file and never writes to a share; to clean up it writes a delete script that you run yourself. One container: the all-in-one image runs the web interface, the scan worker and its PostgreSQL database together, so nothing else has to be installed. Put the app data on the cache pool or an array disk, not on /mnt/user. Fill in an Encryption key (required, it seals stored SMB passwords; make one with openssl rand -base64 32 and keep a copy). Your shares under /mnt/user are passed in read-only; add each one in the app by its path, for example /mnt/user/media. Sign in with a password and an authenticator app on any address; passkeys need an https address with a domain name. Nederlands: Zie hoeveel ruimte je shares innemen, per share, map en bestandstype: een dashboard met de groei in de tijd, een treemap, en lijsten van de grootste en de langst ongebruikte bestanden en mappen. Hij scant alleen-lezen: hij leest mappen en de grootte en datums van bestanden, opent nooit een bestand en schrijft nooit naar een share; om op te ruimen schrijft hij een verwijderscript dat je zelf draait. E\u00e9n container: het all-in-one image draait de webinterface, de scan-worker en de PostgreSQL-database samen, dus er hoeft niets anders ge\u00efnstalleerd te worden. Zet de data-map op de cachepool of een schijf van de array, niet op /mnt/user. Vul een Encryptiesleutel in (verplicht, hij versleutelt opgeslagen SMB-wachtwoorden; maak er een met openssl rand -base64 32 en bewaar een kopie). Je shares onder /mnt/user worden alleen-lezen doorgegeven; voeg ze in de app toe met hun pad, bijvoorbeeld /mnt/user/media. Log in met een wachtwoord en een authenticator-app op elk adres; passkeys vragen om een https-adres met een domeinnaam.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/nas-storage-analyzer",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The PostgreSQL database (postgres/). Use the cache pool or an array disk (/mnt/cache/... or /mnt/diskN/...), NOT /mnt/user/...: a database does not belong on that FUSE share. / De database. Gebruik de cachepool of een array-schijf, NIET /mnt/user.",
+      "required": true
+    },
+    {
+      "name": "Shares (read-only)",
+      "host": "/mnt/user",
+      "container": "/mnt/user",
+      "mode": "ro",
+      "description": "The folder that holds your shares, passed in read-only at the same path, so the paths in the app are the ones you know. Add a share in the app by its path, for example /mnt/user/media. / De map met je shares, alleen-lezen, op hetzelfde pad.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "6480",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Host port of the web interface (the container listens on 8080). / Hostpoort van de webinterface (de container luistert op 8080).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Encryption key",
+      "key": "NASSA_ENCRYPTION_KEY",
+      "value": "",
+      "description": "Required. Seals the SMB passwords the app stores; base64 of 32 bytes, made with openssl rand -base64 32. Keep a copy outside the app data folder: without it the stored SMB passwords cannot be read. / Verplicht; maak hem met openssl rand -base64 32 en bewaar een kopie.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Setup token",
+      "key": "NASSA_SETUP_TOKEN",
+      "value": "",
+      "description": "Optional. Typed once to create the first administrator. Empty makes one and writes it to the log (look for setup_token). / Optioneel; leeg maakt er een en zet hem in de log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Shares folder in the app",
+      "key": "NASSA_SHARES_ROOT",
+      "value": "/mnt/user",
+      "description": "The folder inside the container that the app may scan; keep it equal to the container path of Shares. / De map in de container die de app mag scannen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Shares group",
+      "key": "NASSA_SHARES_GID",
+      "value": "100",
+      "description": "The group the app joins to read shares that only their owner and one group may read; 100 is the group users of Unraid. / De groep waarmee de app shares leest; 100 is users.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public address",
+      "key": "NASSA_PUBLIC_URL",
+      "value": "",
+      "description": "Optional. The address others use to reach the app, for invitation links. / Optioneel; het adres voor uitnodigingslinks.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey domain (RP ID)",
+      "key": "NASSA_RP_ID",
+      "value": "",
+      "description": "Optional, only for passkeys (https and a domain name): the domain only, for example nassa.example.com. Set Passkey addresses too. / Optioneel; alleen voor passkeys.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Passkey addresses (RP origins)",
+      "key": "NASSA_RP_ORIGINS",
+      "value": "",
+      "description": "Needed with a passkey domain: the full https address(es), comma separated, for example https://nassa.example.com. / Nodig bij een passkey-domein.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "NASSA_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional. IP addresses or ranges of a reverse proxy in front of the app, comma separated. / Optioneel; adressen van een reverse proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Require https",
+      "key": "NASSA_REQUIRE_HTTPS",
+      "value": "false",
+      "description": "Refuse sign-in over plain http; only behind a reverse proxy with https. / Weiger inloggen via http.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Scans at the same time",
+      "key": "NASSA_WORKER_PARALLEL",
+      "value": "2",
+      "description": "How many scans run at once. / Hoeveel scans tegelijk lopen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update check",
+      "key": "NASSA_UPDATE_CHECK",
+      "value": "true",
+      "description": "The app asks GitHub whether a newer release exists and tells the administrator. It sends nothing about your installation. / De app meldt een nieuwere release.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Metrics token",
+      "key": "NASSA_METRICS_TOKEN",
+      "value": "",
+      "description": "Optional. A token for /metrics (Prometheus); empty answers only from inside the container. / Optioneel; token voor /metrics.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PostgreSQL shared buffers",
+      "key": "PG_SHARED_BUFFERS",
+      "value": "512MB",
+      "description": "About a quarter of the memory you give the database. / Ongeveer een kwart van het geheugen voor de database.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL effective cache size",
+      "key": "PG_EFFECTIVE_CACHE_SIZE",
+      "value": "2GB",
+      "description": "About half to three quarters of the memory of the server that the database may use. / Ongeveer de helft tot driekwart van het geheugen.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL work mem",
+      "key": "PG_WORK_MEM",
+      "value": "32MB",
+      "description": "Memory per sort or hash in a query. / Geheugen per sortering in een query.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

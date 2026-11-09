@@ -1,0 +1,67 @@
+{
+  "name": "OpenFault",
+  "repo": "ghcr.io/openfault/openfault:0.1.0",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/OpenFault/openfault/pkgs/container/openfault",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--health-cmd=/openfault healthcheck --health-interval=30s",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/OpenFault/unraid-templates/main/icon.png",
+  "project": "https://openfault.dev",
+  "description": "Self-hosted, Sentry-compatible error tracker. One container, SQLite inside, under 100 MB RAM. Keep your Sentry SDK, change the DSN. Includes an MCP server for coding agents.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/openfault",
+      "container": "/data",
+      "mode": "rw",
+      "description": "SQLite database and generated secret. Must be owned by uid 65532 (chown 65532:65532 on first run).",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Web UI, API and Sentry ingest.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Base URL",
+      "key": "OPENFAULT_BASE_URL",
+      "value": "",
+      "description": "Public URL (https://errors.example.com) used in DSNs and emails. Leave empty to use the Host header.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trust proxy",
+      "key": "OPENFAULT_TRUST_PROXY",
+      "value": "",
+      "description": "Set to 1 only behind your own reverse proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup token",
+      "key": "OPENFAULT_SETUP_TOKEN",
+      "value": "",
+      "description": "Optional pre-set one-time setup token. Otherwise read it from the container log.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

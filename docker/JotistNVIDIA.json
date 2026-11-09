@@ -1,0 +1,107 @@
+{
+  "name": "Jotist-NVIDIA",
+  "repo": "ghcr.io/jaysqvl/jotist:latest-cuda",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/jaysqvl/Jotist/pkgs/container/jotist",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--runtime=nvidia",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/jaysqvl/unraid-templates/main/icons/jotist.png",
+  "project": "https://github.com/jaysqvl/Jotist",
+  "description": "Jotist turns audio and video into searchable transcripts, speaker labels, notes, and optional summaries and chat. Run local speech models on your own server and keep your recordings under your control. This NVIDIA option follows the latest stable CUDA 12.6 release. Install Unraid's NVIDIA Driver plugin and use a compatible GPU and host driver. Select all GPUs or enter a GPU UUID in NVIDIA_VISIBLE_DEVICES. RTX 50-series/Blackwell inference is not qualified for this image. Model support and VRAM requirements vary by model. Application data, managed runtimes, and home/model caches are stored in three persistent appdata folders. Open the WebUI after installation to create the first account. Optional cloud transcription and LLM providers send content to the provider you configure.",
+  "paths": [
+    {
+      "name": "Application data",
+      "host": "/mnt/cache/appdata/jotist-nvidia/data",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "Persistent database, recordings, transcripts, settings, and generated signing secret. Back up this folder.",
+      "required": true
+    },
+    {
+      "name": "Managed runtimes and models",
+      "host": "/mnt/cache/appdata/jotist-nvidia/whisperx-env",
+      "container": "/app/whisperx-env",
+      "mode": "rw",
+      "description": "Persistent Python environments and model files. Allow enough space for the models you select.",
+      "required": true
+    },
+    {
+      "name": "Home and download caches",
+      "host": "/mnt/cache/appdata/jotist-nvidia/home",
+      "container": "/home/appuser",
+      "mode": "rw",
+      "description": "Persistent Hugging Face, Torch, and package caches used by model runtimes.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Host HTTP port for Jotist. Choose an unused port if 8080 is already in use.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "NVIDIA GPUs",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "all",
+      "description": "Use all for all available GPUs, or a GPU UUID from Unraid's NVIDIA Driver settings to select one GPU.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA capabilities",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,utility",
+      "description": "GPU capabilities needed for CUDA inference and GPU monitoring.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID for Jotist and its appdata files. 99 is Unraid's nobody user. Preserve the existing effective UID when reusing data.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for Jotist and its appdata files. 100 is Unraid's users group. Preserve the existing effective GID when reusing data.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database path",
+      "key": "DATABASE_PATH",
+      "value": "/app/data/jotist.db",
+      "description": "Database file inside the container's application data folder.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Application environment",
+      "key": "APP_ENV",
+      "value": "production",
+      "description": "Run Jotist with production settings.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

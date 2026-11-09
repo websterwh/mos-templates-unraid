@@ -9,12 +9,12 @@
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "-u 0:0",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8880]",
-  "icon": "https://raw.githubusercontent.com/Aurial/phonon-unraid/main/icon.png",
+  "icon": "https://raw.githubusercontent.com/Aurial/Unraid-Community-Apps/main/phonon-icon.png",
   "project": "https://github.com/gradium-ai/xn-ptts",
-  "description": "Phonon TTS runs Gradium's Phonon text-to-speech models and serves an OpenAI-compatible speech API (POST /v1/audio/speech), so any client with an \"OpenAI TTS\" setting and a custom base URL works unchanged. It can also serve the Wyoming protocol, which Home Assistant uses for local voice. It runs entirely on the CPU and is fast: Gradium's models speak faster than real time even on a Raspberry Pi. Language: PTTS_LANG is required and picks how numbers and symbols are spelled out, and which catalog voices are served; it must match the language of the checkpoint (en by default; fr for a French model, and so on). First start: downloads the default model and the voices for its language into the cache folder, and logs little until they load; watch the log. The cache folder keeps them across restarts and updates, so later starts go straight to serving. Home Assistant: set PTTS_WYOMING_ADDR to 0.0.0.0:10200 and map the Wyoming port too; then add the Wyoming Protocol integration in Home Assistant with this server's address and port 10200. Access: the API has NO authentication on either port. Use it on a network you trust; do not expose it to the internet. Other models: leave Model empty for the built-in default, or name a Hugging Face repo as hf://owner/name (add @commit for a fixed version). The Phonon 40M models are gated: accept their terms on Hugging Face first and set an HF token here. Template and Unraid problems: the Support link. Phonon and the server itself: the Project link.",
+  "description": "Phonon TTS runs Gradium's Phonon text-to-speech models and serves an OpenAI-compatible speech API (POST /v1/audio/speech), so any client with an \"OpenAI TTS\" setting and a custom base URL works unchanged. It can also serve the Wyoming protocol, which Home Assistant uses for local voice. It runs entirely on the CPU and is fast: Gradium's models speak faster than real time even on a Raspberry Pi. Language: PTTS_LANG is required and picks how numbers and symbols are spelled out, and which catalog voices are served; it must match the language of the checkpoint (en by default; fr for a French model, and so on). First start: downloads the default model and the voices for its language into the cache folder, and logs little until they load; watch the log. The cache folder keeps them across restarts and updates, so later starts go straight to serving. Home Assistant: below the form's Add another parameter (ENV, LABEL), click Add Environment Variable, name it PTTS_WYOMING_ADDR with value 0.0.0.0:10200, and map the Wyoming port; a bare 0.0.0.0 without a port is not enough. Then add the Wyoming Protocol integration in Home Assistant with this server's address and port 10200. Wyoming is deliberately not a form field: Unraid passes every form field as an environment variable even when empty, and an empty PTTS_WYOMING_ADDR makes the server try to bind a blank address and exit right after loading the model. Voices: by default the server also serves Gradium's public voice catalog. To use another catalog, add a custom variable PTTS_VOICE_CATALOG with hf://owner/name[@revision] or the path of your own voices.jsonl; an explicit catalog must load, or the container exits. The catalog is deliberately not a form field: a bare repo name without hf:// is read as a local path and an explicitly set catalog must load, so a pre-filled field would break installs. Port 8880 is the default API port and is also used by the UniFi Network Application. If curl returns an HTML 404 page, another container holds the port: change the host port here. Check with docker port Phonon-TTS and ss -ltnp | grep ':8880 '. If the log ends with \"Permission denied (os error 13)\", the container cannot write its cache folder: add -u 0:0 under Extra Parameters, or chown the cache folder to 1000:1000. The message about gated repositories is misleading in that case. Access: the API has NO authentication on either port. Use it on a network you trust; do not expose it to the internet. Other models: leave Model empty for the built-in default, or name a Hugging Face repo as hf://owner/name (add @commit for a fixed version). The Phonon 40M models are gated: accept their terms on Hugging Face first and set an HF token here. Template and Unraid problems: the Support link. Phonon and the server itself: the Project link.",
   "paths": [
     {
       "name": "Model and voices cache",
@@ -40,7 +40,7 @@
       "host": "10200",
       "container": "10200",
       "protocol": "tcp",
-      "description": "Home Assistant's Wyoming protocol. Only used when PTTS_WYOMING_ADDR is set below; leave this port empty if you do not use Home Assistant.",
+      "description": "Home Assistant's Wyoming protocol. Only useful together with the PTTS_WYOMING_ADDR environment variable (see the Overview); leave this port empty if you do not use Home Assistant.",
       "required": false,
       "mask": false
     }
@@ -99,22 +99,6 @@
       "key": "PTTS_VOICE_ALIAS",
       "value": "",
       "description": "Extra names, comma-separated, like nova=VOICE. The named voice must exist or the server does not start.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Wyoming address",
-      "key": "PTTS_WYOMING_ADDR",
-      "value": "",
-      "description": "Set to 0.0.0.0:10200 to also serve Home Assistant's Wyoming protocol (map the Wyoming port above). Home Assistant then lists Phonon as a text-to-speech engine.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Voice catalog",
-      "key": "PTTS_VOICE_CATALOG",
-      "value": "",
-      "description": "Empty: Gradium's public voice catalog (gradium/phonon-voices) for your language. Set to hf://owner/name[@revision], or a path inside the container to your own voices.jsonl, to use different voices.",
       "required": false,
       "mask": false
     }

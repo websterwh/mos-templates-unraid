@@ -1,0 +1,157 @@
+{
+  "name": "herdr",
+  "repo": "ghcr.io/turkushan490/herdr-unraid:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/turkushan490/herdr-unraid/pkgs/container/herdr-unraid",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--hostname herdr",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7317]/",
+  "icon": "https://raw.githubusercontent.com/herdrdev/herdr/master/assets/logo.png",
+  "project": "https://herdr.dev/",
+  "description": "Herdr / herdr-core coding-agent runtime with SSH access for the Herdr app and TUI, the Ovis web UI and an optional ttyd browser shell. Everything persists in appdata.",
+  "paths": [
+    {
+      "name": "Home",
+      "host": "/mnt/cache/appdata/herdr/home",
+      "container": "/home/herdr",
+      "mode": "rw",
+      "description": "Home of user herdr: herdr, hc, bun, Ovis, agent logins, npm globals",
+      "required": true
+    },
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/herdr/config",
+      "container": "/config",
+      "mode": "rw",
+      "description": "SSH host keys + web UI token",
+      "required": true
+    },
+    {
+      "name": "Projects",
+      "host": "/mnt/cache/appdata/herdr/projects",
+      "container": "/home/herdr/projects",
+      "mode": "rw",
+      "description": "Your code. Point at one projects share only - never all of /mnt/user (agents have sudo)",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "SSH port",
+      "host": "2222",
+      "container": "22",
+      "protocol": "tcp",
+      "description": "SSH for the Herdr app / TUI (key-only, user herdr)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Web UI port",
+      "host": "7317",
+      "container": "7317",
+      "protocol": "tcp",
+      "description": "Ovis web UI. Token-protected; put it behind your reverse proxy + auth, never straight on the internet",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ttyd port",
+      "host": "7681",
+      "container": "7681",
+      "protocol": "tcp",
+      "description": "Fallback browser shell (only when ENABLE_TTYD=true)",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "SSH public keys",
+      "key": "AUTHORIZED_KEYS",
+      "value": "",
+      "description": "Public key(s) allowed to log in, separate several with ; (added to home/.ssh/authorized_keys)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web UI token",
+      "key": "OVIS_TOKEN",
+      "value": "",
+      "description": "Leave empty to auto-generate one into appdata/herdr/config/ovis_token",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "ttyd login",
+      "key": "TTYD_CREDENTIAL",
+      "value": "",
+      "description": "Basic auth for ttyd as user:password (strongly recommended)",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "ENABLE_WEBUI",
+      "key": "ENABLE_WEBUI",
+      "value": "true",
+      "description": "Run the Ovis web UI",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ENABLE_TTYD",
+      "key": "ENABLE_TTYD",
+      "value": "true",
+      "description": "Run the ttyd browser shell",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ENABLE_SUDO",
+      "key": "ENABLE_SUDO",
+      "value": "true",
+      "description": "Passwordless sudo for user herdr inside the container",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AUTO_UPDATE",
+      "key": "AUTO_UPDATE",
+      "value": "false",
+      "description": "Update herdr, hc and Ovis on every container start",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id of herdr (99 = nobody)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id of herdr (100 = users)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Amsterdam",
+      "description": "Timezone",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,107 @@
+{
+  "name": "nemotron-unified-wyoming",
+  "repo": "ghcr.io/marco-taylor/nemotron-unified-wyoming:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://ghcr.io/marco-taylor/nemotron-unified-wyoming",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--read-only --cap-drop=ALL --cap-add=SETUID --cap-add=SETGID --security-opt=no-new-privileges:true --memory=4g --cpus=4 --pids-limit=128 --stop-timeout=60 --tmpfs /tmp:size=16m,noexec,nosuid,nodev --log-opt max-size=10m --log-opt max-file=3",
+  "post_parameters": "serve",
+  "web_ui_url": "http://[IP]:[PORT:10310]",
+  "icon": "https://raw.githubusercontent.com/marco-taylor/nemotron-unified-wyoming/main/assets/icons/nemotron-lowq.png",
+  "project": "https://github.com/marco-taylor/nemotron-unified-wyoming",
+  "description": "Deutsche CPU-Spracherkennung mit NVIDIA Nemotron Labs Unified ASR 0.6B L37 INT8 \u00fcber Wyoming. Fehlende oder besch\u00e4digte Modelle werden automatisch aus dem festen GitHub-Modell-Release models-l37-v1.0.0 geladen und mit SHA256 gepr\u00fcft; die Erstinitialisierung kann l\u00e4nger dauern (ca. 693 MiB Modelldownload). G\u00fcltige vorhandene Modelle werden ohne erneuten Download verwendet. Persistenter Modellcache, PUID/PGID und eingeschr\u00e4nkter STT-Prozess. Modelllizenz OpenMDW-1.1; NVIDIA trainierte das Modell, dieses Projekt \u00fcbernimmt ONNX-Export und partielle Encoderquantisierung. Kein offizieller Server-v1.0.0-Release.",
+  "paths": [
+    {
+      "name": "Persistentes L37-Modellverzeichnis",
+      "host": "/mnt/cache/appdata/nemotron-unified-wyoming/models/L37-runtime",
+      "container": "/models",
+      "mode": "rw",
+      "description": "Persistenter Downloadcache: PUID/PGID (Standard 99:100) ben\u00f6tigt initial Schreibrechte. Keine automatischen Eigentums\u00e4nderungen. Nach Initialisierung verhindert ein zus\u00e4tzlicher seccomp-Filter Dateisystem\u00e4nderungen durch den STT-Prozess; Modellzugriff bleibt lesend.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Wyoming-Port am Unraid-Host",
+      "host": "10310",
+      "container": "10300",
+      "protocol": "tcp",
+      "description": "Bridge: freier Hostport, Standard 10310, auf internen Port 10300/TCP. Im Host-Netzwerk ist die Portabbildung wirkungslos; der Server verwendet dort 10300.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "CPU-Threads (THREADS)",
+      "key": "THREADS",
+      "value": "2",
+      "description": "1 Thread: gleichm\u00e4\u00dfigere Reaktionszeit und geringere CPU-Last. 2 Threads: schnellerer Median, aber h\u00f6here CPU-Last. 4 Threads: auf Intel N100 nicht empfohlen. Kein hartes Prozess-Threadlimit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Maximale Audiodauer (MAX_AUDIO_SECONDS)",
+      "key": "MAX_AUDIO_SECONDS",
+      "value": "120",
+      "description": "1 bis 120 Sekunden pro Anfrage; \u00dcberschreitung verwirft die Sitzung.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Maximale Verbindungen (MAX_CONNECTIONS)",
+      "key": "MAX_CONNECTIONS",
+      "value": "8",
+      "description": "1 bis 32; begrenzt Sitzungen und Queue. Native Inferenz bleibt serialisiert.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Client-Timeout (CLIENT_TIMEOUT_SECONDS)",
+      "key": "CLIENT_TIMEOUT_SECONDS",
+      "value": "30",
+      "description": "1 bis 300 Sekunden; absolute Framefrist und Socket-Schreibtimeout.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Protokollierungsstufe (LOG_LEVEL)",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "error, warn, info oder debug; Gro\u00dfschreibung erlaubt. Betrifft Rust-Logs, nicht native ORT-Fehler.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Erkannte Texte protokollieren (LOG_TRANSCRIPTS)",
+      "key": "LOG_TRANSCRIPTS",
+      "value": "false",
+      "description": "true oder false; nur bei info/debug. Enth\u00e4lt m\u00f6glicherweise pers\u00f6nliche Sprachinhalte.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Benutzer-ID (PUID)",
+      "key": "PUID",
+      "value": "500",
+      "description": "Server-UID nach kurzem Bootstrap, 1 bis 2147483647 ohne f\u00fchrende Nullen. Kein chown am Modellmount.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Gruppen-ID (PGID)",
+      "key": "PGID",
+      "value": "500",
+      "description": "Prim\u00e4re Server-GID, 1 bis 2147483647 ohne f\u00fchrende Nullen. Modelldateien m\u00fcssen f\u00fcr diese Identit\u00e4t lesbar sein.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

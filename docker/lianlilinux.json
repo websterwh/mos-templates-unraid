@@ -1,0 +1,100 @@
+{
+  "name": "lian-li-linux",
+  "repo": "ghcr.io/teh1percent/lian-li-linux-unraid:latest",
+  "category": [
+    "Misc"
+  ],
+  "registry": "https://github.com/teh1percent/lian-li-linux-unraid/pkgs/container/lian-li-linux-unraid",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": true,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:6090]/",
+  "icon": "https://raw.githubusercontent.com/teh1percent/lian-li-linux-unraid/main/icon.png",
+  "project": "https://github.com/teh1percent/lian-li-linux-unraid",
+  "description": "Control Lian Li fans, AIOs, Strimers, LCD screens and wireless dongles from Unraid, without L-Connect 3. Includes fan curves, RGB effects, LCD images and video, and a phone-friendly dashboard with Unraid stats for your LCD fans, a screen designer, schedules and alerts. Unraid packaging of Lian Li Linux by sgtaziz (https://github.com/sgtaziz/lian-li-linux). Please report problems with this package to its own issue tracker, not to the upstream project. Tested in this container with UNI FAN TL V3 Wireless LCD fans. Other devices use the same upstream daemon but may not have been tried on Unraid yet. Privileged mode is required for USB/HID access and hwmon temperature sensors. Run only one copy, because the daemon must be the only program controlling the Lian Li hardware. The dashboard asks you to create a password the first time you open it, so open it right after installing. It uses plain HTTP, so keep it on a trusted network. Not affiliated with Lian Li Industrial Co., Ltd.",
+  "paths": [
+    {
+      "name": "Unraid state",
+      "host": "/var/local/emhttp",
+      "container": "/host/emhttp",
+      "mode": "ro",
+      "description": "Unraid's array status files, used for drive temperatures, array usage and parity state. Read without waking sleeping drives.",
+      "required": true
+    },
+    {
+      "name": "AppData",
+      "host": "/mnt/cache/appdata/lian-li-linux",
+      "container": "/var/lib/lianli",
+      "mode": "rw",
+      "description": "Daemon configuration, fan curves, profiles, templates and managed LCD assets.",
+      "required": true
+    },
+    {
+      "name": "LCD media",
+      "host": "/mnt/cache/appdata/lian-li-linux/media",
+      "container": "/media/lianli",
+      "mode": "ro",
+      "description": "Images and videos to pick from on the dashboard's Screens page. You can also upload files on that page.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Dashboard port",
+      "host": "6090",
+      "container": "6090",
+      "protocol": "tcp",
+      "description": "Phone-friendly web dashboard: status, fans, lighting, LCD screens, schedules, alerts and settings.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "OpenRGB port",
+      "host": "6743",
+      "container": "6743",
+      "protocol": "tcp",
+      "description": "Only needed to control the lights from OpenRGB on another computer. Turn the server on in the dashboard's Lights page first. It has no password.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Reset dashboard password",
+      "key": "RESET_PASSWORD",
+      "value": "no",
+      "description": "Forgot the password? Set to yes and click Apply. The password is cleared once and the dashboard asks for a new one. Set it back to no afterwards.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "Daemon log level: error, warn, info, debug, trace.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "UID the daemon and dashboard run as (owner of AppData).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "GID the daemon and dashboard run as.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

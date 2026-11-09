@@ -1,0 +1,69 @@
+{
+  "name": "PassGate",
+  "repo": "ghcr.io/axon07/passgate:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/Axon07/Passgate/pkgs/container/passgate",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8081]/",
+  "icon": "https://raw.githubusercontent.com/Axon07/Passgate/main/docs/icon.png",
+  "project": "https://github.com/Axon07/Passgate",
+  "description": "Sell Wi-Fi passes with Stripe. A self-hosted captive portal for campgrounds, lakes, cabins, RV parks and marinas: guests join your open Wi-Fi, pick a day, weekend or monthly pass, pay by card and are online right away. Works with any access points; the firewall side uses OPNsense or OpenWrt. Trying it out: the defaults run on the normal bridge network in dry-run mode. Open the WebUI, finish the setup wizard, and click through the guest pages on the portal port. For real use: set Network Type to your services VLAN (e.g. br0.51) with a fixed IP (e.g. 10.51.0.2). The port settings are then ignored (the portal listens on 80 and 443, the admin page on 8081). See the network guide in the project's docs.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/passgate",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, settings and plans. Back this folder up.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Guest portal port",
+      "host": "8090",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Port for the guest sign-in pages (bridge mode only).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Guest portal HTTPS port",
+      "host": "8453",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "HTTPS for the guest pages, once a certificate is set up in the admin's HTTPS page (bridge mode only).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin port",
+      "host": "8091",
+      "container": "8081",
+      "protocol": "tcp",
+      "description": "Port for the owner dashboard (bridge mode only). Never expose this to guests.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "",
+      "description": "Optional, e.g. America/Toronto. The setup wizard also detects it from your browser.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

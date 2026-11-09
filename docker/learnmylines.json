@@ -9,10 +9,10 @@
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "--log-driver=json-file --log-opt max-size=10m --log-opt max-file=3",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8000]",
-  "icon": "https://raw.githubusercontent.com/GrimreapLKGH/unraid-templates/main/icon.svg",
+  "icon": "https://raw.githubusercontent.com/GrimreapLKGH/unraid-templates/main/icon.png",
   "project": "https://github.com/GrimreapLKGH/unraid-templates",
   "description": "Learn play lines with local British character voices, microphone recording and per-line scoring. Includes slow and fast rehearsal, group accounts, script assignments and optional email invitations. Configure an HTTPS reverse proxy before signing in or recording. First administrator setup uses the code in /data/admin-setup-code.",
   "paths": [
@@ -21,7 +21,23 @@
       "host": "/mnt/cache/appdata/learnmylines",
       "container": "/data",
       "mode": "rw",
-      "description": "Private accounts, scripts, models, recordings, voice cache and mail settings. Back up before updates.",
+      "description": "Choose the Unraid folder for your accounts, scripts, rehearsal progress, uploads and settings. Upgrading? Use your existing appdata folder. Keep it separate from working storage and backups.",
+      "required": true
+    },
+    {
+      "name": "SSD working storage",
+      "host": "/mnt/cache/learnmylines-working",
+      "container": "/work",
+      "mode": "rw",
+      "description": "Choose a separate Unraid share for downloaded models, generated voices, effects and caches. An SSD pool works well. For an upgrade, back up first and use Storage &amp; backups \u2192 Move working files to SSD storage in learnmylines.",
+      "required": true
+    },
+    {
+      "name": "Backup storage",
+      "host": "/mnt/cache/learnmylines-backups",
+      "container": "/backups",
+      "mode": "rw",
+      "description": "Choose a separate private Unraid share for backup archives. An array share works well. Allow space for full backups, including models and recordings. Archives contain private account data and email settings.",
       "required": true
     }
   ],
@@ -37,6 +53,22 @@
     }
   ],
   "variables": [
+    {
+      "name": "Internal working path",
+      "key": "WORK_DIR",
+      "value": "/work",
+      "description": "Leave this set to /work. Choose the Unraid host folder in the storage field above.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Internal backup path",
+      "key": "BACKUP_DIR",
+      "value": "/backups",
+      "description": "Leave this set to /backups. Choose the Unraid host folder in the storage field above.",
+      "required": true,
+      "mask": false
+    },
     {
       "name": "Secure cookies",
       "key": "COOKIE_SECURE",

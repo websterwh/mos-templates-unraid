@@ -1,0 +1,97 @@
+{
+  "name": "bfbackup-peer",
+  "repo": "delsolger/bfbackup:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/delsolger/bfbackup",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout 30",
+  "post_parameters": "peer",
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/delsol-ger/bfbackup/main/CI/icon/icon-512.png",
+  "project": "https://github.com/delsol-ger/bfbackup",
+  "description": "BFBackup peer: receives backups from (or sends files to) a BFBackup controller (install bfbackup-controller on one server first). Needs only the controller address and the token from the controller's web UI (Peers, Add peer). No ports to open on this server; the peer connects out to the controller. Backups land as plain files and folders: no repository, no archive format. Made for Unraid, works on any Linux Docker host.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/bfbackup-peer",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Hook scripts (hooks/) and connection.log, which shows every connection attempt to the controller.",
+      "required": true
+    },
+    {
+      "name": "Storage",
+      "host": "/mnt",
+      "container": "/mnt",
+      "mode": "rw,slave",
+      "description": "Where backups are stored (or files are read from): user shares (/mnt/user) and unassigned disks (/mnt/disks), same paths as on the host. The single array disks and pools are only used to move deleted files into the trash without copying; they are never shown. Use 'Allowed roots' to narrow what the controller may touch.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Controller address",
+      "key": "BFB_CONTROLLER",
+      "value": "",
+      "description": "IP or host name of the controller, optionally with :port (default 7701). Example: 192.168.1.10",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Token",
+      "key": "BFB_TOKEN",
+      "value": "",
+      "description": "Token from the controller web UI (Peers, Add peer). Starts with bfb1.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Allowed roots",
+      "key": "BFB_ROOTS",
+      "value": "/mnt",
+      "description": "Comma-separated folders inside the container the controller may access. Narrow this (e.g. /mnt/user/Backups) to limit what the controller can see.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Owner UID for written files",
+      "key": "BFB_UID",
+      "value": "99",
+      "description": "99 = nobody on Unraid. Empty: leave as root.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Owner GID for written files",
+      "key": "BFB_GID",
+      "value": "100",
+      "description": "100 = users on Unraid.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Transport",
+      "key": "BFB_TRANSPORT",
+      "value": "tls",
+      "description": "tls: encrypted (default). plain: unencrypted, only for weak CPUs on fast links; the controller must allow it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "BFB_LOG_LEVEL",
+      "value": "info",
+      "description": "debug, info, warn or error.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

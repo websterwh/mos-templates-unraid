@@ -1,0 +1,91 @@
+{
+  "name": "DCCAtlas",
+  "repo": "ghcr.io/captainepix/dccatlas:latest",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://github.com/users/CaptainEpix/packages/container/package/dccatlas",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--init --security-opt no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/CaptainEpix/dccatlas-unraid/main/dccatlas-icon.png",
+  "project": "https://github.com/CaptainEpix/DCCAtlas",
+  "description": "DCCAtlas is a careful IRC file-server client with a web page. It searches the file servers and search bots in the IRC channels you choose (@find, @search, and the file lists servers post), browses a file server's folders, and fetches files over DCC into your downloads share, never two at once from one server and spaced out, so that it never floods a channel or a server. It can log in with a server password, SASL, NickServ or a client certificate, and Prowlarr can use it as an indexer and a download client. The first time you open it, it asks you to set a password with a setup code: click the DCCAtlas icon on the Docker tab, choose Logs, and find the line \"Setup code\". \"Forgot password?\" on the sign-in page writes a reset code to the same log. Use it only for files you have the right to download.",
+  "paths": [
+    {
+      "name": "Downloads",
+      "host": "/mnt/cache/downloads/dccatlas",
+      "container": "/downloads",
+      "mode": "rw",
+      "description": "Where fetched files are saved, in a folder per network and file server.",
+      "required": true
+    },
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/dccatlas",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings, sources, logins, stored file lists, the password verifier and the connection log.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "7744",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the DCCAtlas web page.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Host names",
+      "key": "FSERVE_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Optional. Names you open the page by, comma separated, such as tower,tower.local. Addresses on your own network (192.168.x.x, 10.x.x.x) work without being listed. Other names are refused, which protects against DNS rebinding; so if Prowlarr reaches DCCAtlas by container name on a custom Docker network, list that name too.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User the files belong to and the app runs as (99 is nobody). Not 0.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group the files belong to (100 is users). Not 0.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "022",
+      "description": "Permissions for downloaded files and folders: 022 makes them readable by everyone and writable by the app (644 and 755); 002 also lets the users group change them (664 and 775).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure cookie",
+      "key": "FSERVE_COOKIE_SECURE",
+      "value": "0",
+      "description": "Set to 1 only behind an HTTPS reverse proxy: the sign-in cookie is then sent over HTTPS only.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

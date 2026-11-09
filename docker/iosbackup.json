@@ -1,0 +1,137 @@
+{
+  "name": "ios-backup",
+  "repo": "louij2/ios-backup:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/louij2/ios-backup",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": true,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:9871]/",
+  "icon": "https://raw.githubusercontent.com/louij2/ios-backup/main/unraid/icon.png",
+  "project": "https://github.com/louij2/ios-backup",
+  "description": "Scheduled iPhone/iPad backups straight to your array, over Wi-Fi - no Mac, no Windows VM. Makes standard Finder/iTunes (MobileBackup2) backups, so iMazing, Finder or iTunes can open them later, encrypted backups included. Built on pymobiledevice3. Pair each device once over USB (docker exec ios-backup ios-backup pair), then it reaches the phone over a RemotePairing Wi-Fi tunnel on your schedule. Encrypted backups need approving with the passcode on the phone when they start. Status page + Prometheus /metrics on port 9871, optional Discord alerts.",
+  "paths": [
+    {
+      "name": "Backups",
+      "host": "/mnt/cache/backups/ios",
+      "container": "/backups",
+      "mode": "rw",
+      "description": "Each device gets a UDID folder in standard Finder/iTunes format",
+      "required": true
+    },
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/ios-backup",
+      "container": "/config",
+      "mode": "rw",
+      "description": "State, logs",
+      "required": true
+    },
+    {
+      "name": "Pair records",
+      "host": "/mnt/cache/appdata/ios-backup/lockdown",
+      "container": "/var/lib/lockdown",
+      "mode": "rw",
+      "description": "Device pair records - these grant full access to the paired devices; keep this folder private",
+      "required": true
+    },
+    {
+      "name": "USB devices",
+      "host": "/dev/bus/usb",
+      "container": "/dev/bus/usb",
+      "mode": "rw",
+      "description": "For USB pairing and USB backups",
+      "required": false
+    },
+    {
+      "name": "udev",
+      "host": "/run/udev",
+      "container": "/run/udev",
+      "mode": "ro",
+      "description": "USB hotplug for usbmuxd",
+      "required": false
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Backup times",
+      "key": "BACKUP_TIMES",
+      "value": "03:00",
+      "description": "Comma-separated HH:MM (container TZ). Unreachable devices are retried every RETRY_MINUTES for RETRY_WINDOW_HOURS.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Backup days",
+      "key": "BACKUP_DAYS",
+      "value": "",
+      "description": "Comma-separated days, e.g. sun or mon,thu. Blank = daily. Encrypted backups need approving on the phone, so pick a time you have it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/London",
+      "description": "Timezone for the schedule",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web UI port",
+      "key": "PORT",
+      "value": "9871",
+      "description": "Status page and /metrics",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord webhook",
+      "key": "DISCORD_WEBHOOK_URL",
+      "value": "",
+      "description": "Optional: alert on failed backups and when a backup needs approving on the phone",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Notify on success",
+      "key": "NOTIFY_SUCCESS",
+      "value": "false",
+      "description": "true = also post successful backups",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Retry minutes",
+      "key": "RETRY_MINUTES",
+      "value": "20",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Retry window hours",
+      "key": "RETRY_WINDOW_HOURS",
+      "value": "5",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Only these UDIDs",
+      "key": "UDIDS",
+      "value": "",
+      "description": "Optional comma list; default = every paired device",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

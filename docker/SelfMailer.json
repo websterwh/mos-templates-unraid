@@ -1,0 +1,188 @@
+{
+  "name": "SelfMailer",
+  "repo": "ghcr.io/s3lfcod3r/selfmailer:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/s3lfcod3r/selfmailer/pkgs/container/selfmailer",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --memory=1g --security-opt=no-new-privileges --cap-drop=ALL",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8090]/",
+  "icon": "https://raw.githubusercontent.com/s3lfcod3r/selfmailer/main/frontend/public/icon.png",
+  "project": "https://github.com/s3lfcod3r/selfmailer",
+  "description": "Self-hosted, multi-user e-mail client (not a mail server). Connects to existing IMAP/POP3/SMTP accounts, with calendar, contacts and notes. Admin can create users and pre-configure their accounts; users can also add accounts themselves. Single Docker container with SQLite - no external database.",
+  "paths": [
+    {
+      "name": "Daten-Pfad",
+      "host": "/mnt/cache/appdata/selfmailer/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Path where the SQLite database is stored.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8090",
+      "container": "8090",
+      "protocol": "tcp",
+      "description": "Port for the SelfMailer web interface and API.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTPS Port (optional)",
+      "host": "8443",
+      "container": "8443",
+      "protocol": "tcp",
+      "description": "Optional. Only used when TLS cert and key are set below. HTTP on 8090 keeps working.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "TLS certificate (optional)",
+      "key": "SELFMAILER_TLS_CERT",
+      "value": "",
+      "description": "Optional built-in HTTPS: path INSIDE the container to the PEM certificate (incl. chain), e.g. /data/certs/fullchain.pem. Set together with the key. Leave empty for plain HTTP or when using a reverse proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TLS key (optional)",
+      "key": "SELFMAILER_TLS_KEY",
+      "value": "",
+      "description": "Optional built-in HTTPS: path INSIDE the container to the PEM private key, e.g. /data/certs/privkey.pem.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cookie secure",
+      "key": "SELFMAILER_COOKIE_SECURE",
+      "value": "auto",
+      "description": "auto (default) = secure cookie only over HTTPS, so HTTP in the LAN and HTTPS work side by side. true = always (HTTPS only). false = never.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxies (optional)",
+      "key": "SELFMAILER_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional. IP(s) of your reverse proxy (e.g. Nginx Proxy Manager), comma-separated. Needed behind a proxy for the real client IP (login rate limit) and HTTPS detection. Leave empty without a proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HSTS max-age (optional)",
+      "key": "SELFMAILER_HSTS_MAX_AGE",
+      "value": "0",
+      "description": "Optional. Seconds, 0 = off. Only sent on HTTPS responses.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Master Secret",
+      "key": "SELFMAILER_SECRET",
+      "value": "",
+      "description": "REQUIRED. Long random secret. Used for JWT signing AND at-rest encryption of stored mailbox passwords. Changing it makes saved account passwords unreadable.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Admin Token (optional)",
+      "key": "SELFMAILER_ADMIN_TOKEN",
+      "value": "",
+      "description": "Optional. If set, the first-run admin setup requires this token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Base URL (optional)",
+      "key": "SELFMAILER_BASE_URL",
+      "value": "",
+      "description": "Optional public base URL, e.g. http://192.168.1.69:8090",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Backup folder (optional)",
+      "key": "SELFMAILER_BACKUP_DIR",
+      "value": "",
+      "description": "Optional. Folder INSIDE the container for the nightly DB backups. Empty = /data/backups. Recommended: add an extra Path mapping (e.g. container path /backups -> a folder on another disk) and enter /backups here. Do not share the data or backup folder via SMB.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DB Path",
+      "key": "SELFMAILER_DB_PATH",
+      "value": "/data/selfmailer.db",
+      "description": "Path to SQLite database. Usually no need to change.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FCM credentials (optional)",
+      "key": "SELFMAILER_FCM_CREDENTIALS",
+      "value": "/data/fcm-service-account.json",
+      "description": "Optional. Path to a Firebase service-account JSON for Google push (FCM). Drop the file into the data folder. Leave/remove to disable FCM.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Translate URL (optional)",
+      "key": "SELFMAILER_TRANSLATE_URL",
+      "value": "",
+      "description": "Optional. URL of a self-hosted LibreTranslate instance for in-app e-mail translation, e.g. http://192.168.1.10:5000 (use the Unraid host IP + the LibreTranslate port, default 5000). Empty = translation feature disabled (the translate button stays hidden).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ClamAV (optional)",
+      "key": "SELFMAILER_CLAMAV",
+      "value": "",
+      "description": "Optional. ClamAV (clamd) host:port for scanning attachments, e.g. 192.168.1.10:3310 (ClamAV container on Unraid). LAN only - clamd has no password. Each user switches the virus scan on under Settings - Security.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "rspamd URL (optional)",
+      "key": "SELFMAILER_RSPAMD_URL",
+      "value": "",
+      "description": "Optional. rspamd scanner for the spam filter, e.g. http://192.168.1.10:11333. Each user switches the spam filter on under Settings - Security.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "rspamd controller URL (optional)",
+      "key": "SELFMAILER_RSPAMD_CONTROLLER_URL",
+      "value": "",
+      "description": "Optional. rspamd controller (port 11334) so the Spam button teaches rspamd, e.g. http://192.168.1.10:11334.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "rspamd password (optional)",
+      "key": "SELFMAILER_RSPAMD_PASSWORD",
+      "value": "",
+      "description": "Optional. Password of the rspamd controller (for learning).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Translate API Key (optional)",
+      "key": "SELFMAILER_TRANSLATE_API_KEY",
+      "value": "",
+      "description": "Optional. Only needed if your LibreTranslate instance requires an API key.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

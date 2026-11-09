@@ -1,0 +1,91 @@
+{
+  "name": "AutoDate",
+  "repo": "ghcr.io/rcodehub/autodate:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io/rcodehub/autodate",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/refs/heads/main/templates/autodate.png",
+  "project": "https://github.com/rcodehub/AutoDate",
+  "description": "Scans a folder on a schedule and reads the original dates of the files stored inside every archive (zip, rar, 7z and tar, including multi-part sets) without extracting anything. The Archives table shows when each archive was made and how old its contents really are, so you can find archives that look new but hold old files (for example created in 2026 with contents from 10 years ago), then rename them with the year of their contents or delete them (to the Recycle Bin, a trash folder, or permanently) after a preview. Nothing is ever changed unless you select archives and confirm. Web UI with live status, settings, scan history, statistics and themes. Created entirely by AI (Claude). It has been tested, but not in every situation - do your own due diligence before relying on it with data you cannot replace, and before exposing it to the internet.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/autodate",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Settings, archive index, history, statistics and logs. Keep the Container Path /data.",
+      "required": true
+    },
+    {
+      "name": "Folder to scan",
+      "host": "/mnt/cache/downloads",
+      "container": "/downloads",
+      "mode": "rw",
+      "description": "The share to scan (read/write), e.g. /mnt/user/downloads. Keep the Container Path /downloads.",
+      "required": true
+    },
+    {
+      "name": "Trash folder (optional)",
+      "host": "",
+      "container": "/trash",
+      "mode": "rw",
+      "description": "Optional, e.g. /mnt/user/trash. If set, archives you delete in the web UI are moved here instead of being deleted. Otherwise they can go to the share's .Recycle.Bin (Unraid Recycle Bin plugin) or be deleted permanently - see Settings. Must not be inside the folder to scan (or a parent of it). Keep the Container Path /trash.",
+      "required": false
+    },
+    {
+      "name": "All shares (optional)",
+      "host": "",
+      "container": "/mnt/user",
+      "mode": "rw",
+      "description": "Optional, e.g. /mnt/user. Lets the web UI browse and scan any share (Scan folder button, folder pickers) and reach each share's .Recycle.Bin. Gives the container read/write access to all your shares, so leave it empty unless you need it. Keep the Container Path /mnt/user.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8846",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the web UI.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "Timezone for the times shown in logs.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UI username",
+      "key": "UI_USERNAME",
+      "value": "admin",
+      "description": "Login name for the web UI (only used when a password is set). Default admin.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UI password",
+      "key": "UI_PASSWORD",
+      "value": "",
+      "description": "Set a password to require a login for the web UI. Blank = no login.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}
