@@ -1,0 +1,99 @@
+{
+  "name": "frameleaf-server",
+  "repo": "ghcr.io/frameleaf/frameleaf-server:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/orgs/Frameleaf/packages/container/package/frameleaf-server",
+  "network": "frameleaf",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout=10 --shm-size=2g",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:2283]",
+  "icon": "https://raw.githubusercontent.com/Frameleaf/frameleaf-app/main/design/frameleaf/mark.png",
+  "project": "https://frameleaf.app",
+  "description": "A home for your photos and videos on hardware you own. Browse a timeline, organise albums and folders, explore people and places, edit photos, and share selected memories with family. Add the separate Machine Learning container for local smart search and recognition. This is the application server for a manual Docker installation. It provides the Frameleaf web app and the APIs used by Frameleaf clients. New to self-hosting? Install Frameleaf Manager instead for guided storage setup, release management and database recovery. Before starting, create a fresh Frameleaf PostgreSQL 19 database on the frameleaf network, configure matching database credentials, and map persistent library storage. A container image change does not convert an existing database. Back up both the database and original media before updating. The self-hosted library needs no Cloud account; optional Cloud services are separate.",
+  "paths": [
+    {
+      "name": "Library",
+      "host": "/mnt/cache/appdata/frameleaf/library",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent original media and generated files; back up with the database",
+      "required": true
+    },
+    {
+      "name": "Studio worker enrolment",
+      "host": "/mnt/cache/appdata/frameleaf/studio-worker",
+      "container": "/run/frameleaf/studio-worker",
+      "mode": "rw",
+      "description": "Private folder the server writes the bundled Studio render worker's enrolment to; frameleaf-ml mounts the same folder read-only",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "2283",
+      "container": "2283",
+      "protocol": "tcp",
+      "description": "Frameleaf web interface",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Database host",
+      "key": "DB_HOSTNAME",
+      "value": "frameleaf-postgres",
+      "description": "PostgreSQL 19 container name on the frameleaf network",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database name",
+      "key": "DB_DATABASE_NAME",
+      "value": "frameleaf",
+      "description": "Database name",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database user",
+      "key": "DB_USERNAME",
+      "value": "frameleaf",
+      "description": "PostgreSQL user",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database password",
+      "key": "DB_PASSWORD",
+      "value": "",
+      "description": "Use the same generated secret configured in PostgreSQL",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Machine learning",
+      "key": "FRAMELEAF_MACHINE_LEARNING_ENABLED",
+      "value": "",
+      "description": "Set false when no ML service is installed; leave blank for local, custom or remote ML",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Machine learning URL",
+      "key": "FRAMELEAF_MACHINE_LEARNING_URL",
+      "value": "http://frameleaf-ml:3003",
+      "description": "Optional ML container on the frameleaf network",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,187 @@
+{
+  "name": "Throttlearr",
+  "repo": "allornothing/throttlearr:latest",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://hub.docker.com/r/allornothing/throttlearr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8085]/",
+  "icon": "https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Throttlearr/icon.png",
+  "project": "https://github.com/aon082910/throttlearr",
+  "description": "A gate that sits between Sonarr / Radarr / Lidarr / Readarr and SABnzbd. To your apps it looks like a normal SABnzbd, so the only change is the host, port and API key of the download client. Behind the scenes it keeps every grab in its own queue and hands them to the real SABnzbd only when your rules allow: at most N jobs in SABnzbd, a cap on gigabytes still to download, a limit on adds per hour, allowed hours, and a free-disk floor. Why: Sonarr and Radarr have no limit on how many jobs they push into a download client. One \"search all missing\" can put thousands of jobs in SABnzbd and bring it to a crawl. Held jobs show in your apps as queued, so the apps do not time out, re-grab or blocklist them. It also looks inside each NZB before it reaches SABnzbd and refuses releases that hold a program, only repair data and text, or only a sample clip. The app sees these as a failed download with the reason, so it blocklists the release and searches again. A small web page shows what is held and why, with Release now, Move up and Remove buttons, and a fail-open switch that sends everything straight through if you ever need it. /health and /metrics (Prometheus) are included. Held jobs are stored on disk and survive restarts. Version 0.1 supports SABnzbd as the download client (usenet). qBittorrent / rdt-client support is planned. Throttlearr does not download, search for or provide any content; it only controls the order and pace in which your existing apps hand work to your existing download client.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/throttlearr",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Holds the database (held jobs, history, settings) and the held NZB files.",
+      "required": true
+    },
+    {
+      "name": "Downloads folder (read only)",
+      "host": "",
+      "container": "/downloads",
+      "mode": "ro",
+      "description": "Optional: the folder SABnzbd downloads into, read only. Only used to measure free space for the setting above.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI / API Port",
+      "host": "8085",
+      "container": "8085",
+      "protocol": "tcp",
+      "description": "Port for the web page and the SABnzbd-style API your apps connect to.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "SABnzbd URL",
+      "key": "UPSTREAM_URL",
+      "value": "http://192.168.1.10:8080",
+      "description": "Address of your real SABnzbd, for example http://192.168.1.10:8080 (no trailing path).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SABnzbd API Key",
+      "key": "UPSTREAM_API_KEY",
+      "value": "",
+      "description": "SABnzbd's API key (SABnzbd, Config, General, API Key).",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Max jobs in SABnzbd",
+      "key": "MAX_ACTIVE",
+      "value": "3",
+      "description": "Most jobs SABnzbd may hold at once, counting jobs Throttlearr did not add. 0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max GB left to download",
+      "key": "MAX_ACTIVE_GB",
+      "value": "0",
+      "description": "Optional cap on the total gigabytes still to download in SABnzbd. An empty SABnzbd always accepts one job, whatever its size. 0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed hours",
+      "key": "SCHEDULE",
+      "value": "",
+      "description": "Optional. When jobs may be released, in the server's local time. Example: mon-fri 21:00-07:00; sat,sun 00:00-00:00 (an end before the start runs past midnight; 00:00-00:00 is the whole day). Empty = any time.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API Key for your apps",
+      "key": "API_KEY",
+      "value": "",
+      "description": "The key Sonarr/Radarr use to talk to Throttlearr. Leave blank to have one generated; it is shown on the web page.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Adds per hour",
+      "key": "ADDS_PER_HOUR",
+      "value": "0",
+      "description": "Optional cap on jobs sent to SABnzbd per hour (some providers limit adds). 0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Minimum free disk GB",
+      "key": "MIN_FREE_GB",
+      "value": "0",
+      "description": "Optional. Stop releasing when free space would drop under this many GB. Needs the downloads folder mounted below. 0 = off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max hours held",
+      "key": "MAX_HELD_HOURS",
+      "value": "72",
+      "description": "A job held longer than this is dropped and reported to the app as failed, so it searches again. 0 = never.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Force priority skips hold",
+      "key": "BYPASS_FORCE",
+      "value": "true",
+      "description": "Jobs sent with SABnzbd's Force priority are never held (true or false).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Minimum NZB size MB",
+      "key": "MIN_NZB_MB",
+      "value": "0",
+      "description": "Optional: refuse an NZB whose video and archives add up to less than this many MB. 0 = off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web page user",
+      "key": "UI_USER",
+      "value": "",
+      "description": "Optional. Set both user and password to put the web page behind a login. The API for your apps is not affected.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web page password",
+      "key": "UI_PASSWORD",
+      "value": "",
+      "description": "Optional password for the web page.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Dry run",
+      "key": "DRY_RUN",
+      "value": "false",
+      "description": "true = never hold anything, only log what would have been held. Good for a first try.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "Time zone for the allowed hours.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id the app runs as (Unraid: 99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id the app runs as (Unraid: 100 = users).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

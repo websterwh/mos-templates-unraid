@@ -14,14 +14,14 @@
   "web_ui_url": null,
   "icon": "https://raw.githubusercontent.com/Tom-Joad/unraid-templates/main/icons/ucg-config-backup.png",
   "project": "https://github.com/Tom-Joad/ucg-config-backup",
-  "description": "Logs in to the local UniFi OS API of a UCG Ultra (or another UniFi OS console), triggers a config backup and downloads it on a cron schedule. The console needs no cloud connection. Old backups are deleted after RETENTION_DAYS; failures (and optionally successes) can be sent to a webhook. Progress is in the container log.",
+  "description": "Logs in to the local UniFi OS API of a UCG Ultra (or another UniFi OS console), and downloads the Network backup and the console's system backup on a cron schedule. The console needs no cloud connection. Old backups are deleted after RETENTION_DAYS; failures (and optionally successes) can be sent to a webhook. Progress is in the container log.",
   "paths": [
     {
       "name": "Backup Directory",
       "host": "/mnt/cache/appdata/ucg-config-backup/backups",
       "container": "/backups",
       "mode": "rw",
-      "description": "Where the .unf backup files are stored",
+      "description": "Where the backup files (.unf and .unifi) are stored",
       "required": true
     }
   ],
@@ -84,6 +84,14 @@
       "mask": false
     },
     {
+      "name": "SYSTEM_BACKUP",
+      "key": "SYSTEM_BACKUP",
+      "value": "true",
+      "description": "Also save the console's system backup (all applications and settings); false = Network backup only",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "VERIFY_SSL",
       "key": "VERIFY_SSL",
       "value": "false",
@@ -104,6 +112,30 @@
       "key": "RETENTION_DAYS",
       "value": "30",
       "description": "Delete local backups older than N days (0 = keep everything)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RUN_TIMEOUT",
+      "key": "RUN_TIMEOUT",
+      "value": "1800",
+      "description": "Seconds one run may take before it is stopped as stuck",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UCG_CERT_SHA256",
+      "key": "UCG_CERT_SHA256",
+      "value": "",
+      "description": "Optional: SHA-256 fingerprint of the console's TLS certificate (colons optional). When set, only that certificate is accepted, whatever VERIFY_SSL says. The log shows the console's fingerprint",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOG_LEVEL",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "DEBUG, INFO, WARNING or ERROR",
       "required": false,
       "mask": false
     },

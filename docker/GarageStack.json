@@ -66,7 +66,7 @@
       "name": "MG Region",
       "key": "SAIC_REGION",
       "value": "eu",
-      "description": "Region your vehicle is registered in: eu (Europe, default), au (Australia/New Zealand), or tr (Turkiye). Automatically mapped to the right API endpoint.",
+      "description": "Region your vehicle is registered in: eu (Europe, default), au (Australia/New Zealand), tr (Turkiye) or br (Brazil). Automatically mapped to the right API endpoint.",
       "required": true,
       "mask": false
     },
@@ -250,7 +250,7 @@
       "name": "MG API Endpoint Override",
       "key": "SAIC_REST_URI",
       "value": "",
-      "description": "Optional. Only needed if your region isn't eu, au, or tr -- set directly to your gateway's endpoint.",
+      "description": "Optional. Only needed if your region isn't eu, au, tr or br -- set directly to your gateway's endpoint.",
       "required": false,
       "mask": false
     },
@@ -282,7 +282,15 @@
       "name": "Notification Language",
       "key": "NOTIFICATION_LANGUAGE",
       "value": "en",
-      "description": "Language of the push notification texts (Engine started, Door left open, ...): en, nl or es. Notifications are written by the background worker, which has no browser to take a language from, so this is set per deployment.",
+      "description": "Language of the push notification texts (Engine started, Door left open, ...): en, nl, es or pt. Notifications are written by the background worker, which has no browser to take a language from, so this is set per deployment.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API Reference",
+      "key": "API_REFERENCE_ENABLED",
+      "value": "false",
+      "description": "Serves a page at /api/reference/ listing every API endpoint, with a button that tries one with your signed-in session (also linked under Settings, API tokens). It runs the Scalar library on GarageStack's own address, so it is off until you set it to true. The OpenAPI document at /api/openapi/v1.json is served either way.",
       "required": false,
       "mask": false
     },
@@ -333,6 +341,30 @@
       "description": "Optional Socrata app token for the RDW's open data, sent as X-App-Token. Without one, requests share the lower rate limit every anonymous caller gets.",
       "required": false,
       "mask": true
+    },
+    {
+      "name": "Dawarich URL",
+      "key": "DAWARICH_URL",
+      "value": "",
+      "description": "Optional phone GPS: base HTTP(S) URL of your Dawarich instance, reachable from this container. Set its API key too, then link trackers per car in GarageStack Settings. Use a LAN address or shared Docker network name, not localhost.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dawarich API Key",
+      "key": "DAWARICH_API_KEY",
+      "value": "",
+      "description": "API key from your Dawarich user settings. Sent only to Dawarich in an authorization header. Phone positions are stored only as part of confirmed car trips. Leave empty to disable the integration.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Dawarich Fusion Delay",
+      "key": "DAWARICH_FUSION_DELAY_MINUTES",
+      "value": "15",
+      "description": "Minutes after a trip ends before fetching phone GPS. Allow time for the phone to upload. From 1 to 1440.",
+      "required": false,
+      "mask": false
     },
     {
       "name": "Overpass API Base URL",
@@ -450,7 +482,7 @@
       "name": "HV Battery Capacity (kWh)",
       "key": "HV_BATTERY_CAPACITY_KWH",
       "value": "",
-      "description": "Usable capacity of the traction battery, in kWh. The MQTT gateway assumes an EV-sized pack rather than reading the real one, so the kWh it reports are far too large on a plain hybrid (an MG HS Hybrid+ carries 1.83 kWh and is reported as 72.5). Leave empty to keep the gateway's figure on a BEV or PHEV and show charge as a percentage only on a hybrid.",
+      "description": "Usable capacity of the traction battery, in kWh. MG reports a nominal 72.5 kWh pack and the MQTT gateway only corrects that for the BEVs it knows, so the kWh figures are far too large on a hybrid (an MG HS Hybrid+ carries 1.83 kWh) and on a plug-in hybrid. Leave empty to keep the gateway's figure on a BEV and show charge as a percentage only on any other car.",
       "required": false,
       "mask": false
     },

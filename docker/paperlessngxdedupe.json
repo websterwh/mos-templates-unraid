@@ -1,0 +1,139 @@
+{
+  "name": "paperless-ngx-dedupe",
+  "repo": "ghcr.io/rknightion/paperless-ngx-dedupe:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/rknightion/paperless-ngx-dedupe/pkgs/container/paperless-ngx-dedupe",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]/",
+  "icon": "https://raw.githubusercontent.com/Skylinar/unraid_templates/refs/heads/main/images/paperless-ngx-dedupe.png?raw=true",
+  "project": "https://github.com/rknightion/paperless-ngx-dedupe",
+  "description": "Duplicate finder for Paperless-ngx. Syncs your documents via the Paperless API, finds exact and near-duplicates (MinHash/LSH with Jaccard + fuzzy scoring and a discriminative penalty against template look-alikes such as monthly invoices) and lets you review each group side by side before anything is removed. Deleted documents go to the Paperless trash. SECURITY: the app has NO built-in authentication. Anyone who can reach the port can review and delete documents with the permissions of the configured Paperless user. Do not expose it to the internet - put it behind a reverse proxy with access control or keep it LAN-only. Before Installing: 1. Create an API token in Paperless-ngx (user menu - My Profile - API Auth Token). The user needs delete permissions on the documents you want to clean up. 2. Set Paperless URL to the address the container can reach, e.g. http://192.168.1.10:8000 (no trailing path). 3. If you access the UI through a reverse proxy (HTTPS domain), set Origin to that exact URL (e.g. https://dedupe.example.com), otherwise saving and actions fail with a CSRF / cross-site POST error. Leave it empty for direct access via http://YOUR-Unraid-IP:3000. 4. After the first start open the Web UI, run a sync and then the analysis. Thresholds can be tuned under Settings.",
+  "paths": [
+    {
+      "name": "App Data",
+      "host": "/mnt/cache/appdata/paperless-ngx-dedupe/data",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "SQLite database of the app (sync cache, duplicate groups, settings)",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "Web UI and API port",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Paperless URL",
+      "key": "PAPERLESS_URL",
+      "value": "http://PAPERLESS-IP:8000",
+      "description": "Base URL of your Paperless-ngx instance as seen from the container, e.g. http://192.168.1.10:8000",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Paperless API Token",
+      "key": "PAPERLESS_API_TOKEN",
+      "value": "",
+      "description": "API token of a Paperless user (Paperless: My Profile - API Auth Token). Preferred over username/password. The user needs delete permissions on the documents you want to clean up.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Origin",
+      "key": "ORIGIN",
+      "value": "",
+      "description": "Public URL when accessed through a reverse proxy, e.g. https://dedupe.example.com (SvelteKit CSRF check). Leave empty for direct access via IP:port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Paperless Username",
+      "key": "PAPERLESS_USERNAME",
+      "value": "",
+      "description": "Alternative to the API token: Paperless username (requires Paperless Password). Ignored when an API token is set.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Paperless Password",
+      "key": "PAPERLESS_PASSWORD",
+      "value": "",
+      "description": "Alternative to the API token: Paperless password (requires Paperless Username).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "Log verbosity",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AI Enabled",
+      "key": "AI_ENABLED",
+      "value": "false",
+      "description": "Optional AI-based document classification / metadata extraction via OpenAI. Requires an OpenAI API key. Documents are sent to OpenAI when enabled.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI API Key",
+      "key": "AI_OPENAI_API_KEY",
+      "value": "",
+      "description": "Required only when AI Enabled is true.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "CORS Allow Origin",
+      "key": "CORS_ALLOW_ORIGIN",
+      "value": "",
+      "description": "Empty = same-origin only (recommended), * = all origins, or a specific origin URL",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prometheus Metrics",
+      "key": "OTEL_PROMETHEUS_ENABLED",
+      "value": "false",
+      "description": "Expose app metrics in Prometheus format at /api/v1/metrics",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the app runs as (Unraid default: 99 = nobody)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the app runs as (Unraid default: 100 = users)",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

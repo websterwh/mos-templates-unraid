@@ -1,0 +1,67 @@
+{
+  "name": "delistd",
+  "repo": "ghcr.io/drumandbytes/delistd:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/drumandbytes/delistd/pkgs/container/delistd",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/drumandbytes/unraid-templates/main/icons/delistd.png",
+  "project": "https://github.com/drumandbytes/delistd",
+  "description": "Sends GDPR and CCPA data removal requests to 700+ data brokers from your own mailbox, tracks their replies over IMAP and re-sends on a schedule. Everything stays in a local SQLite database; there is no cloud service and no telemetry. IMPORTANT: the web UI has no login and holds your mail credentials, so keep it on your LAN and never forward its port to the internet. Formerly named Eraser. Browser form-filling (the fill command) needs a separate Chromium container; see the project's Docker docs. The container runs as user 99:100, so its appdata folder must be writable by nobody. If the web UI answers \"Forbidden: this server only accepts requests addressed to localhost\", open the template's Advanced view and add the address or hostname you use to Allowed hosts (needs Delistd 2.4 or newer).",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/delistd",
+      "container": "/home/nonroot/.eraser",
+      "mode": "rw",
+      "description": "Config, history database, broker list and the machine ID that keys your encrypted mail passwords. Keep it across updates. The container runs as user 99 (nobody), so this folder must be writable by it: create it first, or run Docker Safe New Perms if you see permission denied. The folder name inside the container is the pre-rename one on purpose.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port of the web UI. It has no login: keep it on your LAN.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Allowed hosts",
+      "key": "DELISTD_ALLOWED_HOSTS",
+      "value": "lan,local",
+      "description": "Host names the web UI accepts besides localhost (a guard against DNS rebinding). The default allows private IPs (192.168.x.x) and local names (tower, tower.local). Behind a reverse proxy, add your hostname, e.g. lan,local,delistd.example.com. An empty value or * changes this: empty allows localhost only, * accepts anything. Needs Delistd 2.4 or newer; older versions answer 403 on a LAN address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "UTC",
+      "description": "IANA timezone, e.g. Europe/Berlin, so times in the UI match your clock.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Chrome URL",
+      "key": "DELISTD_CHROME_URL",
+      "value": "",
+      "description": "Optional. Chrome DevTools endpoint of a separate Chromium container, e.g. http://192.168.1.10:9222, for browser form-filling.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

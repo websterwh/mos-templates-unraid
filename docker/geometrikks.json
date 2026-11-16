@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8000]/",
   "icon": "https://raw.githubusercontent.com/GilbN/geometrikks/main/resources/static/pwa-512x512.png",
   "project": "https://github.com/GilbN/geometrikks",
-  "description": "GeoMetrikks tails your reverse proxy's access logs, looks up where every request came from with MaxMind GeoLite2, and shows the result on a live map and a traffic analytics dashboard. It reads nginx, Traefik JSON and Caddy JSON logs, detected per file, from a file or from Grafana Loki. The only outbound traffic is the GeoLite2 download and a public-IP lookup that places this server on the map, which you can turn off. Features: \u2022 Live map with heatmap and marker views, and routes that fly in as requests arrive \u2022 Overview and analytics for requests, bandwidth, latency, status mix, top URLs and user agents, plus a Top ASNs view of the networks your traffic comes from \u2022 Searchable access log history with filters and sorting, a live tail, and a debug view of the raw lines behind parse failures \u2022 CrowdSec integration: active bans next to the traffic that caused them, ban or unban IPs and ranges from the UI, and abuse reports for hosting providers \u2022 Password login, or OpenID Connect sign-in against Authelia, Authentik, Keycloak, Pocket ID or Google \u2022 Multi-source ingestion: tail several files from one instance, or run headless agents on other hosts that write into the same database and show up on Settings > Agents \u2022 Batch import of rotated and archived logs \u2022 Application logs in the UI, plus a login log that fail2ban and CrowdSec can parse Requirements: \u2022 A TimescaleDB + PostGIS database. Install the companion \"geometrikks-timescaledb\" template from this repository first, or point the container at your own instance. \u2022 A free MaxMind GeoLite2 account (https://www.maxmind.com/en/geolite2/signup) for the GeoIP databases. \u2022 A free CARTO basemaps API key (https://carto.com/basemaps/apikey) for the map tiles. See the repository README for full setup steps.",
+  "description": "GeoMetrikks tails your reverse proxy's access logs, looks up where every request came from with MaxMind GeoLite2, and shows the result on a live map and a traffic analytics dashboard. It reads nginx, Traefik JSON and Caddy JSON logs, detected per file, from a file or from Grafana Loki. Out of the box it contacts MaxMind for the GeoLite2 download, ipify for the public-IP lookup that places this server on the map, GitHub for a release check every 12 hours and Spamhaus for the daily DROP lists. Each of these except the GeoLite2 download can be turned off. AbuseIPDB is only contacted once you add a key. Features: \u2022 Live map with heatmap and marker views, routes that fly in as requests arrive, and an optional satellite layer \u2022 Overview and analytics for requests, bandwidth, latency, status mix, top URLs and user agents, plus a Top ASNs view of the networks your traffic comes from \u2022 Searchable access log history with filters and sorting, a live tail, and a debug view of the raw lines behind parse failures \u2022 CrowdSec integration: active bans next to the traffic that caused them, ban or unban IPs and ranges from the UI, and abuse reports for hosting providers \u2022 Spamhaus DROP lists: traffic from hijacked and cybercrime networks is marked across the UI, and with CrowdSec you can ban those networks \u2022 AbuseIPDB, off until you add a key: an IP's score in the inspector, prefilled reports from the IP menu, and marks for IPs on its blacklist \u2022 API keys for scripts and dashboards, with a summary endpoint and a full API reference at /schema \u2022 Password login, or OpenID Connect sign-in against Authelia, Authentik, Keycloak, Pocket ID or Google \u2022 Multi-source ingestion: tail several files from one instance, or run headless agents on other hosts that write into the same database and show up on Settings > Agents \u2022 Batch import of rotated and archived logs \u2022 Application logs in the UI, plus a login log that fail2ban and CrowdSec can parse Requirements: \u2022 A TimescaleDB + PostGIS database. Install the companion \"geometrikks-timescaledb\" template from this repository first, or point the container at your own instance. \u2022 A free MaxMind GeoLite2 account (https://www.maxmind.com/en/geolite2/signup) for the GeoIP databases. \u2022 A free CARTO basemaps API key (https://carto.com/basemaps/apikey) for the map tiles. See the repository README for full setup steps.",
   "paths": [
     {
       "name": "Access Logs",
@@ -222,6 +222,14 @@
       "mask": false
     },
     {
+      "name": "MAP_ESRI_API_KEY",
+      "key": "MAP_ESRI_API_KEY",
+      "value": "",
+      "description": "ArcGIS Location Platform API key for the map's Satellite view, which draws Esri World Imagery under the borders and place names. Free at https://location.arcgis.com: make an API key with basemap access. Leave blank and the Satellite switch stays off. Not a secret: the browser sends it with every satellite tile.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "ANALYTICS_RAW_RETENTION_DAYS",
       "key": "ANALYTICS_RAW_RETENTION_DAYS",
       "value": "180",
@@ -260,6 +268,38 @@
       "description": "Machine password - optional, enables ban/unban from the GeoMetrikks UI. Set it together with the machine ID, or the app will not start.",
       "required": false,
       "mask": true
+    },
+    {
+      "name": "DROP_ENABLED",
+      "key": "DROP_ENABLED",
+      "value": "true",
+      "description": "Download the Spamhaus DROP lists of hijacked, spam and cybercrime networks from www.spamhaus.org once a day, and mark traffic from those networks across the UI. With CrowdSec machine credentials you can ban a listed network from the Security page or the IP menu. Set false to stop the downloads and hide every DROP mark. If you limit outbound traffic, allow www.spamhaus.org.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ABUSEIPDB_API_KEY",
+      "key": "ABUSEIPDB_API_KEY",
+      "value": "",
+      "description": "AbuseIPDB API key, from the API tab of your account at https://www.abuseipdb.com. With a key, opening a public IP in the IP inspector shows its AbuseIPDB score, which sends the IP to AbuseIPDB and uses one of your daily checks. Leave blank to keep AbuseIPDB off. The inspector still links to the IP's page there.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "ABUSEIPDB_REPORTING_ENABLED",
+      "key": "ABUSEIPDB_REPORTING_ENABLED",
+      "value": "false",
+      "description": "Put Report to AbuseIPDB in the IP menu and a Reports tab on the Security page. A report opens prefilled with categories, a comment and the attack time, and you can edit all three before sending. AbuseIPDB publishes what you send. Needs ABUSEIPDB_API_KEY, or the app will not start.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ABUSEIPDB_BLACKLIST_ENABLED",
+      "key": "ABUSEIPDB_BLACKLIST_ENABLED",
+      "value": "false",
+      "description": "Download AbuseIPDB's blacklist once a day and mark the listed IPs in tables and on the map. Needs ABUSEIPDB_API_KEY or ABUSEIPDB_BLACKLIST_FILE, or the app will not start. The list is for your own use: AbuseIPDB forbids republishing it, and free plans can't be used commercially.",
+      "required": false,
+      "mask": false
     },
     {
       "name": "OIDC_ISSUER",
@@ -346,6 +386,22 @@
       "key": "CROWDSEC_STREAM_POLL_INTERVAL",
       "value": "15.0",
       "description": "Seconds between decision-stream polls feeding live ban/unban updates.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ABUSEIPDB_BLACKLIST_FILE",
+      "key": "ABUSEIPDB_BLACKLIST_FILE",
+      "value": "",
+      "description": "Read the blacklist from this file instead of downloading it, for a list you already pull some other way. Needs ABUSEIPDB_BLACKLIST_ENABLED=true and no API key. It takes AbuseIPDB's JSON answer as saved, or one IP per line, and a new file is picked up within 5 minutes. Give the path as the container sees it and add a path mapping for the file yourself, e.g. host /mnt/user/appdata/abuseipdb/blacklist.json to container /app/data/abuseipdb/blacklist.json, readable by PUID:PGID.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ABUSEIPDB_BLACKLIST_REFRESH_HOURS",
+      "key": "ABUSEIPDB_BLACKLIST_REFRESH_HOURS",
+      "value": "24",
+      "description": "Hours between blacklist downloads, from 6 to 36. Free plans get 5 blacklist calls a day, so the app never fetches it twice within 5 hours. A list more than 72 hours old stops showing. Not used with ABUSEIPDB_BLACKLIST_FILE.",
       "required": false,
       "mask": false
     },
@@ -570,6 +626,22 @@
       "key": "APP_MODE",
       "value": "full",
       "description": "full runs everything: web UI, API, migrations, scheduler, CrowdSec and ingestion. agent is headless. It tails, geolocates and writes into a shared database and serves only /health and /health/ready, so the WebUI port and the admin login do nothing. Set agent only on an extra copy of this container that feeds a full instance elsewhere, and give it the same image tag as that instance.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "APP_SESSION_MAX_AGE_DAYS",
+      "key": "APP_SESSION_MAX_AGE_DAYS",
+      "value": "7",
+      "description": "How many days a login lasts, from 1 to 400. The clock starts at login and using the app doesn't push it back. A change only applies to logins made after it. Raise it for a wall screen nobody logs in to by hand.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "APP_UPDATE_CHECK",
+      "key": "APP_UPDATE_CHECK",
+      "value": "true",
+      "description": "Ask api.github.com every 12 hours whether a newer GeoMetrikks release exists, and show it on Settings &gt; About. The request carries nothing about this instance. Set false for an offline install or if the app should not contact GitHub.",
       "required": false,
       "mask": false
     },

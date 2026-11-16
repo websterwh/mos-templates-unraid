@@ -1,0 +1,76 @@
+{
+  "name": "LambData",
+  "repo": "ghcr.io/lambdatadb/lambdata:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/lambdatadb/lambdata/pkgs/container/lambdata",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:4317]",
+  "icon": "https://raw.githubusercontent.com/maybegrim/unraid-templates/main/LambData/icon.png",
+  "project": "https://github.com/lambdatadb/lambdata",
+  "description": "LambData (formerly KilnDB) is a self-hosted database control plane for MySQL and MariaDB. It provisions isolated databases and credentials, mirrors external data, keeps git-style checkpoints you can roll back to or download, turns SQLite files into managed databases, and provides a web console, generated REST Data API, application authentication, realtime channels, TypeScript functions, and local object storage. LambData supervises its own MariaDB instance. The complete installation, including MariaDB data, metadata, encryption keys, checkpoints, stored objects, functions, and logs, is persisted in one /data directory. Back up the entire directory; the master.key file is required to decrypt stored credentials and secrets. Open the Web UI after the container becomes healthy and complete the first-run setup. A new install asks for a one-time setup token, which is printed in the container log (click the container icon, then Logs). No default username or password is created. MariaDB listens only inside the container by default. To connect from another device, set LAMBDATA_MARIADB_BIND to 0.0.0.0 and expose the MariaDB port only on a trusted network. Upgrading from KilnDB: an existing KilnDB container stays on the last KilnDB version until you move it yourself. Back up your data folder, then edit the container, change the repository to ghcr.io/lambdatadb/lambdata:latest, and keep your existing data path (for example /mnt/user/appdata/kilndb). Existing KILNDB_ variables continue to work, and an existing install is not asked for a setup token. After the upgrade, tables that have no Data API policy refuse requests until you open that database's Data API, and application sign-up is off unless you had switched it on. The console shows what was refused. Old snapshots become checkpoints on first start.",
+  "paths": [
+    {
+      "name": "Data Path",
+      "host": "/mnt/cache/appdata/lambdata",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent storage for MariaDB, metadata, master.key, checkpoints, storage objects, functions, and logs. Back up this entire directory. Upgrading from KilnDB: keep pointing this at your existing folder.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "4317",
+      "container": "4317",
+      "protocol": "tcp",
+      "description": "Port for the LambData web console and API.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "MariaDB Port",
+      "host": "3307",
+      "container": "3307",
+      "protocol": "tcp",
+      "description": "Optional host port for direct MariaDB client connections. Access remains disabled until MariaDB Bind Address is changed to 0.0.0.0.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Secure Cookies",
+      "key": "LAMBDATA_COOKIE_SECURE",
+      "value": "0",
+      "description": "Set to 1 when the LambData console is served through an HTTPS reverse proxy. Keep 0 for direct HTTP access.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Additional Web Origins",
+      "key": "LAMBDATA_EXTRA_ORIGINS",
+      "value": "",
+      "description": "Optional comma-separated additional CORS origins, including scheme and port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MariaDB Bind Address",
+      "key": "LAMBDATA_MARIADB_BIND",
+      "value": "127.0.0.1",
+      "description": "Keep 127.0.0.1 to prevent external database connections. Set to 0.0.0.0 only when direct MariaDB access is required and the port is restricted to a trusted network.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

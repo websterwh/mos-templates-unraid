@@ -1,0 +1,91 @@
+{
+  "name": "Speech-To-Speech-CPU",
+  "repo": "ghcr.io/aurial/speech-to-speech-docker:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io/aurial/speech-to-speech-docker",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8765]",
+  "icon": "https://raw.githubusercontent.com/Aurial/Unraid-Community-Apps/main/s2s-icon.png",
+  "project": "https://github.com/huggingface/speech-to-speech",
+  "description": "Speech-To-Speech-CPU runs Hugging Face's open-source realtime voice-agent pipeline (Apache-2.0, 13k+ stars): voice activity detection, speech-to-text (faster-whisper), any OpenAI-compatible LLM as the brain, and Kokoro text-to-speech \u2014 served as one OpenAI Realtime WebSocket server. Point any Realtime-API client at it instead of OpenAI's cloud: Conduit's \"local listening\" (speech server), OpenAI Agents SDK clients, LiveKit, or its own browser demo. This template runs a CPU image built and published by Aurial (upstream ships CUDA-only and no registry image), so it needs no GPU and can run alongside GPU inference servers. It has no web page of its own: it is a backend that apps connect to. Configure the three LLM fields below to point at an existing OpenAI-compatible server (Strata, Radiance, Ollama, LM Studio, \u2026); the key is stored masked, never on the command line. One voice session at a time by default; first start downloads the speech models (a few GB) into the cache folder, then it is warm and CPU-light.",
+  "paths": [
+    {
+      "name": "Models &amp; cache folder",
+      "host": "/mnt/cache/appdata/speech-to-speech",
+      "container": "/root/.cache",
+      "mode": "rw",
+      "description": "Holds the downloaded speech models (faster-whisper + Kokoro voices, a few GB) and pip/HF caches. Keep it on a fast pool if you have one; without a persistent folder the models re-download on every recreate.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Realtime port",
+      "host": "8765",
+      "container": "8765",
+      "protocol": "tcp",
+      "description": "OpenAI Realtime WebSocket endpoint: ws://SERVER:8765/v1/realtime (this is what Conduit's speech server / Realtime clients connect to). Only needs to be reachable from your LAN/tailnet \u2014 do not expose it to the internet.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "LLM server URL",
+      "key": "S2S_LLM_BASE_URL",
+      "value": "",
+      "description": "Base URL (with /v1) of your OpenAI-compatible LLM server that will act as the brain \u2014 e.g. http://192.168.150.32:8180/v1 for Strata or Radiance on this machine. REQUIRED: the pipeline warms this backend up before opening the realtime port.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "LLM API key",
+      "key": "S2S_LLM_API_KEY",
+      "value": "",
+      "description": "API key for the LLM server above (stored masked). Leave empty if your server has no auth. An empty/wrong key here shows up as a 401 in the container log at startup.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Model name",
+      "key": "S2S_LLM_MODEL",
+      "value": "",
+      "description": "The exact model name the LLM server serves (what GET /v1/models reports), e.g. qwen3.8-flash-next-q4. Leave empty to use the server default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "STT engine",
+      "key": "S2S_STT",
+      "value": "faster-whisper",
+      "description": "Speech-to-text backend. faster-whisper is the tested CPU default; whisper (openai) also works. Run 'speech-to-speech serve -h' in a console for the full list.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TTS engine",
+      "key": "S2S_TTS",
+      "value": "kokoro",
+      "description": "Text-to-speech backend. Kokoro is the tested CPU default (fast, natural). Only used when a client asks the server to speak \u2014 Conduit listen-only mode ignores it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Compute device",
+      "key": "S2S_DEVICE",
+      "value": "cpu",
+      "description": "Leave cpu. The image ships CPU torch wheels; AMD GPUs are not supported by this pipeline and your GPU is better left to the LLM server.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

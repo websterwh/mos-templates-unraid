@@ -1,0 +1,115 @@
+{
+  "name": "filex",
+  "repo": "ghcr.io/brf-tech/filex:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/BRF-Tech/filex/pkgs/container/filex",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5212]/admin/",
+  "icon": "https://raw.githubusercontent.com/BRF-Tech/unraid-templates/main/icons/filex.png",
+  "project": "https://github.com/BRF-Tech/filex",
+  "description": "filex is a self-hosted web file manager. It browses, uploads, previews, shares and edits files on local folders and on S3, SFTP, WebDAV, FTP and SMB storage, and serves the same files over S3, SFTP, FTPS, NFS and WebDAV for tools such as rclone, restic or WinSCP. It has share links with a PIN, an expiry date and a download limit, upload-only links, full-text search, thumbnails, trash and version history, end-to-end encrypted folders, roles and groups, two-factor sign-in, and optional OIDC or LDAP sign-in. Add-on apps run in a WebAssembly sandbox and are installed from the admin panel; Word, Excel and PowerPoint files open in the browser once you install the office editor app. Setup: map the share you want to manage to Files and set Public URL to the address you open filex at, for example http://192.168.1.10:5212. On the first start filex creates the administrator admin@local and prints its password once in the container log (also saved to .first-run.txt in the Data folder), unless you fill in Admin Email and Admin Password. The administrator signs in at /admin; accounts you create for other people sign in at /drive. Documentation: https://docs.filex.sh",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/filex",
+      "container": "/data",
+      "mode": "rw",
+      "description": "filex database (SQLite), search index, thumbnail cache and the first-run password file.",
+      "required": true
+    },
+    {
+      "name": "Files",
+      "host": "",
+      "container": "/srv/files",
+      "mode": "rw",
+      "description": "The share filex manages, for example /mnt/user/files. It becomes the first storage on the first start; more storages can be added in the admin panel.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "5212",
+      "container": "5212",
+      "protocol": "tcp",
+      "description": "Web UI and API port.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "FILEX_PUBLIC_URL",
+      "value": "",
+      "description": "The address you open filex at, for example http://192.168.1.10:5212 or https://files.example.com. Share links and sign-in redirects are built from it.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Admin Email",
+      "key": "FILEX_ADMIN_EMAIL",
+      "value": "",
+      "description": "Optional. Email of the first administrator. Leave empty for admin@local.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin Password",
+      "key": "FILEX_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Optional. Password of the first administrator. Leave empty for a random password, printed once in the container log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secret Key",
+      "key": "FILEX_SECRET_KEY",
+      "value": "",
+      "description": "Optional. 32 or more random characters used to encrypt stored secrets (S3 access keys, push notifications, sign-in provider secrets). Back it up and keep it unchanged once set.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID filex runs as. 99 is the Unraid user nobody. Leave empty to run as root.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID filex runs as. 100 is the Unraid group users.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Default Storage Driver",
+      "key": "FILEX_DEFAULT_STORAGE_DRIVER",
+      "value": "local",
+      "description": "Storage created on the first start. Keep local to use the Files share.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Default Storage Path",
+      "key": "FILEX_DEFAULT_STORAGE_PATH",
+      "value": "/srv/files",
+      "description": "Container path of the storage created on the first start. Matches the Files mapping.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

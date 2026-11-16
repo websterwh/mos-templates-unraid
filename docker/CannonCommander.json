@@ -1,0 +1,131 @@
+{
+  "name": "CannonCommander",
+  "repo": "junkerderprovinz/cannoncommander:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/junkerderprovinz/cannoncommander",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart unless-stopped --hostname=cannoncommander --cap-add=SYS_ADMIN --cap-add=DAC_READ_SEARCH --cap-add=DAC_OVERRIDE",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/cannoncommander/icon.png?v=2",
+  "project": "https://github.com/junkerderprovinz/cannoncommander",
+  "description": "The most beautiful file manager you will ever run. Also the only one you need. Two panels side by side, the keys the classic commanders taught your fingers, and an interface polished down to the last pixel, in light or dark and in your own accent colour. F5 copies, F6 moves, F8 deletes. Copies and moves run as jobs in the background with speed and time left, and whatever you delete waits in a trash first. It knows its way around a NAS: which files still sit on a fast cache, which disks are asleep, which permissions your shares expect. Folder compare and sync, batch rename, archives, checksums, duplicates, disk usage and a viewer and editor for almost any file are built in. Clouds and remote servers come in through rclone and open like any other folder. On the first start the container writes a password for the user admin into its log. Sign in with it and pick your own. Users, groups, access rules, two-factor sign-in, passkeys and OIDC decide who gets to see what.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/cannoncommander",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Holds config.yaml, the database with users, settings, jobs and the index, the thumbnail cache and rclone's configuration. Nobody can open this folder through the file manager, not even an admin.",
+      "required": true
+    },
+    {
+      "name": "Storage",
+      "host": "/mnt",
+      "container": "/mnt",
+      "mode": "rw,slave",
+      "description": "Your user shares, disks and pools, at the same paths as on the server. Everyone works in the user shares. The disks and pools are for admins alone, who need them to see where a file lies and to move a folder onto one disk. To browse one, add it under Settings, Sources.",
+      "required": true
+    },
+    {
+      "name": "Unraid state",
+      "host": "/var/local/emhttp",
+      "container": "/var/local/emhttp",
+      "mode": "ro",
+      "description": "Read only. The disks, pools and shares as Unraid sees them right now: cache or array, sleeping disks and the parity check.",
+      "required": false
+    },
+    {
+      "name": "Unraid settings",
+      "host": "/boot/config",
+      "container": "/boot/config",
+      "mode": "ro",
+      "description": "Read only. The settings of each share, where appdata and the VM disks live, and which disks belong where. Unraid keeps this folder for root alone, so the container reads it with the DAC_READ_SEARCH capability under Extra Parameters.",
+      "required": false
+    },
+    {
+      "name": "emhttpd socket",
+      "host": "",
+      "container": "/var/run/emhttpd.socket",
+      "mode": "rw",
+      "description": "Only with Unraid write access. Enter /var/run/emhttpd.socket to spin disks down. Leave it empty otherwise: this socket controls the whole array.",
+      "required": false
+    },
+    {
+      "name": "Unraid notifications",
+      "host": "",
+      "container": "/tmp/notifications",
+      "mode": "rw",
+      "description": "Only with Unraid write access. Enter /tmp/notifications to send Unraid notifications when a job is done. Unraid lets only root write there, so the container writes with the DAC_OVERRIDE capability under Extra Parameters.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8480",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "The port of the web interface. Keep it on your own network. To reach it from outside, put it behind a reverse proxy with https.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user CannonCommander runs as and writes new files as. 99 is Unraid's nobody, which every share expects. 0 runs it as root.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group for new files. 100 is Unraid's users group.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "000",
+      "description": "The permission mask for new files and folders. 000 matches Unraid's shares, so you can still change what CannonCommander writes over SMB. 022 keeps new files writable for their owner alone.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "Europe/Berlin",
+      "description": "Used for dates in the log and for times the server works out by itself.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Unraid write access",
+      "key": "CC_UNRAID_SOCKET",
+      "value": "false",
+      "description": "Off by default. Set it to true to let admins spin disks down from the file manager and send Unraid notifications. It also needs the emhttpd socket below, and the notifications need their folder as well.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [
+    {
+      "name": "FUSE",
+      "host": "/dev/fuse",
+      "container": "/dev/fuse",
+      "description": "rclone needs it to mount remote storage. Together with the SYS_ADMIN capability under Extra Parameters it lets rclone mount inside the container, and nothing on the server changes.",
+      "required": false
+    }
+  ],
+  "labels": []
+}

@@ -1,0 +1,179 @@
+{
+  "name": "Auditarr",
+  "repo": "ghcr.io/chrizantoz/auditarr:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/chrizantoz/auditarr/pkgs/container/auditarr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--memory=1g",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3091]/",
+  "icon": "https://raw.githubusercontent.com/chrizantoz/auditarr/main/docs/icon.png",
+  "project": "https://github.com/chrizantoz/auditarr",
+  "description": "Nightly quality control for a Sonarr / Radarr / Bazarr / Plex library: opens every video file and checks what is really inside (audio language, subtitles, runtime, picture format, Plex sync, missing episodes), fixes what is safe to fix by itself, and gives you one-click reversible buttons for the rest. Plain-language page, nothing is deleted (trash with a countdown). After starting the container open the Web UI and follow the Setup tab - it asks for the addresses and API keys and tests them.",
+  "paths": [
+    {
+      "name": "Config (database, reports, backups)",
+      "host": "/mnt/cache/appdata/auditarr",
+      "container": "/config",
+      "mode": "rw",
+      "description": null,
+      "required": true
+    },
+    {
+      "name": "Media (same path as Sonarr/Radarr use)",
+      "host": "/mnt/cache/data/media",
+      "container": "/data/media",
+      "mode": "rw",
+      "description": "Look at any file path in Sonarr: if it starts with /data/media, mount your media share here. Read-write so files can be moved to the trash folder and back.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "3091",
+      "container": "3091",
+      "protocol": "tcp",
+      "description": "the page, the API and /health",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "your time zone - the nightly audit runs at RUN_AT in this zone",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "RUN_AT",
+      "key": "RUN_AT",
+      "value": "05:00",
+      "description": "daily run time (HH:MM)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SONARR_URL",
+      "key": "SONARR_URL",
+      "value": "",
+      "description": "optional here - the Setup tab asks for it",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SONARR_APIKEY",
+      "key": "SONARR_APIKEY",
+      "value": "",
+      "description": "optional here - the Setup tab asks for it",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "RADARR_URL",
+      "key": "RADARR_URL",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RADARR_APIKEY",
+      "key": "RADARR_APIKEY",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "BAZARR_URL",
+      "key": "BAZARR_URL",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "BAZARR_APIKEY",
+      "key": "BAZARR_APIKEY",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PLEX_URL",
+      "key": "PLEX_URL",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PLEX_TOKEN",
+      "key": "PLEX_TOKEN",
+      "value": "",
+      "description": "optional",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "NTFY_URL",
+      "key": "NTFY_URL",
+      "value": "",
+      "description": "morning digest push, e.g. https://ntfy.sh/your-topic (empty = none)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUBLIC_URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "address of this page as you reach it (e.g. https://auditarr.example.com); used in push-notification links and webhooks (empty = host IP)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PREFERRED_AUDIO",
+      "key": "PREFERRED_AUDIO",
+      "value": "eng",
+      "description": "language(s) that count as right for non-anime (ISO 639-2, comma list)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PREFERRED_SUBS",
+      "key": "PREFERRED_SUBS",
+      "value": "eng",
+      "description": "subtitle language(s) you want",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REMEDIATE",
+      "key": "REMEDIATE",
+      "value": "dryrun",
+      "description": "re-download broken files by itself: off / dryrun (only report) / on (also needs REMEDIATE_CONFIRM). Files go to the trash first.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REMEDIATE_CONFIRM",
+      "key": "REMEDIATE_CONFIRM",
+      "value": "",
+      "description": "type I_UNDERSTAND_FILES_WILL_BE_DELETED to allow REMEDIATE=on",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

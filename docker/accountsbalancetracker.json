@@ -11,10 +11,10 @@
   "privileged": false,
   "extra_parameters": null,
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "web_ui_url": "http://[IP]:[PORT:80]/",
   "icon": "https://raw.githubusercontent.com/dodert/unraid-templates/main/accounts-balance-tracker.png",
   "project": "https://github.com/dodert/accounts-balance-tracker",
-  "description": "Self-hosted tracker of your accounts balances over time: bank, savings, investment, pension, crypto, cash and loans. Record each account's balance whenever you want and see the total and its evolution in charts. CSV import/export, optional login with one-time codes. SQLite by default, PostgreSQL optional.",
+  "description": "Self-hosted tracker of your accounts balances over time: bank, savings, investment, pension, crypto, cash and loans. Record each account's balance whenever you want and see the total and its evolution in charts. CSV import/export, optional login with one-time codes. Data in a SQLite file in /data.",
   "paths": [
     {
       "name": "Data",
@@ -28,10 +28,10 @@
   "ports": [
     {
       "name": "WebUI port",
-      "host": "8000",
-      "container": "8000",
+      "host": "8085",
+      "container": "80",
       "protocol": "tcp",
-      "description": "Web interface port",
+      "description": "Port of the web interface on the server (bridge network). Upgrading from 0.21 or older: the container port is now 80 (it was 8000)",
       "required": true,
       "mask": false
     }
@@ -120,8 +120,16 @@
     {
       "name": "Exchange-rate requests a day",
       "key": "FX_DAILY_LIMIT",
-      "value": "90",
+      "value": "30",
       "description": "Several users only: most requests a day to the exchange-rate service, for all users together (then the stored rates are used)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Daily backups kept",
+      "key": "BACKUP_KEEP",
+      "value": "7",
+      "description": "A backup of the data every day in /data/backups/date; how many days are kept (0 = no daily backups)",
       "required": false,
       "mask": false
     },
@@ -148,22 +156,6 @@
       "description": "Group id the app runs as",
       "required": false,
       "mask": false
-    },
-    {
-      "name": "TZ",
-      "key": "TZ",
-      "value": "Europe/Madrid",
-      "description": "Time zone",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "DATABASE_URL",
-      "key": "DATABASE_URL",
-      "value": "",
-      "description": "Optional. Empty = SQLite in /data. PostgreSQL: postgresql+psycopg://user:pass@host:5432/balances",
-      "required": false,
-      "mask": true
     },
     {
       "name": "Trusted proxies",

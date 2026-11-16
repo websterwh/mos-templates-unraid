@@ -1,0 +1,219 @@
+{
+  "name": "Dedupearr",
+  "repo": "ghcr.io/chrizantoz/dedupearr:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/chrizantoz/dedupearr/pkgs/container/dedupearr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3092]/",
+  "icon": "https://raw.githubusercontent.com/chrizantoz/dedupearr/main/docs/icon.png",
+  "project": "https://github.com/chrizantoz/dedupearr",
+  "description": "Dedupearr: the truth about your storage. For every video file under your media and download folders it tells you what the file is - the real copy, a hardlink that costs nothing, a second copy that wastes space, a download nothing in the library matches, or an old recycle-bin entry - with the evidence in one plain sentence. It also asks your download clients (Deluge, NZBGet, qBittorrent) and the arrs, so a download becomes a leftover, an orphan or kept-for-seeding, and your seeding rule says what can go now. Read-only by default: fixes show their steps as a dry run until you switch them on. Companion to Auditarr.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/dedupearr",
+      "container": "/config",
+      "mode": "rw",
+      "description": "database and logs",
+      "required": true
+    },
+    {
+      "name": "Data (library + downloads, read-only)",
+      "host": "/mnt/cache/media",
+      "container": "/data",
+      "mode": "ro",
+      "description": "one share that holds both the library and the download folders",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "3092",
+      "container": "3092",
+      "protocol": "tcp",
+      "description": null,
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "SCAN_ROOTS",
+      "key": "SCAN_ROOTS",
+      "value": "/data",
+      "description": "comma-separated folders to scan (inside /data)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RECYCLE_DAYS",
+      "key": "RECYCLE_DAYS",
+      "value": "30",
+      "description": "recycle-bin files older than this are waste",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SCAN_TIME",
+      "key": "SCAN_TIME",
+      "value": "04:30",
+      "description": "nightly scan time (container TZ)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SONARR_URL",
+      "key": "SONARR_URL",
+      "value": "",
+      "description": "e.g. http://192.168.1.10:8989 (lets Dedupearr read Sonarr's import history)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SONARR_APIKEY",
+      "key": "SONARR_APIKEY",
+      "value": "",
+      "description": "Sonarr \u2192 Settings \u2192 General \u2192 Security \u2192 API Key",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "RADARR_URL",
+      "key": "RADARR_URL",
+      "value": "",
+      "description": "e.g. http://192.168.1.10:7878",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RADARR_APIKEY",
+      "key": "RADARR_APIKEY",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "DELUGE_URL",
+      "key": "DELUGE_URL",
+      "value": "",
+      "description": "Deluge web address, e.g. http://192.168.1.10:8112",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DELUGE_PASSWORD",
+      "key": "DELUGE_PASSWORD",
+      "value": "",
+      "description": "Deluge web password",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "QBIT_URL",
+      "key": "QBIT_URL",
+      "value": "",
+      "description": "qBittorrent web address, e.g. http://192.168.1.10:8080",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "QBIT_USER",
+      "key": "QBIT_USER",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "QBIT_PASSWORD",
+      "key": "QBIT_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "NZBGET_URL",
+      "key": "NZBGET_URL",
+      "value": "",
+      "description": "NZBGet address, e.g. http://192.168.1.10:6789",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NZBGET_USER",
+      "key": "NZBGET_USER",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NZBGET_PASSWORD",
+      "key": "NZBGET_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SEED_MIN_RATIO",
+      "key": "SEED_MIN_RATIO",
+      "value": "1.0",
+      "description": "your seeding rule: ratio a torrent must reach",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SEED_MIN_DAYS",
+      "key": "SEED_MIN_DAYS",
+      "value": "14",
+      "description": "your seeding rule: days a torrent must seed",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SEED_RULE",
+      "key": "SEED_RULE",
+      "value": "both",
+      "description": "both = ratio and days (private trackers), either = one of them is enough",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FIX_MODE",
+      "key": "FIX_MODE",
+      "value": "dryrun",
+      "description": "off, dryrun (show the steps, change nothing) or on",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HASH_BUDGET_MB",
+      "key": "HASH_BUDGET_MB",
+      "value": "20000",
+      "description": "full checksums per scan; beyond it duplicates are called 'very likely' from samples",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "America/Winnipeg",
+      "description": null,
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

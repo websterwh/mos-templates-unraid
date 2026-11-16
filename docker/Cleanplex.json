@@ -1,0 +1,105 @@
+{
+  "name": "Cleanplex",
+  "repo": "ghcr.io/nazmolla/cleanplex:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/nazmolla/Cleanplex/pkgs/container/cleanplex",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--cap-add=NET_ADMIN",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7979]/",
+  "icon": "https://raw.githubusercontent.com/nazmolla/unraid-templates/main/icon.png",
+  "project": "https://github.com/nazmolla/Cleanplex",
+  "description": "Skips or mutes scenes you choose (nudity, violence, profanity and more) in Plex, for every client, including Plex Web. Cleanplex scans your library ahead of time and puts a filtering front door in front of Plex. On first start it reads Plex's URL, token and certificate from Plex's appdata folder, so there is nothing to configure by hand. Needs Plex to run on this server with host networking (the Unraid default); see the project page for the bridge-mode alternative.",
+  "paths": [
+    {
+      "name": "Cleanplex data",
+      "host": "/mnt/cache/appdata/cleanplex",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, thumbnails and models.",
+      "required": true
+    },
+    {
+      "name": "Plex appdata (read only)",
+      "host": "/mnt/cache/appdata/plex",
+      "container": "/plex-config",
+      "mode": "ro",
+      "description": "Plex's appdata folder: the one that contains 'Library/Application Support/Plex Media Server'. Cleanplex reads the URL, token and certificate from it.",
+      "required": true
+    },
+    {
+      "name": "Media (same path as Plex)",
+      "host": "/mnt/cache/media",
+      "container": "/mnt/user/media",
+      "mode": "ro",
+      "description": "Mount your media at the SAME path Plex sees it at, because Plex reports file paths and Cleanplex opens them to scan. Add one entry per Plex media mount, with the container path equal to Plex's.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Web UI port",
+      "key": "CLEANPLEX_PORT",
+      "value": "7979",
+      "description": "Port of the Cleanplex web UI (host network: the container uses it directly).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "CLEANPLEX_PLEX_DATA",
+      "key": "CLEANPLEX_PLEX_DATA",
+      "value": "/plex-config",
+      "description": "Where the Plex appdata is mounted. Leave as is.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "CLEANPLEX_REDIRECT",
+      "key": "CLEANPLEX_REDIRECT",
+      "value": "nft",
+      "description": "nft sends other machines' traffic for Plex's port 32400 through the Cleanplex front door and removes the rule when the container stops. Clear it to run without redirect (scan and mark only).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CLEANPLEX_FRONTDOOR",
+      "key": "CLEANPLEX_FRONTDOOR",
+      "value": "1",
+      "description": "0 runs without the front door (no stream filtering).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CLEANPLEX_CONFIGURE_PLEX",
+      "key": "CLEANPLEX_CONFIGURE_PLEX",
+      "value": "1",
+      "description": "1 switches Plex Relay and DLNA off on the first start (they bypass the front door). 0 leaves Plex's settings alone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id to run as. Empty uses the owner of Plex's appdata (Unraid: 99).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id to run as. Empty uses the group of Plex's appdata (Unraid: 100).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

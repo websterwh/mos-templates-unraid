@@ -17,6 +17,14 @@
   "description": "A self-hosted, plugin based collection manager for your Vinyls, CDs, Books, Movies, Games and LEGO sets.",
   "paths": [
     {
+      "name": "Data Volume",
+      "host": "/mnt/cache/appdata/dvinyl/data",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "Where DVinyl keeps your collection: one SQLite file. Required on a new install: the container refuses to start while it is not set. Back this folder up.",
+      "required": true
+    },
+    {
       "name": "Uploads Volume",
       "host": "/mnt/cache/appdata/dvinyl/uploads",
       "container": "/app/public/uploads",
@@ -38,11 +46,19 @@
   ],
   "variables": [
     {
-      "name": "MongoDB URL",
+      "name": "Backups Folder",
+      "key": "BACKUP_DIR",
+      "value": "",
+      "description": "Optional. Fixes the folder of automatic backups, a path inside the container, and locks that field on the Instance admin page (Backup tab). Leave empty to choose it on that page.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MongoDB URL (upgrade from 3.x only)",
       "key": "MONGODB_URL",
-      "value": "mongodb://[IP_OF_MONGODB]:27017/dvinyl",
-      "description": "Connection string for your MongoDB instance. Replace with your MongoDB container IP or Unraid IP if hosted on the same custom network.",
-      "required": true,
+      "value": "",
+      "description": "Only to upgrade from DVinyl 3.x: the MongoDB your data is on, for example mongodb:// :27017/dvinyl. DVinyl keeps running on it until the Data volume is set; the next start then copies everything into SQLite, after which this is no longer read and can be cleared. Leave empty on a new install.",
+      "required": false,
       "mask": false
     },
     {
@@ -59,6 +75,14 @@
       "value": "",
       "description": "Secret used to encrypt sessions. Must differ from the JWT password. Required: DVinyl refuses to start while this is empty or left at a published placeholder. Generate one with: openssl rand -hex 32",
       "required": true,
+      "mask": true
+    },
+    {
+      "name": "Setup Token",
+      "key": "SETUP_TOKEN",
+      "value": "",
+      "description": "Optional. Asked on the first-run setup page, to create the admin account or restore a backup, so nobody else can claim a fresh instance before you. Generate one with: openssl rand -hex 16",
+      "required": false,
       "mask": true
     },
     {

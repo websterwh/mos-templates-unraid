@@ -1,0 +1,107 @@
+{
+  "name": "podly-pure-podcasts",
+  "repo": "ghcr.io/podly-pure-podcasts/podly-pure-podcasts:latest",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://github.com/podly-pure-podcasts/podly_pure_podcasts/pkgs/container/podly-pure-podcasts",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5001]/",
+  "icon": "https://raw.githubusercontent.com/podly-pure-podcasts/podly_pure_podcasts/main/frontend/public/images/logos/manifest-icon-512.maskable.png",
+  "project": "https://github.com/podly-pure-podcasts/podly_pure_podcasts",
+  "description": "Podly removes ads from podcasts. For each new episode of a feed you add, it transcribes the audio with Whisper, has an LLM find the ad segments, cuts them out, and serves an ad-free RSS feed you can subscribe to in any podcast app. After the first start, open the web UI and choose your LLM and transcription providers on the Config page. A Groq API key is enough for both. The default image can also transcribe locally on the CPU; the lite tag leaves local Whisper out. With REQUIRE_AUTH=true (the default here), the admin account is created on first start from PODLY_ADMIN_USERNAME and PODLY_ADMIN_PASSWORD. Podcast apps then subscribe with the link from each feed's \"Subscribe to Podly RSS\" button, which carries its own token. NVIDIA GPU: change the tag to gpu-nvidia-amd64 and add --runtime=nvidia to Extra Parameters (needs the Nvidia Driver plugin).",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/podly-pure-podcasts",
+      "container": "/app/src/instance",
+      "mode": "rw",
+      "description": "Database, settings, custom prompts, logs and processed audio.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "5001",
+      "container": "5001",
+      "protocol": "tcp",
+      "description": "Web UI and RSS feeds.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "REQUIRE_AUTH",
+      "key": "REQUIRE_AUTH",
+      "value": "true",
+      "description": "Require a login for the web UI. Podcast apps then use the tokenised link from each feed's Subscribe to Podly RSS button.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PODLY_ADMIN_USERNAME",
+      "key": "PODLY_ADMIN_USERNAME",
+      "value": "podly_admin",
+      "description": "Admin account created on first start when REQUIRE_AUTH is true.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PODLY_ADMIN_PASSWORD",
+      "key": "PODLY_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Password for that admin. Required when REQUIRE_AUTH is true: the container will not start without it. It is only used to create the admin on an empty database; change it later in the web UI.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "PODLY_SECRET_KEY",
+      "key": "PODLY_SECRET_KEY",
+      "value": "",
+      "description": "Session signing key. Set a long random string (for example from: openssl rand -hex 32). Left empty, a new key is generated at every start and everyone is logged out.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the app runs as.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the app runs as.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SERVER_THREADS",
+      "key": "SERVER_THREADS",
+      "value": "1",
+      "description": "Web server worker threads.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PODLY_TRUSTED_PROXY",
+      "key": "PODLY_TRUSTED_PROXY",
+      "value": "",
+      "description": "Behind an HTTPS reverse proxy: the proxy's exact IPv4 address as Podly sees it, so feed links use https. Leave empty otherwise. Never use a Docker bridge gateway address that clients of a published port also appear as.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

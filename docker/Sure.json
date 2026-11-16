@@ -1,0 +1,435 @@
+{
+  "name": "Sure",
+  "repo": "ghcr.io/we-promise/sure:stable",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/we-promise/sure/pkgs/container/sure",
+  "network": "sure-net",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]",
+  "icon": "https://raw.githubusercontent.com/yusseiin/unraid-templates/main/img/sure.png",
+  "project": "https://github.com/we-promise/sure",
+  "description": "Sure is a self-hosted personal finance and wealth management app (community fork of Maybe Finance). Track accounts, transactions, budgets, investments and net worth, with optional AI features. Full step-by-step guide: https://github.com/Yusseiin/Unraid-templates/blob/main/docs/sure-setup.md This is the WEB container. Sure needs FOUR containers, all available from this repository and pre-configured to talk to each other on the \"sure-net\" Docker network. Install them in this order: 1. postgres17_sure - database 2. redis_sure - job queue 3. Sure (this template) - web UI, runs database migrations on start 4. Sure-Worker - background jobs: bank syncs, imports, market data, emails BEFORE INSTALLING, open the Unraid terminal once and run: docker network create sure-net mkdir -p /mnt/user/appdata/sure/storage chown -R 1000:1000 /mnt/user/appdata/sure Also enable Settings > Docker > \"Preserve user defined networks\" (Advanced View, Docker must be stopped to change it) so sure-net survives reboots. Database Host and Redis URL are already set to postgres17_sure and redis_sure: do not rename those containers. If you use your own PostgreSQL/Redis instead, change Network Type and these two fields. You only need to fill in: Secret Key Base (generate with: openssl rand -hex 64) and Database Password (the same one set in postgres17_sure). Sure and Sure-Worker MUST use the same Secret Key Base, database and Redis settings, and the same Storage path. Active Record Encryption keys (Primary Key, Deterministic Key, Key Derivation Salt) are optional: if left blank they are derived from the Secret Key Base. Set all three or none (Sure refuses to start if only some are set). If you set them, generate three random values (e.g. openssl rand -hex 32 three times) and use EXACTLY THE SAME three values in Sure and Sure-Worker. Set them before first start and never change them afterwards, or encrypted data (API keys, provider credentials) becomes unreadable. After creating your first account (it becomes the super admin), restrict new signups from Settings > Self-Hosting > Onboarding. If you expose Sure through an HTTPS reverse proxy, set Assume SSL to true.",
+  "paths": [
+    {
+      "name": "Storage",
+      "host": "/mnt/cache/appdata/sure/storage",
+      "container": "/rails/storage",
+      "mode": "rw",
+      "description": "Uploaded files (attachments, statements, imports/exports, logos). Must be the same path used by Sure-Worker. Owned by 1000:1000.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "HTTP port for the Sure web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Secret Key Base",
+      "key": "SECRET_KEY_BASE",
+      "value": "",
+      "description": "Required. Random secret used to encrypt data. Generate with: openssl rand -hex 64. Must be identical in Sure-Worker. Never change it after first start or encrypted data becomes unreadable.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Encryption Primary Key",
+      "key": "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY",
+      "value": "",
+      "description": "Optional (derived from Secret Key Base if blank). Set all three or none. If set, MUST be identical in Sure and Sure-Worker. Generate with: openssl rand -hex 32. Never change after first start.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Encryption Deterministic Key",
+      "key": "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY",
+      "value": "",
+      "description": "Optional (derived from Secret Key Base if blank). Set all three or none. If set, MUST be identical in Sure and Sure-Worker. Generate with: openssl rand -hex 32. Never change after first start.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Encryption Key Derivation Salt",
+      "key": "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT",
+      "value": "",
+      "description": "Optional (derived from Secret Key Base if blank). Set all three or none. If set, MUST be identical in Sure and Sure-Worker. Generate with: openssl rand -hex 32. Never change after first start.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Database Host",
+      "key": "DB_HOST",
+      "value": "postgres17_sure",
+      "description": "PostgreSQL host. Pre-set to the postgres17_sure container on sure-net. Using your own PostgreSQL? Put its container name (same network) or IP here.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Port",
+      "key": "DB_PORT",
+      "value": "5432",
+      "description": "PostgreSQL port.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Name",
+      "key": "POSTGRES_DB",
+      "value": "sure_production",
+      "description": "PostgreSQL database name. It is created automatically if the user has permission.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database User",
+      "key": "POSTGRES_USER",
+      "value": "sure_user",
+      "description": "PostgreSQL user.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Password",
+      "key": "POSTGRES_PASSWORD",
+      "value": "",
+      "description": "Required. The same password set in postgres17_sure.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Redis URL",
+      "key": "REDIS_URL",
+      "value": "redis://redis_sure:6379/1",
+      "description": "Redis connection URL. Pre-set to the redis_sure container on sure-net. Using your own Redis? e.g. redis://CONTAINER_OR_IP:6379/1 (with password: redis://:password@host:6379/1).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "App Domain",
+      "key": "APP_DOMAIN",
+      "value": "",
+      "description": "Host name Sure is reached at (e.g. sure.example.com). Used to build links in emails.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Assume SSL",
+      "key": "RAILS_ASSUME_SSL",
+      "value": "false",
+      "description": "Set to true when Sure is served over HTTPS by a reverse proxy (e.g. SWAG, Nginx Proxy Manager, Cloudflare Tunnel).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Force SSL",
+      "key": "RAILS_FORCE_SSL",
+      "value": "false",
+      "description": "Redirect all HTTP requests to HTTPS. Leave false when behind a reverse proxy.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Self Hosted",
+      "key": "SELF_HOSTED",
+      "value": "true",
+      "description": "Enables self-hosting features. Leave true.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Onboarding State",
+      "key": "ONBOARDING_STATE",
+      "value": "open",
+      "description": "Default signup mode: open, invite_only or closed. Can also be changed later in Settings &gt; Self-Hosting &gt; Onboarding.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exchange Rate Provider",
+      "key": "EXCHANGE_RATE_PROVIDER",
+      "value": "yahoo_finance",
+      "description": "yahoo_finance (free, no key) or twelve_data (needs Twelve Data API Key).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Securities Provider",
+      "key": "SECURITIES_PROVIDER",
+      "value": "yahoo_finance",
+      "description": "yahoo_finance (free, no key) or twelve_data (needs Twelve Data API Key).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Market Data Sync Timezone",
+      "key": "MARKET_DATA_SYNC_TIMEZONE",
+      "value": "UTC",
+      "description": "IANA timezone for the daily price import (e.g. Europe/Rome). Unknown names fall back to UTC. Use the same value in Sure and Sure-Worker. Values saved in Settings &gt; Self-Hosting take precedence.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Market Data Sync Time",
+      "key": "MARKET_DATA_SYNC_TIME",
+      "value": "22:00",
+      "description": "HH:MM (24h, in the Market Data Sync Timezone) for the daily price import, Monday to Friday. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Market Data Sync Enabled",
+      "key": "MARKET_DATA_SYNC_ENABLED",
+      "value": "1",
+      "description": "1 = import security prices daily (Monday to Friday), 0 = off. Do not leave blank (blank means off). Values saved in Settings &gt; Self-Hosting take precedence. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Twelve Data API Key",
+      "key": "TWELVE_DATA_API_KEY",
+      "value": "",
+      "description": "Optional. API key from twelvedata.com for exchange rates and stock prices. Can also be set in the Self-Hosting settings page.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Assistant Type",
+      "key": "ASSISTANT_TYPE",
+      "value": "|builtin|external|mcp_only",
+      "description": "Forces the AI assistant type for the whole instance. Blank = each family chooses in Settings &gt; Self-Hosting. builtin = in-app chat using the OpenAI fields. external = your own agent (also needs EXTERNAL_ASSISTANT_URL / EXTERNAL_ASSISTANT_TOKEN). mcp_only = no in-app chat at all (sidebar, toggle and mobile tab hidden), MCP stays available for your own agent; background categorization keeps working. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP API Token",
+      "key": "MCP_API_TOKEN",
+      "value": "",
+      "description": "Optional. Bearer token that lets your own AI agent use Sure's /mcp endpoint (e.g. with Assistant Type mcp_only or external). Generate with: openssl rand -hex 32. Needs MCP User Email too.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "MCP User Email",
+      "key": "MCP_USER_EMAIL",
+      "value": "",
+      "description": "Optional. Email of an existing Sure user whose data the MCP token can access. Required together with MCP API Token.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI Access Token",
+      "key": "OPENAI_ACCESS_TOKEN",
+      "value": "",
+      "description": "Optional. Enables AI features (chat, rules) via OpenAI or any OpenAI-compatible API. Using OpenAI incurs costs - set spend limits.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenAI Model",
+      "key": "OPENAI_MODEL",
+      "value": "",
+      "description": "Optional. Model name to use (required for custom OpenAI-compatible endpoints).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI URI Base",
+      "key": "OPENAI_URI_BASE",
+      "value": "",
+      "description": "Optional. Base URL of an OpenAI-compatible API (e.g. http://192.168.1.100:11434/v1 for Ollama).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebAuthn RP ID",
+      "key": "WEBAUTHN_RP_ID",
+      "value": "",
+      "description": "Optional. For passkeys/security keys: your registrable domain (e.g. example.com), not a URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WebAuthn Allowed Origins",
+      "key": "WEBAUTHN_ALLOWED_ORIGINS",
+      "value": "",
+      "description": "Optional. Comma-separated full origins where Sure is accessed (e.g. https://sure.example.com).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "External Assistant URL",
+      "key": "EXTERNAL_ASSISTANT_URL",
+      "value": "",
+      "description": "Only for Assistant Type external: your agent's OpenAI-compatible chat endpoint, e.g. https://your-agent/v1/chat/completions. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "External Assistant Token",
+      "key": "EXTERNAL_ASSISTANT_TOKEN",
+      "value": "",
+      "description": "Only for Assistant Type external: API token for your agent. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "External Assistant Model",
+      "key": "EXTERNAL_ASSISTANT_MODEL",
+      "value": "",
+      "description": "Only for Assistant Type external: model name. Blank = openclaw/main. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM Provider",
+      "key": "LLM_PROVIDER",
+      "value": "openai",
+      "description": "AI provider for chat and background AI jobs: openai (OpenAI or any OpenAI-compatible API such as Ollama) or anthropic (native Anthropic API, needs Anthropic API Key). Setting it here locks the choice on the Settings page. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Anthropic API Key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "Only for LLM Provider anthropic. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Anthropic Model",
+      "key": "ANTHROPIC_MODEL",
+      "value": "",
+      "description": "Only for LLM Provider anthropic. Blank = Sure's default Claude model. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM Context Window",
+      "key": "LLM_CONTEXT_WINDOW",
+      "value": "",
+      "description": "Token budget for OpenAI-compatible models. Blank = Settings page value or 2048. Raise it for larger local models (e.g. 8192). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI Request Timeout",
+      "key": "OPENAI_REQUEST_TIMEOUT",
+      "value": "",
+      "description": "Seconds per LLM request. Blank = Settings page value or 60. Raise for slow local models (e.g. 300 for Ollama on CPU). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AI Response Timeout",
+      "key": "AI_RESPONSE_TIMEOUT",
+      "value": "",
+      "description": "Seconds the chat waits for a full answer before showing no response. Blank = Settings page value or 90 (minimum 30). Raise for slow local models. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Vector Store Provider",
+      "key": "VECTOR_STORE_PROVIDER",
+      "value": "|pgvector|openai",
+      "description": "AI document search. Blank = hosted OpenAI when an OpenAI token is set. pgvector = store embeddings in postgres17_sure (needs an embeddings endpoint below). Best set before the first start of Sure, as its table is created by a database migration. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding URI Base",
+      "key": "EMBEDDING_URI_BASE",
+      "value": "",
+      "description": "OpenAI-compatible embeddings endpoint for pgvector, e.g. http://ollama:11434/v1. Blank = OpenAI URI Base, then OpenAI. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding Model",
+      "key": "EMBEDDING_MODEL",
+      "value": "mxbai-embed-large",
+      "description": "Embedding model name. Do not leave blank. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding Dimensions",
+      "key": "EMBEDDING_DIMENSIONS",
+      "value": "1024",
+      "description": "Must match the embedding model (1024 for mxbai-embed-large). Do not leave blank or change after pgvector data exists. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Brandfetch Client ID",
+      "key": "BRAND_FETCH_CLIENT_ID",
+      "value": "",
+      "description": "Optional. Client ID from brandfetch.com for bank and merchant logos. Set it here rather than on the Settings page (a blank value here can clear a key saved there). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC Issuer",
+      "key": "OIDC_ISSUER",
+      "value": "",
+      "description": "Optional single sign-on (Authentik, Authelia, Keycloak...). Issuer URL of your provider. All four OIDC fields are needed to enable it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Client ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Optional single sign-on: client ID from your OIDC provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Client Secret",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Optional single sign-on: client secret from your OIDC provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC Redirect URI",
+      "key": "OIDC_REDIRECT_URI",
+      "value": "",
+      "description": "Optional single sign-on: https://YOUR-SURE-DOMAIN/auth/openid_connect/callback (register the same URL in your provider).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sidekiq Web Username",
+      "key": "SIDEKIQ_WEB_USERNAME",
+      "value": "",
+      "description": "Optional extra basic-auth login for the /sidekiq jobs page (already limited to the super admin). Needs Sidekiq Web Password too.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sidekiq Web Password",
+      "key": "SIDEKIQ_WEB_PASSWORD",
+      "value": "",
+      "description": "Optional extra basic-auth password for the /sidekiq jobs page. Needs Sidekiq Web Username too.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

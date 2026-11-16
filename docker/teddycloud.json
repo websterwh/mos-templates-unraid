@@ -4,7 +4,7 @@
   "category": [
     "Media"
   ],
-  "registry": "https://registry.hub.docker.com/r/ghcr.io/toniebox-reverse-engineering/teddycloud",
+  "registry": "https://github.com/toniebox-reverse-engineering/teddycloud/pkgs/container/teddycloud",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
@@ -12,24 +12,16 @@
   "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:80]",
-  "icon": "https://raw.githubusercontent.com/selfhosters/unRAID-CA-templates/master/templates/img/teddycloud.png",
+  "icon": "https://raw.githubusercontent.com/catduckgnaf/catduck-unraid-templates/main/templates/img/teddycloud.png",
   "project": "https://github.com/toniebox-reverse-engineering/teddycloud",
-  "description": "teddyCloud is an alternative server for your Toniebox, allowing you to host the cloud services locally. This gives you the control about which data is sent to the original manufacturers cloud and allows you to host your own figurine audio files on e.g. your NAS or any other server.",
+  "description": "teddyCloud is an alternative server for your Toniebox, allowing you to host the cloud services locally. This gives you control over which data is sent to the original manufacturer's cloud, and lets you host your own figurine audio files on your NAS or any other server. A Toniebox only connects on port 443 and this cannot be changed. If the Unraid web interface or another container already uses port 443, set Network Type to a custom network (such as br0) and give TeddyCloud its own IP address. Your Toniebox must be set up to use this server and its certificates must be placed in the certs folder; follow the TeddyCloud guide: https://toniebox-reverse-engineering.github.io/docs/tools/teddycloud/ The web interface has an optional login that is off by default. Do not expose TeddyCloud to the internet.",
   "paths": [
-    {
-      "name": "content",
-      "host": "/mnt/cache/appdata/teddycloud/data/content",
-      "container": "/teddycloud/data/content",
-      "mode": "rw",
-      "description": null,
-      "required": false
-    },
     {
       "name": "config",
       "host": "/mnt/cache/appdata/teddycloud/config",
       "container": "/teddycloud/config",
       "mode": "rw",
-      "description": null,
+      "description": "Server and Toniebox settings",
       "required": true
     },
     {
@@ -37,7 +29,15 @@
       "host": "/mnt/cache/appdata/teddycloud/certs",
       "container": "/teddycloud/certs",
       "mode": "rw",
-      "description": "Place your certs here after grabbing them off your device. (Yes you need to do this)",
+      "description": "Server and Toniebox certificates. Place the certificates dumped from your Toniebox here.",
+      "required": true
+    },
+    {
+      "name": "content",
+      "host": "/mnt/cache/appdata/teddycloud/data/content",
+      "container": "/teddycloud/data/content",
+      "mode": "rw",
+      "description": "Audio content served to the Toniebox (the box's virtual SD card)",
       "required": true
     },
     {
@@ -45,7 +45,7 @@
       "host": "/mnt/cache/appdata/teddycloud/data/library",
       "container": "/teddycloud/data/library",
       "mode": "rw",
-      "description": null,
+      "description": "Your audio library",
       "required": false
     },
     {
@@ -53,31 +53,81 @@
       "host": "/mnt/cache/appdata/teddycloud/data/firmware",
       "container": "/teddycloud/data/firmware",
       "mode": "rw",
-      "description": null,
-      "required": true
+      "description": "Firmware backups",
+      "required": false
+    },
+    {
+      "name": "cache",
+      "host": "/mnt/cache/appdata/teddycloud/data/cache",
+      "container": "/teddycloud/data/cache",
+      "mode": "rw",
+      "description": "Image cache for content images",
+      "required": false
+    },
+    {
+      "name": "custom_img",
+      "host": "/mnt/cache/appdata/teddycloud/data/www/custom_img",
+      "container": "/teddycloud/data/www/custom_img",
+      "mode": "rw",
+      "description": "Custom images for the custom tonies list",
+      "required": false
+    },
+    {
+      "name": "plugins",
+      "host": "/mnt/cache/appdata/teddycloud/data/www/plugins",
+      "container": "/teddycloud/data/www/plugins",
+      "mode": "rw",
+      "description": "Web plugins for TeddyCloud",
+      "required": false
     }
   ],
   "ports": [
     {
-      "name": "WEB UI",
+      "name": "Web UI (HTTP)",
       "host": "7780",
       "container": "80",
       "protocol": "tcp",
-      "description": "This an optional port for the webui of teddycloud",
+      "description": "Port for the TeddyCloud web interface. Not used on a custom network, where the container's own IP serves port 80.",
       "required": true,
       "mask": false
     },
     {
-      "name": "SSL-Certs",
-      "host": "7443",
+      "name": "Toniebox (HTTPS)",
+      "host": "443",
       "container": "443",
       "protocol": "tcp",
-      "description": "Required PORT to get certificates",
+      "description": "Port the Toniebox connects to. It must stay 443. If 443 is already in use on Unraid, use a custom network with its own IP instead.",
       "required": true,
+      "mask": false
+    },
+    {
+      "name": "Web UI (HTTPS)",
+      "host": "8443",
+      "container": "8443",
+      "protocol": "tcp",
+      "description": "Optional HTTPS port for the web interface.",
+      "required": false,
       "mask": false
     }
   ],
-  "variables": [],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the server runs as. TeddyCloud sets ownership of /teddycloud to this user and group on start.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the server runs as.",
+      "required": false,
+      "mask": false
+    }
+  ],
   "devices": [],
   "labels": []
 }

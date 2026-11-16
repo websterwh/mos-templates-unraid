@@ -12,16 +12,16 @@
   "extra_parameters": "--user 99:100",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:3000]/",
-  "icon": "https://gitlab.com/coderoftime/cellarly/-/raw/main/public/apple-touch-icon.png",
+  "icon": "https://raw.githubusercontent.com/coderoftime/unraid-community-apps/main/icons/cellarly.png",
   "project": "https://gitlab.com/coderoftime/cellarly",
-  "description": "Self-hosted wine cellar manager. Every bottle lives at an exact row and position in a rack you can spin around in 3D, on a server that is entirely yours. Search a wine catalog or snap a photo of the label, track what you paid and what it is worth, rate what you drink and watch the drink-window countdown. Share one server with your household, in German or English. Sign in as the admin with the email and password you set below. Everyone else registers at /register, and you approve them in the Admin page. No mail server is needed. Everything is stored in one SQLite file in the appdata folder, backed up daily and before every upgrade, and downloadable and restorable from the Admin page. Google Gemini (optional API key) powers label recognition, enrichment and the price and critics lookup.",
+  "description": "Self-hosted wine cellar manager. Every bottle lives at an exact row and position in a rack you can spin around in 3D, on a server that is entirely yours. Cellarly is in beta: every release so far is a pre-release of 1.0.0. This template runs the beta tag, the newest release. Search a wine catalog or snap a photo of the label, track what you paid and what it is worth, rate what you drink and watch the drink-window countdown. Everyone in your household gets an account with a cellar of their own, in German or English. Sign in as the admin with the email and password you set below. Everyone else registers at /register, and you approve them on the Admin page; set Registration open to false to take no more. No mail server is needed. Everything is stored in one SQLite file in the data folder, backed up daily and before an upgrade changes it, and downloadable and restorable from the Admin page. Keep that folder on a disk or pool of this server, not on a network share (NFS or SMB), where SQLite does not work reliably. Google Gemini (optional API key) powers label recognition, enrichment and the price and critics lookup. Free software under the AGPL-3.0. Source code: https://gitlab.com/coderoftime/cellarly, and Settings links to the source of the version you run.",
   "paths": [
     {
       "name": "Data",
       "host": "/mnt/cache/appdata/cellarly",
       "container": "/app/data",
       "mode": "rw",
-      "description": "The SQLite database and its automatic backups. This is the only state the app has.",
+      "description": "The SQLite database and its automatic backups. This is the only state the app has. Keep it on a disk or pool of this server, not on a network share (NFS or SMB), where SQLite does not work reliably.",
       "required": true
     }
   ],
@@ -41,7 +41,7 @@
       "name": "Session secret",
       "key": "NUXT_SESSION_PASSWORD",
       "value": "",
-      "description": "Signs and encrypts the session cookie. At least 32 random characters, e.g. from `openssl rand -base64 32`. Keep it stable: changing it signs everyone out.",
+      "description": "Signs and encrypts the session cookie. At least 32 random characters, e.g. from `openssl rand -base64 32`. With a shorter one, or none, Cellarly does not start, and the log says so. Keep it stable: changing it signs everyone out.",
       "required": true,
       "mask": true
     },
@@ -49,7 +49,7 @@
       "name": "Admin password",
       "key": "NUXT_ADMIN_PASSWORD",
       "value": "",
-      "description": "Password of the admin account. Needed once, when the first start creates it; changing it later has no effect.",
+      "description": "Password of the admin account, which the first start creates. At least 8 characters, and not choose-a-password, the example an earlier Cellarly README showed: otherwise there is no admin, registering stays closed, and the log says why. Changing it here later has no effect; change it in Cellarly under Change password in the account menu.",
       "required": true,
       "mask": true
     },
@@ -57,7 +57,15 @@
       "name": "Admin email",
       "key": "NUXT_ADMIN_EMAIL",
       "value": "admin@localhost",
-      "description": "Email the admin signs in with. Read on the first start only.",
+      "description": "Email the admin signs in with, read when the first start creates the admin; changing it later has no effect, except that an admin an earlier Cellarly created with no address, because this field was empty, gets it on the next start. It has to be an address no account has yet: otherwise no admin is created, and the log says so. Empty means admin@localhost.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Registration open",
+      "key": "NUXT_REGISTRATION_OPEN",
+      "value": "true",
+      "description": "true or empty: anyone who can reach Cellarly can ask for an account at /register, and the admin approves it or not. false takes no more registrations: the sign-in page no longer links to /register, which says it is closed. Any other value closes it too.",
       "required": false,
       "mask": false
     },
@@ -65,7 +73,7 @@
       "name": "Secure cookie",
       "key": "NUXT_SESSION_COOKIE_SECURE",
       "value": "false",
-      "description": "Leave at false while you open the app over plain http://. Browsers drop a secure cookie over HTTP and login then silently fails. Set to true once the app is reached over HTTPS.",
+      "description": "false lets a browser keep the sign-in over plain http://, as when you open Cellarly at http://your-server:3000 from another device. Anything else, empty included, keeps the cookie Secure, which a browser keeps only over HTTPS: over http:// the sign-in page then says the browser did not keep the sign-in. Set it to true once Cellarly is reached only over HTTPS.",
       "required": false,
       "mask": false
     },
@@ -73,15 +81,23 @@
       "name": "Gemini API key",
       "key": "NUXT_GEMINI_API_KEY",
       "value": "",
-      "description": "Optional. Google Gemini key for label recognition, enrichment and the price and critics lookup (the lookup needs a paid key).",
+      "description": "Optional. Google Gemini key for label photos, enrichment, catalog search beyond the wines already in Cellarly, and the price and critics lookup. Without it, search answers from the catalog alone, and the camera, Enhance with AI and the lookup are not offered. Enhance with AI and the lookup search with Google Search, which needs a paid key.",
       "required": false,
       "mask": true
+    },
+    {
+      "name": "Session idle days",
+      "key": "NUXT_SESSION_IDLE_DAYS",
+      "value": "30",
+      "description": "How many days a sign-in lasts without being used. Each use starts them again, so whoever uses Cellarly stays signed in. Fractions such as 0.5 work. Empty means 30.",
+      "required": false,
+      "mask": false
     },
     {
       "name": "Daily backups kept",
       "key": "NUXT_BACKUP_KEEP",
       "value": "14",
-      "description": "How many daily backups of the database to keep in the backups folder. 0 switches them off. Backups taken before an upgrade or a restore are never deleted.",
+      "description": "How many daily backups of the database to keep in the backups folder. Empty means 14, 0 switches them off. Backups taken before an upgrade or a restore are never deleted.",
       "required": false,
       "mask": false
     },
@@ -89,7 +105,7 @@
       "name": "Trusted proxies",
       "key": "NUXT_TRUSTED_PROXIES",
       "value": "",
-      "description": "Reverse proxies whose X-Forwarded-For is believed, comma-separated addresses or ranges. For Nginx Proxy Manager on the default bridge: 172.17.0.0/16.",
+      "description": "Your reverse proxy's own address, or several, comma-separated, so the sign-in limits count each visitor rather than the proxy. Put the proxy, such as Nginx Proxy Manager, and Cellarly on a custom Docker network where the proxy has a fixed IP, list that IP, and its IPv6 address too if the network has IPv6, and point the proxy at Cellarly by its container name and port 3000, not at this server's address. Never list a network's gateway (x.x.x.1, such as 172.17.0.1) or a range that includes it, such as 172.17.0.0/16: IPv6 visitors, and connections from the server itself or from a container to the server's address, reach Cellarly from the gateway, and whoever connects from a listed address can claim any address. See Behind a reverse proxy in Cellarly's README.",
       "required": false,
       "mask": false
     },
@@ -97,7 +113,7 @@
       "name": "SMTP host",
       "key": "NUXT_SMTP_HOST",
       "value": "",
-      "description": "Optional. Together with SMTP from and SMTP public URL it switches on password-reset mails; without them an admin issues a temporary password instead.",
+      "description": "Optional. Together with SMTP from and SMTP public URL it switches on password-reset mails; without them an admin issues a temporary password instead. The mail goes out encrypted, see SMTP secure.",
       "required": false,
       "mask": false
     },
@@ -105,7 +121,7 @@
       "name": "SMTP from",
       "key": "NUXT_SMTP_FROM",
       "value": "",
-      "description": "Sender address of the password-reset mail.",
+      "description": "Sender address of the password-reset mail, e.g. cellar@example.com.",
       "required": false,
       "mask": false
     },
@@ -120,8 +136,8 @@
     {
       "name": "SMTP port",
       "key": "NUXT_SMTP_PORT",
-      "value": "587",
-      "description": "587 for STARTTLS, 465 with SMTP secure on.",
+      "value": "",
+      "description": "Empty means 587, or 465 when SMTP secure is true. Set it only for a relay on another port.",
       "required": false,
       "mask": false
     },
@@ -129,7 +145,15 @@
       "name": "SMTP secure",
       "key": "NUXT_SMTP_SECURE",
       "value": "",
-      "description": "true means TLS from the first byte (port 465). Leave empty for STARTTLS.",
+      "description": "true: TLS from the first byte, on port 465 unless SMTP port names another. false: the connection starts in plain text and switches to TLS with STARTTLS, which the relay has to offer, or it gets no mail unless SMTP allow plaintext is true. Empty: true on port 465, false on any other. Don't set true with port 587 or 25, which start in plain text.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP allow plaintext",
+      "key": "NUXT_SMTP_ALLOW_PLAINTEXT",
+      "value": "",
+      "description": "Only for a relay with no TLS at all, on this server or a network you trust: true sends the reset mail, and the relay login if there is one, to it unencrypted. Empty or false: a relay that offers neither TLS nor STARTTLS gets no mail.",
       "required": false,
       "mask": false
     },

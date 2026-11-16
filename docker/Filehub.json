@@ -1,0 +1,187 @@
+{
+  "name": "Filehub",
+  "repo": "ghcr.io/ericleung001/nas-filehub:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://ghcr.io/ericleung001/nas-filehub",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/ericleung001/nas-filehub/main/web/static/icon.png",
+  "project": "https://github.com/ericleung001/nas-filehub",
+  "description": "Filehub is a lightweight, self-hosted file manager for sharing folders among users on your own server.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/nas-filehub",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, thumbnails, and generated admin-credentials.txt. User files default to /data/files inside this folder unless User files is mapped separately.",
+      "required": true
+    },
+    {
+      "name": "User files",
+      "host": "/mnt/cache/nas-filehub",
+      "container": "/data/files",
+      "mode": "rw",
+      "description": "Optional DATA_ROOT mapping for homes and shared folders you create in Filehub. Default host path is /mnt/user/nas-filehub. If the container already ran, move appdata/nas-filehub/files here before adding this mapping. PUID/PGID ownership applies to /data, including this mount.",
+      "required": false
+    },
+    {
+      "name": "Unraid shares",
+      "host": "/mnt/user",
+      "container": "/data/files/shares",
+      "mode": "rw",
+      "description": "Optional mapping so Shared folders can use paths like shares/Movies from the Unraid /mnt/user tree. You can remove this mapping if you do not need host shares. If User files is also set, keep this mapping only when you still want host shares visible under shares/.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "8088",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "HTTP WebUI port (container 8080). Prefer a reverse proxy; do not expose this port directly to the public internet.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "ADMIN_USER",
+      "key": "ADMIN_USER",
+      "value": "admin",
+      "description": "Seed admin username on first boot only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "description": "Optional. Leave empty on first boot so the entrypoint generates a password into /data/admin-credentials.txt. Only seeds the first boot; later changes must be made in Settings.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SECURE_COOKIES",
+      "key": "SECURE_COOKIES",
+      "value": "false",
+      "description": "Set true when the WebUI is served over HTTPS (reverse proxy). Leave false so http://IP:port login works on a first Unraid install.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "THUMB_ENABLE",
+      "key": "THUMB_ENABLE",
+      "value": "true",
+      "description": "Generate image and video thumbnails with ffmpeg.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "THUMB_VAAPI",
+      "key": "THUMB_VAAPI",
+      "value": "false",
+      "description": "Legacy flag. true enables auto hardware thumbnail acceleration (same as THUMB_HWACCEL=auto). Honored when THUMB_HWACCEL is unset.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "THUMB_HWACCEL",
+      "key": "THUMB_HWACCEL",
+      "value": "",
+      "description": "auto, off, vaapi, or nvdec. Empty defers to THUMB_VAAPI. ffmpeg always falls back to software on failure.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "UID the container uses after start, and the owner of /data. Default 1000 matches previous images.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "GID the container uses after start, and the group owner of /data. Default 1000.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "",
+      "description": "Optional umask for created files (for example 002). Leave empty to use the default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUBLIC_BASE_URL",
+      "key": "PUBLIC_BASE_URL",
+      "value": "",
+      "description": "Public site URL (for example https://filehub.example.com). Required for public HTTPS deployments and to enable OpenID Connect / SSO. The OIDC redirect URI is {PUBLIC_BASE_URL}/api/oidc/callback. Also used in password-reset emails. Set this together with SECURE_COOKIES=true when behind HTTPS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "key": "TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional comma-separated IPs or CIDRs of reverse proxies allowed to set X-Forwarded-For. Loopback is always trusted. Set this if the proxy is not on localhost.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOGIN_RATE_LIMIT",
+      "key": "LOGIN_RATE_LIMIT",
+      "value": "10",
+      "description": "Max login and share-link unlock attempts per client IP per minute. Authenticated WebDAV requests are not counted.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOGIN_LOCKOUT_LIMIT",
+      "key": "LOGIN_LOCKOUT_LIMIT",
+      "value": "10",
+      "description": "Failed logins per username before a temporary account lock.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOGIN_LOCKOUT_MINUTES",
+      "key": "LOGIN_LOCKOUT_MINUTES",
+      "value": "15",
+      "description": "Account lock duration in minutes. Further attempts during the lock do not extend the window.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MAX_UPLOAD_MB",
+      "key": "MAX_UPLOAD_MB",
+      "value": "102400",
+      "description": "Maximum upload size in MiB (application default is 102400, or 100 GiB). Set 0 to disable the application cap; user and storage quotas still apply.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [
+    {
+      "name": "Intel GPU (/dev/dri)",
+      "host": "/dev/dri",
+      "container": "/dev/dri",
+      "description": "Optional GPU devices for thumbnail acceleration (Intel/AMD VAAPI via /dev/dri). If not present on the host, remove this mapping and leave THUMB_HWACCEL empty / THUMB_VAAPI=false.",
+      "required": false
+    }
+  ],
+  "labels": []
+}

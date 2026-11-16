@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8585]/",
   "icon": "https://raw.githubusercontent.com/au12/shelflife/main/icon.png",
   "project": "https://github.com/au12/shelflife",
-  "description": "Find the biggest, least-watched movies and TV shows in your Plex libraries and reclaim the space. Shelflife reads watch history from Tautulli and lists everything nobody has watched in a while (or ever), sorted by size on disk, with a seasons view, per-title watch history and a keep list for titles you never want to see again. Optionally connects to Sonarr and Radarr to delete movies, shows or individual seasons and to change monitoring, so deleted media doesn't download again. Read-only unless you connect Sonarr or Radarr.",
+  "description": "Find the biggest, least-watched movies and TV shows in your Plex libraries and reclaim the space. Shelflife reads watch history from Tautulli and lists everything nobody has watched in a while (or ever), sorted by size on disk, with a seasons view, per-title watch history and a keep list for titles you never want to see again. Review titles one at a time, free up a set amount of space in a click, and see who requested what (Overseerr/Jellyseerr). Optionally connects to Sonarr and Radarr to delete movies, shows or seasons in bulk, or to schedule them to leave in a couple of weeks unless someone watches them, shown to everyone in a Plex \"Leaving Soon\" collection. Weekly digest to Discord, Slack, ntfy or a webhook. Read-only unless you connect Sonarr or Radarr.",
   "paths": [
     {
       "name": "Config",
@@ -23,6 +23,14 @@
       "mode": "rw",
       "description": "Database (keep list, settings, cached history) and poster cache.",
       "required": true
+    },
+    {
+      "name": "Free space: array",
+      "host": "/mnt/user",
+      "container": "/storage/Array",
+      "mode": "ro",
+      "description": "Optional. Shelflife only reads how much space is free here, read-only. Mount more under /storage (e.g. /mnt/cache to /storage/Cache) to see those too, or remove this path.",
+      "required": false
     }
   ],
   "ports": [
@@ -102,6 +110,54 @@
       "mask": true
     },
     {
+      "name": "Overseerr URL (optional)",
+      "key": "OVERSEERR_URL",
+      "value": "",
+      "description": "Overseerr or Jellyseerr, to show who requested each title and whether they watched it, e.g. http://192.168.1.10:5055",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Overseerr API key",
+      "key": "OVERSEERR_API_KEY",
+      "value": "",
+      "description": "Overseerr/Jellyseerr \u2192 Settings \u2192 General \u2192 API Key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Notification URL (optional)",
+      "key": "NOTIFY_URL",
+      "value": "",
+      "description": "Discord or Slack webhook, ntfy topic URL, or any URL that accepts JSON. Gets a weekly digest and Leaving soon updates.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Digest day",
+      "key": "DIGEST_DAY",
+      "value": "sun",
+      "description": "Day for the weekly digest: mon, tue, wed, thu, fri, sat, sun, or off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Digest hour",
+      "key": "DIGEST_HOUR",
+      "value": "9",
+      "description": "Hour (0-23, in the container's time zone) to send the digest.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Shelflife link URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "Address of this Shelflife, linked from notifications, e.g. http://192.168.1.10:8585",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "Sonarr link URL",
       "key": "SONARR_PUBLIC_URL",
       "value": "",
@@ -128,8 +184,16 @@
     {
       "name": "Sync every (hours)",
       "key": "SYNC_INTERVAL_HOURS",
-      "value": "12",
-      "description": "How often to re-read libraries and watch history. You can also sync from the web UI.",
+      "value": "6",
+      "description": "How often to read new watch history. You can also sync from the web UI.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Full sync every (hours)",
+      "key": "FULL_SYNC_HOURS",
+      "value": "24",
+      "description": "How often to reread everything, including file sizes and quality.",
       "required": false,
       "mask": false
     },

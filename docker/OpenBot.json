@@ -1,38 +1,54 @@
 {
   "name": "OpenBot",
-  "repo": "ghcr.io/chmuri/openbot-unraid:latest",
+  "repo": "originalbyteme/unraid-openbot:latest",
   "category": [
-    "Productivity"
+    "System"
   ],
-  "registry": "https://ghcr.io/v2/chmuri/openbot-unraid/tags/list",
+  "registry": "https://hub.docker.com/r/originalbyteme/unraid-openbot",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--shm-size=1g --stop-timeout=60 --security-opt seccomp=unconfined --security-opt no-new-privileges:true",
+  "extra_parameters": "--shm-size=1g --stop-timeout=60 --restart=unless-stopped --security-opt seccomp=unconfined --security-opt no-new-privileges:true",
   "post_parameters": null,
   "web_ui_url": "https://openbot.run/app",
-  "icon": "https://raw.githubusercontent.com/chmuri/openbot-unraid/main/docs/icon.png",
-  "project": "https://github.com/nightly-labs/openbot",
-  "description": "OpenBot is a local-first workspace for persistent AI teammates (Codex, Claude, Grok, Gemini, Cursor CLI, Cline, etc.). Run agents with dedicated workspaces, task queues, file sharing, browser control, and agent-to-agent collaboration. After starting the container, sign in using the Unraid WebGUI Terminal: docker exec -it openbot openbot login Then manage and chat with your agents at https://openbot.run/app or via the desktop/mobile apps.",
+  "icon": "https://openbot.run/icon-512x512.png",
+  "project": "https://github.com/OriginalByteMe/originalbyteme-unraid-apps/tree/main/openbot",
+  "description": "Unofficial Unraid image for OpenBot (openbot.run, github.com/nightly-labs/openbot), Nightly Labs' workspace for a team of AI agents such as Claude Code, Codex, Gemini, OpenCode, Pi, Hermes Agent or a model on your own Ollama server. This container runs OpenBot's official server image, so the agents, their workspaces, chats and files live on your server while the OpenBot desktop app, phone app or openbot.run/app reach it through your OpenBot account. After installing, open the Console and run openbot login. On top of the official image, it runs OpenBot as Unraid's usual 99:100 account, works with Unraid's Use Tailscale switch, and has a Tailscale setting that keeps every device connection on your tailnet instead of OpenBot's relay. OpenBot is free for noncommercial use only (PolyForm Noncommercial 1.0.0).",
   "paths": [
     {
-      "name": "Appdata Storage",
+      "name": "Data",
       "host": "/mnt/cache/appdata/openbot",
       "container": "/data",
       "mode": "rw",
-      "description": "Persistent directory on Unraid for OpenBot agents, workspaces, configurations, and databases.",
+      "description": "Everything OpenBot keeps: its database, the agents' workspaces, provider sign-ins and the keyring that unlocks them. Back up the whole folder together, never part of it.",
       "required": true
     }
   ],
   "ports": [],
   "variables": [
     {
-      "name": "Virtual Display Size",
-      "key": "OPENBOT_DISPLAY_SIZE",
-      "value": "1280x800",
-      "description": "Virtual display resolution used for embedded agent browser tasks (default: 1280x800).",
-      "required": false,
+      "name": "Tailscale",
+      "key": "TAILSCALE",
+      "value": "false",
+      "description": "false: your devices reach this server through OpenBot's network, directly when they can and through OpenBot's relay when they cannot. true: OpenBot's Private network, so phones, computers and teammates connect only over your tailnet, and chats and files never pass through OpenBot's servers (signing in still does). With true, also turn on Use Tailscale above and approve the container from the link in its log.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID OpenBot and its agents run as.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID OpenBot and its agents run as.",
+      "required": true,
       "mask": false
     }
   ],

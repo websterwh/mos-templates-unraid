@@ -1,0 +1,115 @@
+{
+  "name": "Crossfade",
+  "repo": "ghcr.io/tg099/crossfade:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/tg099/crossfade/pkgs/container/crossfade",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8765]/",
+  "icon": "https://raw.githubusercontent.com/tg099/crossfade/main/web/static/icon.png",
+  "project": "https://github.com/tg099/crossfade",
+  "description": "Keeps liked songs, libraries and playlists in sync across music streaming services: one way, both ways or in groups. Several people can share one instance, each with their own services. Supported services and their setup: see the project README. First start: open the WebUI and create the admin account. It works on your LAN right away; to use it from outside, or with services that sign in through a redirect, put it behind an HTTPS reverse proxy and set Public URL.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/crossfade",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, encrypted logins and automatic backups (backups/).",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8765",
+      "container": "8765",
+      "protocol": "tcp",
+      "description": "Port of the web UI (put your reverse proxy, e.g. Nginx Proxy Manager, in front of it).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "CROSSFADE_BASE_URL",
+      "value": "",
+      "description": "HTTPS address of your reverse proxy, exactly as you open it, e.g. https://crossfade.example.com (no trailing /). Needed for service sign-ins that redirect back to Crossfade. Leave empty while you only use http://IP:8765 on your LAN.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secret Key",
+      "key": "CROSSFADE_SECRET_KEY",
+      "value": "",
+      "description": "Encrypts stored logins. Leave empty and Crossfade creates one in its data folder (secret.key). If you set your own (at least 32 characters, e.g. openssl rand -base64 48), keep it safe and NEVER change it.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Spotify Client ID",
+      "key": "SPOTIFY_CLIENT_ID",
+      "value": "",
+      "description": "Optional, can also be entered in the app under Account \u2192 App credentials.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Spotify Client Secret",
+      "key": "SPOTIFY_CLIENT_SECRET",
+      "value": "",
+      "description": "Optional.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Google Client ID",
+      "key": "GOOGLE_CLIENT_ID",
+      "value": "",
+      "description": "Optional, for YouTube Music sign-in with a Google code.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Google Client Secret",
+      "key": "GOOGLE_CLIENT_SECRET",
+      "value": "",
+      "description": "Optional.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "TIDAL Client ID",
+      "key": "TIDAL_CLIENT_ID",
+      "value": "",
+      "description": "Optional, can also be entered in the app under Account \u2192 App credentials.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TIDAL Client Secret",
+      "key": "TIDAL_CLIENT_SECRET",
+      "value": "",
+      "description": "Optional, lets Crossfade search TIDAL for users without a TIDAL account.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Parallel syncs",
+      "key": "CROSSFADE_WORKER_THREADS",
+      "value": "3",
+      "description": "How many fades may sync at the same time (always one per person).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

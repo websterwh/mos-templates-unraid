@@ -14,14 +14,14 @@
   "web_ui_url": "http://[IP]:[PORT:8080]/",
   "icon": "https://raw.githubusercontent.com/williamkunz/strata-docker/main/icon.png",
   "project": "https://github.com/Niko1221/Strata",
-  "description": "Strata runs the Qwen3.8-Flash-Next mixture-of-experts model on an NVIDIA GPU plus system RAM, and serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image. Requirements: the Nvidia Driver plugin on driver 580 or newer and an RTX 20/30/40/50 card. For a GTX 10, P100 or V100, or a driver from 575 to 579, change the Repository tag to latest-cuda12. You also need 32 GB of RAM or more (more RAM allows a larger, better model) and room for the model on an SSD pool. First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: edit them and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
+  "description": "Strata runs large mixture-of-experts models on an NVIDIA GPU plus system RAM: Qwen3.8-Flash-Next and its variants, the smaller Qwen3.6-35B-A3B, and DeepSeek-V4.1-Flash. It serves an OpenAI- and Anthropic-compatible API, a chat page and a live monitor. This template runs Strata's official image. Requirements: the Nvidia Driver plugin on driver 580 or newer and an RTX 20/30/40/50 card. For a GTX 10, P100 or V100, or a driver from 575 to 579, change the Repository tag to latest-cuda12. You also need 32 GB of RAM or more (more RAM allows a larger, better model) and room for the model on an SSD pool. Choosing a model: leave Model and Model family empty and Strata picks one for this server, and the log says which and why. To choose yourself, set both. The model names are compression levels: the number is roughly the bits kept per weight, so a smaller number means a smaller download and less RAM, at some cost in quality. RAM below is the server's total RAM. Qwen3.8-Flash-Next, the main model, for chat, code and tools (Model family qwen): - Q2_0: the fastest, good quality. 66 GB download, 48 GB RAM. - IQ2_XS: a little better, nearly as fast. 68 GB, 48 GB RAM. - IQ3_XXS: great quality, slower. 76 GB, 60 GB RAM. - IQ3_S: the best quality, matches the full model; the slowest. 84 GB, 64 GB RAM. Other versions of Qwen3.8 (set the family shown): - swift, with the same four sizes as qwen: a fine-tune by UkisAI that thinks for less time before it answers. - coder, Model IQ1_M: for code only, with half the model removed. 58 GB, 32 GB RAM. - gyro, Model Gyro-S: the least memory (about 28 GB of RAM and graphics memory together), lower quality. 59 GB. Gyro-M: about IQ3_XXS quality in 35 GB, 16-21% slower than Q2_0. 92 GB. - unsloth, more bits for servers with a lot of RAM (the RAM figure keeps the whole model in memory): UD-IQ4_XS 94 GB, 72 GB RAM; UD-Q4_K_XL 111 GB, 88 GB RAM; UD-Q5_K_XL 158 GB, 108 GB RAM; UD-Q6_K_XL 169 GB, 118 GB RAM; Q8_0 188 GB, 136 GB RAM (the reference quality). - nvfp4: NVIDIA's 4-bit format, fastest on RTX 50 cards. NVFP4 (the best of the three), NVFP4-NVIDIA or NVFP4-QAD. 102-128 GB, 80 GB RAM. Qwen3.6-35B-A3B, a smaller model for servers with less RAM (Model family qwen36): - UD-Q4_K_XL: 23 GB download, 32 GB RAM. - UD-Q6_K_XL: closer to the full model. 33 GB, 44 GB RAM. - Q8_0: the closest to the full model. 38 GB, 52 GB RAM. DeepSeek-V4.1-Flash, the largest model (Model family deepseek41). Each download includes a 111 GB lookup table and an 8 GB helper model: - ist-das-2.25bpw: the best quality, the best for code and agents. 274 GB. - ist-das-2.00bpw: the middle choice. 257 GB. - ist-das-1.75bpw: the smallest, noticeably weaker at writing prose. 239 GB. - ista-das-coder: for code only, with half the model removed. 191 GB. DeepSeek needs the latest-cuda13 tag, an RTX 30/40/50 card with 12 GB or more, 46 GB of RAM or more (64 GB is the tested size) and an NVMe pool. Expect about 5-10 tokens per second on a 12 GB card. Its own engine is downloaded into the Data folder on the first start. It is checked at 8k context and offers up to 1m. First start: downloads the model into the Data folder and prepares it, which takes a while; watch the log. A stopped download resumes where it left off. Later starts go straight to serving. API key: always on. Leave it empty and the first start makes one and keeps it in the Data folder; show it with: docker exec Strata strata launch --show-key --preset docker. Clients send it as Authorization: Bearer KEY. Changing settings: edit them and Apply. The new values replace the saved ones on the next start; the model files and tuning stay in the Data folder. Template and Unraid problems: the Support link. Strata itself: the Project link.",
   "paths": [
     {
       "name": "Data",
       "host": "/mnt/cache/appdata/strata",
       "container": "/data",
       "mode": "rw",
-      "description": "The model, the prepared pack, presets, tuning and the API key: tens of GB, the log names the size. Use a direct pool path (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads the model files while it runs.",
+      "description": "The model, the prepared pack, presets, tuning and the API key: tens of GB for Qwen, 191 to 274 GB for DeepSeek; the log names the size. Use a direct pool path on an NVMe drive (/mnt/cache/... or /mnt/POOLNAME/...), not /mnt/user: the engine reads the model files while it runs.",
       "required": true
     }
   ],
@@ -49,7 +49,7 @@
       "name": "Model",
       "key": "MODEL",
       "value": "",
-      "description": "Empty: Strata picks the model it recommends for this server and says so in the log. Or a size such as IQ2_XS, IQ3_XXS, IQ3_S or Q2_0. Unsloth's files, such as UD-IQ1_M, UD-IQ2_XS, UD-IQ3_XXS or UD-Q4_K_XL, need Model family unsloth; Gyro-S and Gyro-M need gyro. See docs/MODELS.md in the Strata repository for what each needs.",
+      "description": "Empty: Strata picks for this server, and the log says which and why. Otherwise set Model family too. A smaller number in the name means a smaller download and less RAM, at some cost in quality. Qwen3.8 (qwen): Q2_0 is the fastest (48 GB RAM), then IQ2_XS, IQ3_XXS, and IQ3_S the best (64 GB RAM). Qwen3.6 (qwen36), a smaller model: UD-Q4_K_XL for 32 GB of RAM, UD-Q6_K_XL, Q8_0. DeepSeek (deepseek41), the largest: ist-das-2.25bpw the best, ist-das-2.00bpw, ist-das-1.75bpw the smallest, ista-das-coder for code. The Overview lists every option with its download size and RAM.",
       "required": false,
       "mask": false
     },
@@ -57,7 +57,7 @@
       "name": "Model family",
       "key": "FAMILY",
       "value": "",
-      "description": "Empty: Strata's recommendation, which may differ by hardware. Or qwen, unsloth, gyro, coder, nvfp4 or swift (thinks shorter), when a size exists in several families. qwen is the original ISTA-DASLab packs.",
+      "description": "Which model, or which version of it. Empty: Strata's pick. qwen: Qwen3.8-Flash-Next, the main model. swift: Qwen3.8 tuned to think for less time. coder: Qwen3.8 for code only, in less RAM. gyro: Qwen3.8 in the least memory, slower. unsloth: Qwen3.8 at 4 to 8 bits, for servers with a lot of RAM. nvfp4: Qwen3.8 in NVIDIA's 4-bit format, fastest on RTX 50. qwen36: Qwen3.6-35B-A3B, a smaller model for 32-52 GB of RAM. deepseek41: DeepSeek-V4.1-Flash, the largest (cuda13 tag, 191-274 GB of disk).",
       "required": false,
       "mask": false
     },
@@ -65,7 +65,7 @@
       "name": "Context length",
       "key": "CONTEXT",
       "value": "32k",
-      "description": "How much text it remembers at once. Longer costs RAM.",
+      "description": "How much text it remembers at once. Longer costs memory. Qwen3.8 goes up to 256k. DeepSeek is checked at 8k and offers up to 1m, but nothing past 256k has been tested and a very long prompt is read slowly.",
       "required": true,
       "mask": false
     },
@@ -73,7 +73,7 @@
       "name": "Vision",
       "key": "VISION",
       "value": "off",
-      "description": "on: the model reads pictures (about 0.9 GB more to download). gpu or cpu choose where the picture reader runs.",
+      "description": "on: the model reads pictures (about 0.9 GB more to download). gpu or cpu choose where the picture reader runs. DeepSeek reads pictures with its own engine; off turns that off.",
       "required": true,
       "mask": false
     },
@@ -113,7 +113,7 @@
       "name": "Parallel requests",
       "key": "PARALLEL",
       "value": "",
-      "description": "Requests answered at the same time, 1 to 8. Empty: fitted to the card. With 2 or more, Strata uses the MTP drafter, because its default DFlash2 drafter answers one request at a time.",
+      "description": "Requests answered at the same time, 1 to 8. Empty: fitted to the card. With 2 or more, Strata uses the MTP drafter, because its default DFlash2 drafter answers one request at a time. DeepSeek answers one at a time unless you set this.",
       "required": false,
       "mask": false
     },
@@ -153,7 +153,7 @@
       "name": "Engine settings",
       "key": "STRATA_SET",
       "value": "",
-      "description": "Advanced engine settings, space separated, like strata launch --set.",
+      "description": "Advanced engine settings, space separated KEY=VALUE, like strata launch --set. For DeepSeek, dspark=on|off|auto sets its DSpark drafter (default auto). docs/SETTINGS.md in the Strata repository lists every setting.",
       "required": false,
       "mask": false
     }

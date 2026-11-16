@@ -14,22 +14,22 @@
   "web_ui_url": "http://[IP]:[PORT:8080]",
   "icon": "https://raw.githubusercontent.com/am385/unraid-docker-templates/main/am385/images/lineup-icon.png",
   "project": "https://github.com/am385/Lineup",
-  "description": "Lineup provides a web dashboard for HDHomeRun discovery and proxying, live TV streaming, scheduled EPG collection, and XMLTV output for media servers such as Jellyfin and Plex. BREAKING 2.0 HOST LAYOUT: before starting Lineup 2.0, existing users must move or copy the contents of their prior Lineup appdata directory (whether its container target was /config or /appdata) into /mnt/user/appdata/lineup/data, or explicitly change this template's Appdata host path to retain their existing directory. Otherwise, Lineup starts as a new installation. HTTPS certificates remain separate under /mnt/user/appdata/lineup/certs and must not be moved into the data directory.",
+  "description": "Lineup provides a web dashboard for multi-tuner management and proxying, live TV streaming, scheduled guide collection, and guide output for media servers such as Jellyfin and Plex. IMPORTANT FOR 3.0 UPGRADES: Lineup 3.0 intentionally does not migrate state from earlier releases. Back up existing data, then complete Lineup's required factory reset or select a clean Appdata host directory. Lineup 3.0 uses /guide for generated guide outputs and TCP ports 8600-8615 for optional dedicated virtual-output listeners.",
   "paths": [
     {
       "name": "Appdata",
       "host": "/mnt/cache/appdata/lineup/data",
       "container": "/appdata",
       "mode": "rw",
-      "description": "Persistent Lineup settings, database, and other application-owned state.",
+      "description": "Persistent Lineup settings, database, and other application-owned state. Lineup 3.0 does not migrate state from earlier releases; back up existing data, then complete the required factory reset or select a clean host directory.",
       "required": true
     },
     {
-      "name": "XMLTV Output",
-      "host": "",
-      "container": "/xmltv",
+      "name": "Guide Output",
+      "host": "/mnt/cache/appdata/lineup/guide",
+      "container": "/guide",
       "mode": "rw",
-      "description": "Host path where Lineup stores generated XMLTV output.",
+      "description": "Host path where Lineup stores generated guide outputs, including XMLTV and JSON files.",
       "required": true
     },
     {
@@ -65,6 +65,15 @@
       "container": "8443",
       "protocol": "tcp",
       "description": "Optional host port mapped to Lineup's HTTPS listener on TCP port 8443. HTTPS must be configured in Lineup.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Virtual Output Listeners",
+      "host": "8600-8615",
+      "container": "8600-8615",
+      "protocol": "tcp",
+      "description": "Optional dedicated virtual-output listener range. The host range must contain the same number of ports as the fixed container range. Leave at 8600-8615 unless those host ports conflict.",
       "required": false,
       "mask": false
     },
@@ -110,30 +119,6 @@
       "value": "httpProtobuf",
       "description": "OTLP transport protocol. Supported values are httpProtobuf and grpc.",
       "required": false,
-      "mask": false
-    },
-    {
-      "name": "Variable: PUID",
-      "key": "PUID",
-      "value": "500",
-      "description": "User ID for the running container",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Variable: PGID",
-      "key": "PGID",
-      "value": "500",
-      "description": "Group ID for the running container",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Variable: UMASK",
-      "key": "UMASK",
-      "value": "000",
-      "description": "UMASK for the running container",
-      "required": true,
       "mask": false
     }
   ],

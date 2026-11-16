@@ -1,0 +1,243 @@
+{
+  "name": "Pulse-Discord-Music",
+  "repo": "ghcr.io/mehdimp4/pulse:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/users/MEHDImp4/packages/container/package/pulse",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--init --security-opt=no-new-privileges --cap-drop=ALL --cap-add=CHOWN --cap-add=SETUID --cap-add=SETGID",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8090]/",
+  "icon": "https://raw.githubusercontent.com/MEHDImp4/pulse/master/assets/pulse-icon.png",
+  "project": "https://github.com/MEHDImp4/pulse",
+  "description": "Pulse Discord Music : bot musical et dashboard facultatif sur Unraid. Activez le dashboard en un clic, choisissez un port et un mot de passe pour y acceder depuis votre reseau local sans OAuth ni domaine.",
+  "paths": [
+    {
+      "name": "AppData - Pulse",
+      "host": "/mnt/cache/appdata/pulse-discord-music",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Stockage permanent : playlists, preferences, files d'attente et statistiques",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Dashboard - Port Web (Unraid)",
+      "host": "8090",
+      "container": "8090",
+      "protocol": "tcp",
+      "description": "Port du serveur Unraid : http://IP_UNRAID:PORT. Port interne fixe : 8090. Exemple 8095 si 8090 est deja pris.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Discord Bot Token",
+      "key": "DISCORD_TOKEN",
+      "value": "",
+      "description": "Token secret de votre Bot dans Discord Developer Portal",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Discord Application ID",
+      "key": "DISCORD_CLIENT_ID",
+      "value": "",
+      "description": "Application ID (nombre Discord) dans General Information",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Enregistrer les slash commands",
+      "key": "PULSE_DEPLOY_COMMANDS_ON_START",
+      "value": "true",
+      "description": "Enregistre ou actualise automatiquement les slash commands a chaque demarrage",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Guild ID (facultatif)",
+      "key": "DISCORD_GUILD_ID",
+      "value": "",
+      "description": "Serveur de test : commandes immediates ; laisser vide pour commandes globales",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Data directory",
+      "key": "DATA_DIR",
+      "value": "/data",
+      "description": "Repertoire interne du volume persistant ; conserver /data",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard - Activer",
+      "key": "DASHBOARD_ENABLED",
+      "value": "false",
+      "description": "false = bot seul. true = dashboard sur le reseau local avec mot de passe",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard - Mot de passe local",
+      "key": "DASHBOARD_PASSWORD",
+      "value": "",
+      "description": "Obligatoire si dashboard local active. Mot de passe unique de 12 caracteres minimum. Donne acces a tous les serveurs du bot.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Dashboard - Mode de connexion",
+      "key": "DASHBOARD_AUTH_MODE",
+      "value": "auto",
+      "description": "auto = local par defaut, ou conserve OAuth si anciens identifiants presents. local = mot de passe. discord = OAuth2 HTTPS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard - Adresse interne",
+      "key": "DASHBOARD_BIND",
+      "value": "0.0.0.0",
+      "description": "Conserver 0.0.0.0 pour acces depuis le LAN Unraid via le port publie.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard - URL HTTPS OAuth",
+      "key": "DASHBOARD_PUBLIC_URL",
+      "value": "",
+      "description": "Seulement pour mode discord : URL HTTPS publique et callback /oauth/callback.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard - Secret OAuth Discord",
+      "key": "DASHBOARD_CLIENT_SECRET",
+      "value": "",
+      "description": "Seulement pour mode discord. Secret OAuth du portail Discord, different du token du bot.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Spotify Client ID",
+      "key": "SPOTIFY_CLIENT_ID",
+      "value": "",
+      "description": "Optionnel : informations des titres Spotify",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Spotify Client Secret",
+      "key": "SPOTIFY_CLIENT_SECRET",
+      "value": "",
+      "description": "Optionnel : identifiant secret de l'API Spotify",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Spotify OAuth Refresh Token",
+      "key": "SPOTIFY_REFRESH_TOKEN",
+      "value": "",
+      "description": "Optionnel : playlists accessibles au compte Spotify OAuth",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Apple Music Developer Token",
+      "key": "APPLE_MUSIC_DEVELOPER_TOKEN",
+      "value": "",
+      "description": "Optionnel : token de l'API du catalogue Apple Music",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Precharger toute la file",
+      "key": "CACHE_QUEUE_AUDIO",
+      "value": "true",
+      "description": "Telecharge progressivement les musiques en attente dans le cache local pour reduire les coupures",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cache audio total (Mo)",
+      "key": "QUEUE_CACHE_MAX_MB",
+      "value": "1024",
+      "description": "Espace disque maximal partage entre tous les serveurs Discord (dans AppData)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Taille maximale par piste (Mo)",
+      "key": "QUEUE_CACHE_TRACK_MAX_MB",
+      "value": "64",
+      "description": "Les pistes trop volumineuses restent en lecture streaming",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Telechargements simultanes",
+      "key": "QUEUE_CACHE_CONCURRENCY",
+      "value": "2",
+      "description": "Nombre de pistes telechargees en arriere-plan (1 a 4)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Delai du telechargement (ms)",
+      "key": "QUEUE_CACHE_DOWNLOAD_TIMEOUT_MS",
+      "value": "120000",
+      "description": "Temps maximal alloue au telechargement en arriere-plan de chaque piste",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Precharger la musique suivante",
+      "key": "PRELOAD_NEXT_TRACK",
+      "value": "true",
+      "description": "Prepare la prochaine musique pendant la lecture actuelle pour reduire le silence entre pistes",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prechargement - avance (secondes)",
+      "key": "PRELOAD_LEAD_SECONDS",
+      "value": "25",
+      "description": "Commence a preparer le flux audio 25 secondes avant la fin de la piste",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prechargement - delai source (ms)",
+      "key": "PRELOAD_TIMEOUT_MS",
+      "value": "12000",
+      "description": "Temps maximal de preparation du flux de reserve",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prechargement - attente transition (ms)",
+      "key": "PRELOAD_SWITCH_WAIT_MS",
+      "value": "500",
+      "description": "Attente maximale pour finaliser un prechargement au passage a la piste suivante",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "yt-dlp auto-update",
+      "key": "YTDLP_AUTO_UPDATE",
+      "value": "false",
+      "description": "Laisser false : mettre a jour l'image Docker pour des versions testees",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

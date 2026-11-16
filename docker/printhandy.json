@@ -9,20 +9,76 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "--shm-size=256m",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8088]/",
   "icon": "https://raw.githubusercontent.com/catduckgnaf/catduck-unraid-templates/main/templates/img/print-handy.png",
   "project": "https://github.com/catduckgnaf/print-handy",
-  "description": "Share a model link or file in Discord, Telegram or Matrix. Choose filament, review the estimate and approve the exact job before it reaches your printer. Runs locally with no Print Handy cloud; chat providers carry what you send, and model downloads or optional hosted AI use the network. Camera monitoring and AI features are optional. A camera alert is not proof that a print is safe unattended. See the printer support guide for supported connection paths and hardware verification limits. Not affiliated with Bambu Lab. Full setup and upgrade instructions are in the Print Handy docs: https://catduckgnaf.github.io/print-handy-docs/ (Docker setup guide: https://github.com/catduckgnaf/print-handy/blob/main/docs/DOCKER.md).",
+  "description": "Bambu Handy for every printer. Including Bambu printers. We're not petty. Find a model, drop its link or STL/3MF into Discord, Telegram, Matrix or the Web UI, and let Print Handy deal with the fiddly bits: colors, copies, bed fit, slicing, spools and print updates. It runs on your own hardware. There's no Print Handy cloud, no mandatory AI subscription, and considerably fewer reasons to move your laptop next to a printer. It also has a personality problem. Your model might get roasted, your eleventh copy deserves a Spinal Tap reference, and Pasta Cam would very much like your printer to stop making spaghetti. SETUP: all data lives in the one Appdata folder, and that folder must be writable by UID 1000 (the container user). Before the first start, run in the Unraid terminal: chown -R 1000:1000 /mnt/user/appdata/print-handy. To use a chat bot, put its token in state/.env inside that folder (for example DISCORD_BOT_TOKEN=... or TELEGRAM_BOT_TOKEN=...) before the first start. Then open the Web UI on port 8088 to finish setup. The Web UI is open to anyone on your network until you set a password there. Full setup and upgrade instructions are in the Print Handy docs: https://catduckgnaf.github.io/print-handy-docs/ (Docker setup guide: https://github.com/catduckgnaf/print-handy/blob/main/docs/DOCKER.md).",
   "paths": [
     {
       "name": "Appdata Storage",
       "host": "/mnt/cache/appdata/print-handy",
       "container": "/data",
       "mode": "rw",
-      "description": "Single persistent storage path for all Print Handy data. Runtime state, sliced jobs, records, cache, timelapses, config, and the bundled Spoolman database are stored under this folder.",
+      "description": "Parent appdata folder. Images before 2.2.9 declared child volumes below /data; the explicit child paths below keep those directories on the host for installs created on those images. 2.2.9 and later declare no volumes, and the child paths stay harmless there. The folder must be owned by UID/GID 1000: chown -R 1000:1000 /mnt/user/appdata/print-handy.",
       "required": true
+    },
+    {
+      "name": "State Storage",
+      "host": "/mnt/cache/appdata/print-handy/state",
+      "container": "/data/state",
+      "mode": "rw",
+      "description": "Persistent current state directory. Preserve existing contents when changing this mapping.",
+      "required": true
+    },
+    {
+      "name": "Legacy State Storage",
+      "host": "/mnt/cache/appdata/print-handy/hermes",
+      "container": "/data/hermes",
+      "mode": "rw",
+      "description": "Legacy state location used by installations created before Print Handy 2.2.5. Keep existing contents; the image supports migration from this path.",
+      "required": false
+    },
+    {
+      "name": "Archive Storage",
+      "host": "/mnt/cache/appdata/print-handy/archive",
+      "container": "/data/archive",
+      "mode": "rw",
+      "description": "Persistent archive data. Preserve existing contents when changing this mapping.",
+      "required": true
+    },
+    {
+      "name": "Records Storage",
+      "host": "/mnt/cache/appdata/print-handy/records",
+      "container": "/data/records",
+      "mode": "rw",
+      "description": "Persistent records data. Preserve existing contents when changing this mapping.",
+      "required": true
+    },
+    {
+      "name": "Cache Storage",
+      "host": "/mnt/cache/appdata/print-handy/cache",
+      "container": "/data/cache",
+      "mode": "rw",
+      "description": "Persistent cache data. Preserve existing contents when changing this mapping.",
+      "required": true
+    },
+    {
+      "name": "Spoolman Storage",
+      "host": "/mnt/cache/appdata/print-handy/spoolman",
+      "container": "/data/spoolman",
+      "mode": "rw",
+      "description": "Bundled Spoolman database. Copy any existing Spoolman data here before starting; do not overwrite existing files.",
+      "required": true
+    },
+    {
+      "name": "Config Storage",
+      "host": "/mnt/cache/appdata/print-handy/.config",
+      "container": "/data/.config",
+      "mode": "rw",
+      "description": "Account tokens and related user configuration. Preserve existing contents and file ownership.",
+      "required": false
     },
     {
       "name": "Timelapse Archive",
@@ -49,7 +105,7 @@
       "name": "Container Timezone",
       "key": "TZ",
       "value": "America/New_York",
-      "description": "IANA timezone for the container's local time (e.g. America/New_York, Europe/London, America/Chicago). Controls log timestamps, scheduled jobs, and internal timestamps.",
+      "description": "IANA timezone for the container's local time (e.g. America/New_York, Europe/London, America/Chicago). Sets the container's local time: log timestamps and scheduled jobs. Chat display times follow the discord.timezone setting, not this one.",
       "required": false,
       "mask": false
     },
@@ -75,7 +131,7 @@
       "name": "Hardware Acceleration (Intel / AMD)",
       "host": "/dev/dri",
       "container": "/dev/dri",
-      "description": "OPTIONAL: Direct Rendering Infrastructure (/dev/dri) device pass-through for hardware-accelerated timelapse encoding on Intel (QuickSync / VA-API) or AMD (VA-API). Requires GPU drivers installed on Unraid.",
+      "description": "OPTIONAL: Direct Rendering Infrastructure (/dev/dri) device pass-through for hardware-accelerated timelapse encoding on Intel (QuickSync / VA-API) or AMD (VA-API). Requires GPU drivers installed on Unraid. The entry ships empty so hosts without an iGPU still start; to enable it, set the value to /dev/dri. The container runs as UID 1000, so it also needs access to the render group: add --group-add=GID to Extra Parameters (see the Docker setup guide, GPU passthrough).",
       "required": false
     }
   ],

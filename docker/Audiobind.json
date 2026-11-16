@@ -1,0 +1,411 @@
+{
+  "name": "Audiobind",
+  "repo": "ghcr.io/stinger303/audiobind:0.20.0",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/stinger303/audiobind/pkgs/container/audiobind",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --read-only --tmpfs /tmp --cap-drop=ALL --cap-add=CHOWN --cap-add=SETUID --cap-add=SETGID --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/stinger303/audiobind/main/images/audiobind-icon.png",
+  "project": "https://github.com/stinger303/audiobind",
+  "description": "Finds audiobooks that are split into many files, checks each one against the Audible catalog, merges the parts into a single tagged m4b with real chapter marks and cover art, and files it as Author/Book/Book.m4b (or Author/Series/3 - Title/). Runs on a timer and only converts books it is confident about.",
+  "paths": [
+    {
+      "name": "Library path",
+      "host": "/mnt/cache/data/media/audiobooks",
+      "container": "/library",
+      "mode": "rw",
+      "description": "Folder holding the audiobooks to fix. Writable so Delete can fully remove a book. Owner decides: set Access Mode to Read Only for a guarantee the app never touches your sources - this disables source-delete (Delete then removes only the output).",
+      "required": true
+    },
+    {
+      "name": "Output path",
+      "host": "/mnt/cache/data/media/audiobooks-fixed",
+      "container": "/output",
+      "mode": "rw",
+      "description": "Where finished m4b files are written. Never the same as the library path.",
+      "required": true
+    },
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/audiobind",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database, audit report and work files.",
+      "required": true
+    },
+    {
+      "name": "Ingest path",
+      "host": "",
+      "container": "/ingest",
+      "mode": "ro",
+      "description": "Optional. Folder where downloaded audiobooks land (for example qBittorrent's completed folder for the wishlist watcher). Mounted read-only. Leave empty to turn ingest off.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Status page and JSON API.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Allowed hosts",
+      "key": "ALLOWED_HOSTS",
+      "value": "localhost,127.0.0.1",
+      "description": "Comma-separated names/IPs you open the web UI with, e.g. 192.168.1.10,tower,tower.local. Any other address is refused (protects against DNS-rebinding attacks). Add your server's LAN IP here or the UI is only reachable from the server itself.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Access token",
+      "key": "AUTH_TOKEN",
+      "value": "",
+      "description": "Only for upgrading: an install that still signs in with a token keeps working while this is set. On a new install leave it empty and create your account on the setup page that opens on the first visit - until you do, anyone who can reach this port can claim it, so finish setup right after the first start. Scripts send it as 'Authorization: Bearer TOKEN'.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Trusted proxy",
+      "key": "TRUSTED_PROXY",
+      "value": "false",
+      "description": "true only when Audiobind sits behind your own reverse proxy: X-Forwarded-Host/-For/-Proto from the addresses in Trusted proxy IPs are then believed. Needs Trusted proxy IPs as well.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxy IPs",
+      "key": "TRUSTED_PROXY_IPS",
+      "value": "",
+      "description": "Comma-separated addresses or CIDRs of your reverse proxy (for example 172.18.0.0/16). Forwarded headers are only honoured from these peers; empty means none.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Auto convert",
+      "key": "AUTO_CONVERT",
+      "value": "high",
+      "description": "Which confidence tiers convert without asking: high, medium or off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Scan interval (minutes)",
+      "key": "SCAN_INTERVAL_MIN",
+      "value": "30",
+      "description": "How often to look for new books.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audio bitrate (floor)",
+      "key": "AUDIO_BITRATE",
+      "value": "128k",
+      "description": "Minimum AAC bitrate. A richer source keeps its own bitrate (a 256k mp3 stays 256k); anything below this is lifted to it. Capped at 320k.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Channels",
+      "key": "AUDIO_CHANNELS",
+      "value": "2",
+      "description": "1 = mono, 2 = stereo. Stereo keeps the source layout; mono halves the file size.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Parallel jobs",
+      "key": "JOBS",
+      "value": "1",
+      "description": "Books converted at once. Raise if your CPU is idle.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Nice level",
+      "key": "NICE",
+      "value": "10",
+      "description": "CPU priority for ffmpeg. Higher = yields to everything else.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max runtime delta",
+      "key": "MAX_RUNTIME_DELTA",
+      "value": "0.25",
+      "description": "Hold a book when its runtime differs from the catalog by more than this fraction (0.25 = 25%).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Region",
+      "key": "REGION",
+      "value": "us",
+      "description": "Audible region for metadata: us, ca, uk, au, fr, de, it, es, jp, in.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dry run",
+      "key": "DRY_RUN",
+      "value": "false",
+      "description": "true = log every decision but write nothing.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log file",
+      "key": "LOG_FILE",
+      "value": "/config/audiobind.log",
+      "description": "Path of the rotating log file (5 MB, 3 backups). Written next to the console log, so it survives a container recreate. Set it to empty only if you want no file log.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Notify URL",
+      "key": "NOTIFY_URL",
+      "value": "",
+      "description": "Optional webhook (Discord/Slack/ntfy) posted a summary after each scan.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Ingest dir",
+      "key": "INGEST_DIR",
+      "value": "",
+      "description": "Set to /ingest when the Ingest path above is used; empty = ingest off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker URL",
+      "key": "TRACKER_URL",
+      "value": "",
+      "description": "Optional. Base URL of your private tracker, e.g. https://tracker.example (no path). The wishlist watcher is off until this, both paths, the cookie name and the session are set (plus the qBittorrent login below).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker search path",
+      "key": "TRACKER_SEARCH_PATH",
+      "value": "",
+      "description": "Optional. Path of the tracker's JSON search endpoint.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker search method",
+      "key": "TRACKER_SEARCH_METHOD",
+      "value": "",
+      "description": "Optional. POST (default) or GET.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker search category",
+      "key": "TRACKER_SEARCH_CATEGORY",
+      "value": "",
+      "description": "Optional. The category value to send with a search, if the site needs one. Empty = none is sent.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker search encoding",
+      "key": "TRACKER_SEARCH_ENCODING",
+      "value": "",
+      "description": "Optional. How a POST sends the search body: json (default) or form (application/x-www-form-urlencoded key=value pairs).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker search body",
+      "key": "TRACKER_SEARCH_BODY",
+      "value": "",
+      "description": "Required for the watcher. The search request as a JSON object with {{title}}, {{author}} and {{category}} placeholders, e.g. {&quot;q&quot;: &quot;{{title}} {{author}}&quot;}. A member that is only placeholders and comes out empty is left out.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker download path",
+      "key": "TRACKER_DOWNLOAD_PATH",
+      "value": "",
+      "description": "Optional. Path of the tracker's torrent download endpoint.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker download id field",
+      "key": "TRACKER_DOWNLOAD_PARAM",
+      "value": "",
+      "description": "Optional. Query parameter carrying the torrent id (default tid).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker freeleech field",
+      "key": "TRACKER_FREELEECH_PARAM",
+      "value": "",
+      "description": "Optional. Query parameter that spends a freeleech credit, e.g. fl. Empty = never sent.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker cookie name",
+      "key": "TRACKER_COOKIE_NAME",
+      "value": "",
+      "description": "Optional. The name of the tracker's session cookie.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker session (secret)",
+      "key": "TRACKER_SESSION",
+      "value": "",
+      "description": "Optional. The value of the tracker's session cookie. Create the session for the IP the container reaches the tracker from. A secret.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Tracker proxy",
+      "key": "TRACKER_PROXY",
+      "value": "",
+      "description": "Optional. http://host:port (or https://) proxy for every tracker request, e.g. a VPN container's HTTP proxy. Empty = direct. Fail-closed: a dead proxy means no tracker request, never a direct one. Prefer running Audiobind in the VPN container's network (see the README, Running the watcher through a VPN).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker user agent",
+      "key": "TRACKER_USER_AGENT",
+      "value": "",
+      "description": "Optional. Text to send as the User-Agent to the tracker. Empty = audiobind/version. Set to none to send no User-Agent (some trackers refuse that with HTTP 400).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tracker premium member",
+      "key": "TRACKER_VIP",
+      "value": "false",
+      "description": "Set to true if your account holds the tracker's top membership tier. When false, torrents restricted to that tier are skipped instead of attempted. Can also be changed in Settings > Watcher without a restart.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Expected egress IP (guard)",
+      "key": "TRACKER_EXPECTED_EGRESS_IP",
+      "value": "",
+      "description": "Optional. Your VPN's exit address. When set, the watcher checks which IP the tracker would see before every cycle and refuses to contact it unless it is exactly this one. Leave empty to skip this check. Can also be changed in Settings > Watcher without a restart.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Home IP (guard)",
+      "key": "TRACKER_HOME_IP",
+      "value": "",
+      "description": "Optional. Your home connection's public IP. When set, the watcher checks which IP the tracker would see before every cycle and refuses to contact it if it is this one, or if it cannot tell. One small HTTPS request per cycle to ipinfo.io.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Watcher dry run",
+      "key": "WATCH_DRY_RUN",
+      "value": "false",
+      "description": "true = the watcher searches and logs what it would download, but never downloads. Separate from Dry run.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Watch interval (minutes)",
+      "key": "WATCH_INTERVAL_MIN",
+      "value": "60",
+      "description": "Minutes between wishlist watcher cycles (10-1440).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Watch max per cycle",
+      "key": "WATCH_MAX_PER_CYCLE",
+      "value": "5",
+      "description": "Wanted books the watcher searches per cycle (1-20). Also editable in Settings > Watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Watch max incomplete",
+      "key": "WATCH_MAX_INCOMPLETE",
+      "value": "10",
+      "description": "No torrent is added in a cycle while this many in the qBittorrent category are still downloading. 0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "qBittorrent URL",
+      "key": "QBIT_URL",
+      "value": "http://localhost:8083",
+      "description": "qBittorrent WebUI the watcher hands torrents to. If qBittorrent shares a VPN container's network with Audiobind, use http://127.0.0.1:8083 (the LAN address times out).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "qBittorrent category",
+      "key": "QBIT_CATEGORY",
+      "value": "audiobooks",
+      "description": "The qBittorrent category torrents are added to (its save path is your ingest folder).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "qBittorrent user",
+      "key": "QBIT_USER",
+      "value": "",
+      "description": "qBittorrent WebUI username. The watcher stays disabled without a login.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "qBittorrent password",
+      "key": "QBIT_PASS",
+      "value": "",
+      "description": "qBittorrent WebUI password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID for written files.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for written files.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "America/Denver",
+      "description": "Timezone for log timestamps.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

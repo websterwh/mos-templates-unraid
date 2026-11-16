@@ -1,0 +1,101 @@
+{
+  "name": "IPTV-Gateway",
+  "repo": "ghcr.io/iptvgateway/iptvgateway:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/IPTVGateway/IPTVGateway/pkgs/container/iptvgateway",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7777]/",
+  "icon": "https://raw.githubusercontent.com/IPTVGateway/IPTVGateway/main/frontend/public/icon.png",
+  "project": "https://github.com/IPTVGateway/IPTVGateway",
+  "description": "Curate your IPTV providers once, use the line-up on every box. IPTV Gateway merges Xtream Codes / M3U sources into bouquets with their own logins: pick, rename, group, order and number channels in a web UI. Every box logging in with that bouquet (TiviMate, Formuler/MyTVOnline, Smarters, OTT Navigator, ...) gets exactly the same line-up and guide. It also gives you cleaner channel names, a better EPG (optional extra XMLTV sources, matched automatically), catch-up/timeshift pass-through and Plex Live TV & DVR via HDHomeRun emulation. It is lightweight: one native binary, and video goes straight from the provider to the box by default (an optional relay exists for use abroad). Contains no content; bring your own legitimate sources. Getting started: https://github.com/IPTVGateway/IPTVGateway/blob/main/docs/GETTING-STARTED.md",
+  "paths": [
+    {
+      "name": "Data (SQLite db + state)",
+      "host": "/mnt/cache/appdata/iptv-gateway/data",
+      "container": "/opt/iptvplay/data",
+      "mode": "rw",
+      "description": "Persistent storage: config.json + the SQLite catalog/lists/EPG. Survives restarts/updates. TIP: SQLite's fast WAL mode needs a real filesystem \u2014 it does NOT work on the /mnt/user FUSE share. The app detects this and still works (single connection), but for a UI that stays snappy during the daily refresh, point this at a cache/local path instead, e.g. /mnt/cache/appdata/iptv-gateway/data.",
+      "required": true
+    },
+    {
+      "name": "Languages (optional)",
+      "host": "/mnt/cache/appdata/iptv-gateway/lang",
+      "container": "/opt/iptvplay/lang",
+      "mode": "rw",
+      "description": "Optional: drop add-on UI translation files here (one code.json per language, e.g. de.json). English and Dutch are built in. Pick the language under Settings. Leave default if you don't need extra languages.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Admin + Xtream (HTTP)",
+      "host": "7777",
+      "container": "7777",
+      "protocol": "tcp",
+      "description": "Admin REST API + Xtream/M3U output portal + XMLTV + Plex endpoints. Point your IPTV box / Plex here.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Stream proxy",
+      "host": "7778",
+      "container": "7778",
+      "protocol": "tcp",
+      "description": "Relay port \u2014 only listens when proxyStreams=true in config.json (use abroad / when the box can only reach this server).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSDP (Plex discovery)",
+      "host": "1900",
+      "container": "1900",
+      "protocol": "udp",
+      "description": "UDP 1900 \u2014 lets Plex auto-discover the HDHomeRun tuner. LAN-only, NEVER forward to the internet. Note: SSDP does not cross Docker bridge NAT \u2014 for auto-discovery use Network Type 'host', otherwise add the tuner in Plex by URL and you can ignore this port.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Timezone (TZ)",
+      "key": "TZ",
+      "value": "Europe/Amsterdam",
+      "description": "Local time for the daily channel + EPG refresh.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "User ID (PUID)",
+      "key": "PUID",
+      "value": "500",
+      "description": "The container runs as this user, not as root (99 = nobody, Unraid's default for appdata). The data folder is handed to it on start (if it still can't write it - NFS/SMB root_squash, read-only share - the log shows a WARNING and the container runs as root). Certificate/key files or a databasePath outside the data folder must be readable (the database: writable) by this user; a port below 1024 needs 0. 0 = run as root like older versions.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Group ID (PGID)",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group of that user (100 = users, Unraid's default).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "description": "Password for the admin UI/API (the /api surface). Empty = open (LAN only!). Does NOT affect the Xtream box endpoints, which use their own output credentials. Overrides adminPassword in config.json.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

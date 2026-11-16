@@ -1,0 +1,155 @@
+{
+  "name": "Finalarr",
+  "repo": "ghcr.io/abrechen2/finalarr:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/Abrechen2/Finalarr/pkgs/container/finalarr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout 90",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5790]/",
+  "icon": "https://raw.githubusercontent.com/Abrechen2/Finalarr/main/assets/icon-512.png",
+  "project": "https://github.com/Abrechen2/Finalarr",
+  "description": "Season-finale and season-complete notifier for Sonarr. Tells you once when new episodes are on disk, when the season finale has landed and when a season is complete (AniList cross-check for anime, split cours included), and what you are still waiting for: announced seasons and sequels, postponed episodes, the next air date. Calendar with iCal feed. Telegram, Discord, Pushover, webhooks or any Apprise URL. Web UI in German and English. A project by abrechen2 (https://www.abrechen2.de/en/).",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/finalarr",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database, log and scheduler lock",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "5790",
+      "container": "5790",
+      "protocol": "tcp",
+      "description": "Web UI, API and Sonarr webhook",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "API key",
+      "key": "FINALARR_API_KEY",
+      "value": "",
+      "description": "Required, at least 20 characters (e.g. openssl rand -hex 32). Also your login.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Secret key",
+      "key": "FINALARR_SECRET_KEY",
+      "value": "",
+      "description": "Required. Encrypts stored Sonarr keys and channel URLs. Generate in the Unraid terminal: openssl rand -base64 32 | tr '+/' '-_' \u2014 keep it; changing it makes stored secrets unreadable.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Public URL",
+      "key": "FINALARR_PUBLIC_URL",
+      "value": "",
+      "description": "Optional address you open Finalarr at; adds links to messages.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login from home network",
+      "key": "FINALARR_AUTH",
+      "value": "required",
+      "description": "required = API key everywhere; local = no login from private addresses (behind a reverse proxy also set Trusted proxies)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "FINALARR_TRUSTED_PROXIES",
+      "value": "0",
+      "description": "Number of reverse proxies in front of Finalarr (e.g. 1 behind Nginx Proxy Manager)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure cookie",
+      "key": "FINALARR_COOKIE_SECURE",
+      "value": "false",
+      "description": "true when you open Finalarr through a reverse proxy with HTTPS: the login cookie is then only sent over HTTPS",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Calendar feed URL",
+      "key": "FINALARR_FEED_URL",
+      "value": "",
+      "description": "Optional public base URL that serves only /ical/ (e.g. through a reverse proxy), shown as the subscription address so Google or Outlook can reach the feed",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TMDB API key",
+      "key": "FINALARR_TMDB_API_KEY",
+      "value": "",
+      "description": "Optional (themoviedb.org): earlier season announcements, where to watch per country, trailers",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Watch region",
+      "key": "FINALARR_WATCH_REGION",
+      "value": "DE",
+      "description": "Country for where to watch (ISO code, e.g. DE, US, GB)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trakt client id",
+      "key": "FINALARR_TRAKT_CLIENT_ID",
+      "value": "",
+      "description": "Optional (trakt.tv): another source for season announcements",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AnimeSchedule token",
+      "key": "FINALARR_ANIMESCHEDULE_TOKEN",
+      "value": "",
+      "description": "Optional (animeschedule.net): English dub dates",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id for files in /config",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id for files in /config",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Berlin",
+      "description": "Time zone for quiet hours",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

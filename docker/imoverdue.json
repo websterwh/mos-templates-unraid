@@ -1,0 +1,83 @@
+{
+  "name": "im-overdue",
+  "repo": "ghcr.io/ill-yes/im-overdue:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/ill-yes/im-overdue/pkgs/container/im-overdue",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:4317]/",
+  "icon": "https://raw.githubusercontent.com/ill-yes/im-overdue/main/icon.png",
+  "project": "https://github.com/ill-yes/im-overdue",
+  "description": "Personal time account with calendar evidence imports, working-time entries, leave tracking and reports. Single-user password login; all application data stays in a local SQLite database. No external service credentials or automatic time tracking. Configure the exact browser-facing app URL and a private password before starting.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/im-overdue",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Dedicated directory for this app only. Do not map the appdata parent. Files get private permissions and PUID/PGID ownership.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "4317",
+      "container": "4317",
+      "protocol": "tcp",
+      "description": "HTTP port. Include the published host port in App URL.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "App URL",
+      "key": "IM_OVERDUE_ORIGIN",
+      "value": "",
+      "description": "Required exact browser address, e.g. http://192.168.1.20:4317 or https://time.example.net. No path or trailing slash. HTTPS requires the reverse proxy to preserve Host and the advanced WebUI field to match.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Password",
+      "key": "IM_OVERDUE_PASSWORD",
+      "value": "",
+      "description": "Required unique password: 12-256 characters, at most 1024 UTF-8 bytes. Change here and restart to replace it and invalidate all sessions. Stored in Unraid's container configuration.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "IM_OVERDUE_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional comma-separated IPs or CIDR ranges of your reverse proxy, e.g. 172.16.0.0/12. Its X-Forwarded-For header then identifies each browser for the login limit. Leave empty without a proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "Non-root numeric user ID after initialization; Unraid nobody is 99.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Non-root numeric group ID after initialization; Unraid users is 100.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

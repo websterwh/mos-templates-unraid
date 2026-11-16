@@ -1,0 +1,91 @@
+{
+  "name": "SelfArchiver",
+  "repo": "ghcr.io/s3lfcod3r/selfarchiver:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://github.com/s3lfcod3r/selfarchiver/pkgs/container/selfarchiver",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]/",
+  "icon": "https://raw.githubusercontent.com/s3lfcod3r/selfarchiver/main/assets/icon.png",
+  "project": "https://github.com/s3lfcod3r/selfarchiver",
+  "description": "Self-hosted email archiver: pick exactly which IMAP folders to archive, build rules with filters (sender / subject / attachment / age), give each rule its own schedule, and optionally delete archived mail from the source mailbox to keep it small. Everything is stored in a single container (SQLite + full-text search + .eml files on disk). No external database required.",
+  "paths": [
+    {
+      "name": "Data path",
+      "host": "/mnt/cache/appdata/selfarchiver",
+      "container": "/data",
+      "mode": "rw",
+      "description": "SQLite database and the .eml archive. Grows with the archived mail - choose a share with enough space.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "Port for the SelfArchiver web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "App Secret",
+      "key": "APP_SECRET",
+      "value": "",
+      "description": "Stable secret for encrypting stored mailbox passwords and signing sessions. Generate with: openssl rand -hex 32. Keep it constant - changing it makes stored mailbox passwords unreadable. Empty = generated once and stored in the data folder.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "UI password",
+      "key": "AUTH_PASSWORD",
+      "value": "",
+      "description": "Password protecting the web UI. Empty = open instance (trusted private network only).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "Europe/Berlin",
+      "description": "Timezone used for the per-rule schedules.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cron timezone",
+      "key": "CRON_TZ",
+      "value": "Europe/Berlin",
+      "description": "Timezone for evaluating the cron schedules. Normally the same as Timezone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cookie secure",
+      "key": "COOKIE_SECURE",
+      "value": "false",
+      "description": "Set to true when the UI is served over HTTPS only (reverse proxy), so the session cookie is sent over secure connections only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "Log verbosity: trace, debug, info, warn, error.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

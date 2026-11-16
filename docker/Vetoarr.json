@@ -1,0 +1,155 @@
+{
+  "name": "Vetoarr",
+  "repo": "ghcr.io/muddoggg/vetoarr:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/Muddoggg/Vetoarr/pkgs/container/vetoarr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --tmpfs=/tmp:rw,noexec,nosuid,size=16m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/Muddoggg/Vetoarr/main/assets/icon.png",
+  "project": "https://github.com/Muddoggg/Vetoarr",
+  "description": "Let people on your Plex server request media removal. Plex authentication, owner approvals and Maintainerr integration. The portal does not directly delete files.",
+  "paths": [
+    {
+      "name": "Persistent database",
+      "host": "/mnt/cache/appdata/vetoarr",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent SQLite database and session storage. Back up before updates.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8085",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Unraid host port for the portal's HTTP interface; put behind an HTTPS reverse proxy for external access.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "SECRET_KEY",
+      "key": "SECRET_KEY",
+      "value": "",
+      "description": "Generate a unique secret, e.g. openssl rand -hex 32. Keep it private and stable.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "PORTAL_HOST",
+      "key": "PORTAL_HOST",
+      "value": "portal.example.com",
+      "description": "Public hostname without https:// (the configured portal host).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PLEX_URL",
+      "key": "PLEX_URL",
+      "value": "http://192.168.1.100:32400",
+      "description": "Reachable Plex server URL. Container names require a shared Docker network.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PLEX_TOKEN",
+      "key": "PLEX_TOKEN",
+      "value": "",
+      "description": "Private owner Plex token; never publish or share.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "MAINTAINERR_URL",
+      "key": "MAINTAINERR_URL",
+      "value": "http://192.168.1.100:6246",
+      "description": "Reachable Maintainerr URL. Container names require a shared Docker network.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Movies collection",
+      "key": "MOVIE_COLLECTION_ID",
+      "value": "1",
+      "description": "Maintainerr collection ID for Plex Movies library.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "TV collection",
+      "key": "SHOW_COLLECTION_ID",
+      "value": "2",
+      "description": "Maintainerr collection ID for Plex TV Shows library.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Kids Movies collection",
+      "key": "KIDS_MOVIE_COLLECTION_ID",
+      "value": "3",
+      "description": "Maintainerr collection ID for Kids Movies.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Anime Movies collection",
+      "key": "ANIME_MOVIE_COLLECTION_ID",
+      "value": "4",
+      "description": "Maintainerr collection ID for Anime Movies.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Kids TV collection",
+      "key": "KIDS_SHOW_COLLECTION_ID",
+      "value": "5",
+      "description": "Maintainerr collection ID for Kids TV Shows.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Anime TV collection",
+      "key": "ANIME_SHOW_COLLECTION_ID",
+      "value": "6",
+      "description": "Maintainerr collection ID for Anime TV Shows.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Minimum deletion days",
+      "key": "MIN_DELETE_DAYS",
+      "value": "1",
+      "description": "Minimum Maintainerr deletion delay allowed by the portal.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database file",
+      "key": "DATABASE_PATH",
+      "value": "/data/requests.sqlite3",
+      "description": "SQLite file inside the persistent /data mount.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Plex SSO client ID",
+      "key": "PLEX_SSO_CLIENT_ID",
+      "value": "media-approval-portal-community",
+      "description": "Stable Plex PIN client identifier; keep unchanged after first deployment.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,131 @@
+{
+  "name": "library-doctor",
+  "repo": "ghcr.io/spikey1965/library-doctor:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/spikey1965/library-doctor/pkgs/container/library-doctor",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--read-only --tmpfs /tmp --security-opt no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8790]/",
+  "icon": "https://raw.githubusercontent.com/spikey1965/library-doctor/main/assets/icon-512.png",
+  "project": "https://github.com/spikey1965/library-doctor",
+  "description": "Library Doctor checks your Plex library against Radarr, Sonarr and what's really on the disk, and tells you what needs fixing: missing files, duplicates (with which copy to keep and why), broken or too-short files, dubbed copies in the wrong language, episodes that never downloaded, subtitles that are only adverts, files far bigger than they need to be, and your apps' own warnings. Nothing is deleted without asking: every clean-up moves files to a trash folder on the same disk for 7 days first. An Analysis tab shows a library score (file integrity, quality, metadata, duplicates, app sync), trends, storage recovered and quality per library. After installing, open the WebUI, set a password, then add Plex and Radarr/Sonarr in Settings. Settings \u2192 Folder check shows whether each app sees your media at the same place as Library Doctor and suggests a mapping if not. Media path: point it at the share that holds your films and shows (one folder, mounted read-write), for example /mnt/user/data/media.",
+  "paths": [
+    {
+      "name": "Media",
+      "host": "/mnt/cache/data/media",
+      "container": "/media",
+      "mode": "rw",
+      "description": "The share with your films and shows (one folder that contains them all). Read-write: clean-ups move files into a hidden .library-doctor-trash folder inside it, which is instant on the same disk.",
+      "required": true
+    },
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/library-doctor",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings, password and the database.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8790",
+      "container": "8790",
+      "protocol": "tcp",
+      "description": "Port for the web page.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User that owns your media (Unraid default: 99 = nobody).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group that owns your media (Unraid default: 100 = users).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "Europe/London",
+      "description": "Your time zone, for the nightly scan.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Scan hour",
+      "key": "LD_SCAN_HOUR",
+      "value": "3",
+      "description": "Hour of the automatic scan until you set days and a time in Settings. On arrays whose disks spin down, scanning once a week (Settings) lets them sleep.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Built-in login",
+      "key": "LD_AUTH",
+      "value": "on",
+      "description": "on = Library Doctor asks for its own password. Only set off if another login (Authelia, Authentik, your proxy) protects the page.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted proxies",
+      "key": "LD_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional, behind a reverse proxy: its address or range (e.g. 172.17.0.0/16 for a proxy container on Unraid's default network). Only then are its forwarded visitor addresses believed. With the login off, only these addresses get an answer.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed host names",
+      "key": "LD_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Optional: the name(s) you open Library Doctor by, comma-separated (e.g. ld.example.com). Other names are refused, which stops DNS rebinding. Strongly recommended when the built-in login is off. IP addresses always work.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Incomplete folder: days untouched",
+      "key": "LD_INCOMPLETE_DAYS",
+      "value": "3",
+      "description": "Downloads: how many days an item in your download clients' incomplete folder must be untouched (and unknown to every client) before it's offered for the trash.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ClamAV host",
+      "key": "LD_CLAMD_HOST",
+      "value": "",
+      "description": "Optional: your ClamAV container's address, for the Virus Scan check.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Night download window ends",
+      "key": "LD_DOWNLOAD_WINDOW_END",
+      "value": "",
+      "description": "Optional: if downloads only run at night, the hour that window ends (e.g. 7).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,97 @@
+{
+  "name": "chitra-frame",
+  "repo": "ghcr.io/233-solutions-inc/chitra-frame:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/orgs/233-Solutions-Inc/packages/container/package/chitra-frame",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--tmpfs /tmp:rw,exec,nosuid,size=512m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8099]/",
+  "icon": "https://raw.githubusercontent.com/233-Solutions-Inc/chitra-frame/main/icon.png",
+  "project": "https://chitra.art",
+  "description": "Chitra Frame shows art from chitra.art (https://chitra.art) on a Samsung The Frame TV. It needs a Samsung The Frame on the same network as this server and a chitra.art account; other TVs and displays will follow. It runs on your own network, around the clock: it signs in with a code you confirm on chitra.art (no password is stored), finds and pairs with the TV, and changes the picture on the schedule you choose on chitra.art/frame. Your own photos can go round a work that leaves room; they are read from a folder you map and never leave this server. SETUP: set a Setup page password below, start the container, then open the WebUI. The page shows a sign-in code, finds your TV (choose Allow on the TV with its remote the first time) and asks which way it hangs. KEEP THE SETUP PAGE PRIVATE: it can change what your Frame shows and sign the app in or out. Nothing can be changed without the password, but the page is plain HTTP, so do not forward its port or publish it to the internet, and restrict access on your network as suits you. When setup is finished, turn the page off (the button at the bottom of the page, or set Setup page to off here): the app keeps playing and no port is open. Host networking is required: the TV is found by a network search and woken with Wake-on-LAN, neither of which crosses Docker's bridge.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/chitra-frame",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Everything the app keeps: its settings, the chitra.art sign-in, the TV's pairing, the copies of pictures sent to the TV (20 by default, a few megabytes each) and the optional log. Keep it on appdata so it survives updates.",
+      "required": true
+    },
+    {
+      "name": "My photos",
+      "host": "",
+      "container": "/photos",
+      "mode": "ro",
+      "description": "Optional. A share or folder of your own photos to show round a work that leaves room. Mapped read-only: the app never changes or uploads them. Leave empty if you do not want this.",
+      "required": false
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Setup page password",
+      "key": "CHITRA_FRAME_WEB_PASSWORD",
+      "value": "",
+      "description": "Required to change anything on the setup page, at least 8 characters. Without it the page only shows status. This protects the page from anyone else who can reach this server's address; it is not your chitra.art password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Setup page",
+      "key": "CHITRA_FRAME_WEB",
+      "value": "on",
+      "description": "off opens no port at all: use it once setup is finished. The app keeps playing; what plays is chosen on chitra.art/frame.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup page port",
+      "key": "CHITRA_FRAME_WEB_PORT",
+      "value": "8099",
+      "description": "The port the setup page listens on (host networking, so change it here if 8099 is taken).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TV address",
+      "key": "CHITRA_FRAME_TV_HOST",
+      "value": "",
+      "description": "Optional. The TV's IP address, to skip the network search. Give the TV a fixed address on your router if you set this.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "",
+      "description": "Optional, for the times in the log and on the setup page, for example America/Toronto.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user the app runs as (Unraid's nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group the app runs as (Unraid's users).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

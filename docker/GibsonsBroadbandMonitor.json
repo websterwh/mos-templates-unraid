@@ -1,0 +1,91 @@
+{
+  "name": "Gibsons-Broadband-Monitor",
+  "repo": "ghcr.io/gibbo1973/gibsons-broadband-monitor:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://ghcr.io",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--security-opt=no-new-privileges --cap-drop=ALL --cap-add=CHOWN --cap-add=SETUID --cap-add=SETGID",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8765]/",
+  "icon": "https://raw.githubusercontent.com/gibbo1973/gibsons-broadband-monitor/main/app/static/icon.png",
+  "project": "https://github.com/gibbo1973/gibsons-broadband-monitor",
+  "description": "Gibson's Broadband Monitor is a self-hosted internet speed and reliability monitor with a modern dashboard available in 16 languages. Features include automatic browser-language detection, scheduled speed testing, historical graphs, 24-hour to all-time statistics, host network data usage logging with daily charts and an optional monthly warning level, outage tracking and optional phone notifications.",
+  "paths": [
+    {
+      "name": "Persistent Data",
+      "host": "/mnt/cache/appdata/gibsons-broadband-monitor",
+      "container": "/data",
+      "mode": "rw",
+      "description": "SQLite database and local records",
+      "required": true
+    },
+    {
+      "name": "Host Network Counters (read only)",
+      "host": "/proc/1/net/dev",
+      "container": "/host/proc/net/dev",
+      "mode": "ro",
+      "description": "Read-only host interface RX/TX counters. Required to measure whole-server network traffic while retaining Docker bridge mode.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web Interface",
+      "host": "8765",
+      "container": "8765",
+      "protocol": "tcp",
+      "description": "Dashboard port",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "Europe/London",
+      "description": "Display timezone",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Full speed tests every (minutes)",
+      "key": "SPEED_INTERVAL_MINUTES",
+      "value": "60",
+      "description": "Default interval (configurable later in dashboard)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Connectivity check every (seconds)",
+      "key": "PROBE_INTERVAL_SECONDS",
+      "value": "30",
+      "description": "Default probe interval",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dashboard password (optional)",
+      "key": "DASHBOARD_PASSWORD",
+      "value": "",
+      "description": "Set a password when dashboard might be remotely accessible",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Session signing key",
+      "key": "SECRET_KEY",
+      "value": "",
+      "description": "Use a long random secret to preserve login sessions across restarts",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

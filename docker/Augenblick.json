@@ -1,0 +1,99 @@
+{
+  "name": "Augenblick",
+  "repo": "ghcr.io/orohde/augenblick:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/orohde/Augenblick/pkgs/container/augenblick",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/orohde/unraid-templates/main/icons/augenblick.png",
+  "project": "https://worldgate.de/en/augenblick-en/",
+  "description": "Augenblick! is a photo library that works on your existing folders. Folders stay the truth: there is no database of its own beyond a rebuildable index, and everything you change \u2013 date, place, description, keywords, albums, names of people \u2013 is written into the photo file itself. Timeline, map, folder tree, face recognition (local, no cloud), duplicates, memories, lossless rotating, picture editing that keeps the original, upload from the phone over WebDAV into an inbox, optional AI proposals for descriptions and keywords. Accounts and areas control who sees which top-level folder. Available in German, English, French and Italian. First start: point \"Photos\" at the share that holds your pictures and open the web UI; the first visit (from your home network) creates the administrator account. Each folder directly below \"Photos\" becomes an area. Everything else (accounts, areas, face recognition, phone upload, AI, language) is set in the app. Augenblick! only reads until you set \"Read-only\" to false. Make a backup of your photos before you let any program write into them \u2013 this one included. The app runs as nobody:users (PUID 99, PGID 100), the usual owner of Unraid shares; the photo folders are never re-owned, so nobody:users needs write access there.",
+  "paths": [
+    {
+      "name": "Photos",
+      "host": "/mnt/cache/Fotos",
+      "container": "/fotos",
+      "mode": "rw",
+      "description": "Your photo folders. Each folder directly below becomes an area (for example Family, Screenshots, Inbox). Files are only changed, moved or deleted when writing is allowed and you do it in the app.",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/augenblick",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Index, previews, accounts, settings, journal of changes. The index and previews can be rebuilt from the photos; accounts, settings and the journal cannot, so include it in your backup.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8450",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Host port for the web interface. The container listens on 8000.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Read-only",
+      "key": "AUGENBLICK_READONLY",
+      "value": "true",
+      "description": "true = Augenblick! only reads (the default). Set to false to let it write into the photos: dates, places, keywords, names, rotating, sorting, the inbox upload, the trash. Back up your photos first.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Berlin",
+      "description": "Time zone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the app runs as (99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the app runs as (100 = users).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "0002",
+      "description": "umask for new files and folders (0002 = group users may write).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Rescan interval",
+      "key": "AUGENBLICK_RESCAN_MINUTES",
+      "value": "15",
+      "description": "How often the folders are looked through for new or changed files, in minutes.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,331 @@
+{
+  "name": "ph-intercept",
+  "repo": "m00grin/ph-intercept:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://hub.docker.com/r/m00grin/ph-intercept",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--cap-drop=ALL --security-opt=no-new-privileges --memory=128m --pids-limit=20",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:4653]/",
+  "icon": "https://raw.githubusercontent.com/m00grin/unraid-templates/main/images/ph-intercept.png",
+  "project": "https://github.com/m00grin/ph-intercept",
+  "description": "Real-time DNS dashboard for Pi-hole v6, AdGuard Home, and Technitium DNS. Every query becomes a ship on screen: allowed queries fly past as friendlies, and blocked ones get shot down by an interceptor. The HUD shows live stats and lets you pause blocking with a timer. Setup: pick your PROVIDER, then fill in the URL and credentials for that provider only. Leave the other providers' fields blank. - Pi-hole: API URL like http://192.168.1.x:80/api and an app password (Pi-hole Settings, Web interface / API, Configure app password). - AdGuard Home: control URL like http://192.168.1.x:3000/control plus username and password. - Technitium: web console URL like http://192.168.1.x:5380 plus an API token. Install the Query Logs (Sqlite) app in Technitium so ships spawn. Optional settings (backgrounds, ignored domains, 2-player split screen with a second DNS server) are under Show more settings.",
+  "paths": [
+    {
+      "name": "Backgrounds folder",
+      "host": "/mnt/cache/appdata/ph-intercept/bg",
+      "container": "/app/static/bg",
+      "mode": "ro",
+      "description": "Folder for custom background images, used with the Custom background image setting.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "4653",
+      "container": "4653",
+      "protocol": "tcp",
+      "description": "Port for the dashboard. Change it if 4653 is already in use on your server.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "DNS provider",
+      "key": "PROVIDER",
+      "value": "pihole",
+      "description": "Which DNS server to watch. Fill in only that provider's fields below.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Pi-hole: API URL",
+      "key": "PIHOLE_URL",
+      "value": "",
+      "description": "Pi-hole v6 API base URL, e.g. http://192.168.1.x:80/api (v5 is not supported).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Pi-hole: app password",
+      "key": "PIHOLE_PASSWORD",
+      "value": "",
+      "description": "Pi-hole app password, from Settings, Web interface / API, Configure app password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AdGuard Home: control URL",
+      "key": "ADGUARD_URL",
+      "value": "",
+      "description": "AdGuard Home control API base URL, e.g. http://192.168.1.x:3000/control",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AdGuard Home: username",
+      "key": "ADGUARD_USERNAME",
+      "value": "",
+      "description": "AdGuard Home username or email address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AdGuard Home: password",
+      "key": "ADGUARD_PASSWORD",
+      "value": "",
+      "description": "AdGuard Home password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Technitium: console URL",
+      "key": "TECHNITIUM_URL",
+      "value": "",
+      "description": "Technitium web console address, e.g. http://192.168.1.x:5380",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: API token",
+      "key": "TECHNITIUM_TOKEN",
+      "value": "",
+      "description": "Permanent API token from the Technitium console (recommended). Or leave blank and use the username and password under Show more settings.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Technitium: username",
+      "key": "TECHNITIUM_USER",
+      "value": "",
+      "description": "Console username, only if you are not using an API token.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: password",
+      "key": "TECHNITIUM_PASSWORD",
+      "value": "",
+      "description": "Console password, only if you are not using an API token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Technitium: 2FA code",
+      "key": "TECHNITIUM_TOTP",
+      "value": "",
+      "description": "Only if the console account has 2FA enabled. Not needed with an API token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Technitium: query log app",
+      "key": "TECHNITIUM_QUERY_LOG_APP",
+      "value": "Query Logs (Sqlite)",
+      "description": "Installed name of the Technitium query-log app. Change only if you renamed it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: query log class",
+      "key": "TECHNITIUM_QUERY_LOG_CLASS",
+      "value": "QueryLogsSqlite.App",
+      "description": "Class path of the Technitium query-log app. Change only if you renamed it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Default background",
+      "key": "BG_MODE",
+      "value": "starfield",
+      "description": "Starting background. Viewers can switch it live in the app.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sky region",
+      "key": "SKY_PRESET",
+      "value": "summer_triangle",
+      "description": "Constellations shown in the starfield background.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Custom background image",
+      "key": "BG_IMAGE",
+      "value": "",
+      "description": "Image URL, or /bg/your-file.jpg for a file in the backgrounds folder below. Leave blank to disable.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ESC return URL",
+      "key": "RETURN_URL",
+      "value": "",
+      "description": "Where pressing ESC takes you, e.g. your homelab dashboard. Leave blank to disable ESC.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Pi-hole: verify SSL",
+      "key": "PIHOLE_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if Pi-hole uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AdGuard Home: verify SSL",
+      "key": "ADGUARD_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if AdGuard Home uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: verify SSL",
+      "key": "TECHNITIUM_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if Technitium uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Pi-hole: ignored domains",
+      "key": "PIHOLE_IGNORE_DOMAINS",
+      "value": "",
+      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AdGuard Home: ignored domains",
+      "key": "ADGUARD_IGNORE_DOMAINS",
+      "value": "",
+      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: ignored domains",
+      "key": "TECHNITIUM_IGNORE_DOMAINS",
+      "value": "",
+      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second Pi-hole URL",
+      "key": "PIHOLE2_URL",
+      "value": "",
+      "description": "Second Pi-hole v6 API URL for split-screen 2-player mode. Leave blank to disable.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second Pi-hole password",
+      "key": "PIHOLE2_PASSWORD",
+      "value": "",
+      "description": "App password for the second Pi-hole, if it has one.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: second Pi-hole verify SSL",
+      "key": "PIHOLE2_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if the second Pi-hole uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second AdGuard URL",
+      "key": "ADGUARD2_URL",
+      "value": "",
+      "description": "Second AdGuard Home control URL for split-screen 2-player mode. Leave blank to disable.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second AdGuard username",
+      "key": "ADGUARD2_USERNAME",
+      "value": "",
+      "description": "Username for the second AdGuard Home.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second AdGuard password",
+      "key": "ADGUARD2_PASSWORD",
+      "value": "",
+      "description": "Password for the second AdGuard Home.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: second AdGuard verify SSL",
+      "key": "ADGUARD2_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if the second AdGuard Home uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second Technitium URL",
+      "key": "TECHNITIUM2_URL",
+      "value": "",
+      "description": "Second Technitium console URL for split-screen 2-player mode. Leave blank to disable.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second Technitium token",
+      "key": "TECHNITIUM2_TOKEN",
+      "value": "",
+      "description": "API token for the second Technitium server (recommended).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: second Technitium username",
+      "key": "TECHNITIUM2_USER",
+      "value": "",
+      "description": "Console username for the second Technitium server, only if you are not using an API token.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: second Technitium password",
+      "key": "TECHNITIUM2_PASSWORD",
+      "value": "",
+      "description": "Console password for the second Technitium server, only if you are not using an API token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: second Technitium 2FA code",
+      "key": "TECHNITIUM2_TOTP",
+      "value": "",
+      "description": "Only if the second server's console account has 2FA enabled. Not needed with an API token.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: second Technitium verify SSL",
+      "key": "TECHNITIUM2_VERIFY_SSL",
+      "value": "true",
+      "description": "Set to false if the second Technitium server uses HTTPS with a self-signed certificate.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

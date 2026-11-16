@@ -1,96 +1,145 @@
 {
   "name": "Dropbox",
-  "repo": "roninkenji/dropbox-docker",
+  "repo": "islamdiaa/dropbox-docker",
   "category": [
-    "Misc"
+    "Backup"
   ],
-  "registry": "https://hub.docker.com/r/roninkenji/dropbox-docker/",
+  "registry": "https://hub.docker.com/r/islamdiaa/dropbox-docker",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "--restart unless-stopped --ulimit nofile=1048576:1048576 --add-host telemetry.dropbox.com:127.0.0.1",
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:17500]",
-  "icon": "https://cf.dropboxstatic.com/static/images/icons/blue_dropbox_glyph-vflJ8-C5d.png",
-  "project": null,
-  "description": "What is Dropbox? \"One place for all your stuff, wherever you are.\" Dropbox is a home for all your photos, docs, videos, and files. Anything you add to Dropbox will automatically show up on all your computers, phones and even the Dropbox website... so you can access your stuff from anywhere. Dropbox also makes it super easy to share with others, whether you're a student or professional, parent or grandparent. Even if you accidentally spill a latte on your laptop, have no fear! Relax knowing that your stuff is safe in Dropbox and will never be lost. Container Mountpoints: * /dropbox : Dropbox home folder. The dropbox app needs to be able to change the folders out to upgrade itself. * /dropbox/Dropbox : Dropbox user files. This is your sync'd data folder. It can be share or just a plain folder under appdata. Do not use a cache + array folder as the Mover will break your files Network Ports: * 17500 : Dropbox LAN sync * 17500/udp : Dropbox LAN sync Environment Variables: * DROPBOX_USER: Dropbox user (default: nobody) * DROPBOX_USERID: Dropbox user id (default: 99) * DROPBOX_GROUP: Dropbox user group (default: users) * DROPBOX_GROUPID: Dropbox user group id (default: 100)",
+  "web_ui_url": "http://[IP]:[PORT:8001]/",
+  "icon": "https://raw.githubusercontent.com/islamdiaa/dropbox-docker/main/icon.png",
+  "project": "https://github.com/islamdiaa/dropbox-docker",
+  "description": "Run the official Dropbox headless daemon in Docker. Built for reliability \u2014 handles large accounts (1M+ files), auto-restarts on crash, and stays up-to-date by pulling the latest Dropbox client on every startup. Setup: 1. Install and start the container 2. Open the container log 3. Wait for a Dropbox URL to appear 4. Open the URL in your browser to link your account 5. Sync starts automatically IMPORTANT: The Dropbox client does not support FUSE filesystems. You MUST use a direct disk path for your sync folder: If your Dropbox share uses cache \"No\": /mnt/disk1/Dropbox If your Dropbox share uses cache \"Only\": /mnt/cache/Dropbox Do NOT use /mnt/user \u2014 it will not work. The container log warns you if it detects this. If Dropbox asks you to link again after every restart, put the config on a direct path too (e.g. /mnt/cache/appdata/dropbox). Problems? Check the container log first: it reports a sync folder Dropbox can't write to, and where your account actually syncs to. Open the WebUI for a status page showing sync progress, account link, memory and restarts. Features: status page, process supervision, Docker HEALTHCHECK, JSON status API, Prometheus metrics, telemetry crash fix, graceful shutdown, large account support. By Islam ElTayar \u2014 https://itayar.com",
   "paths": [
     {
-      "name": "Config folder",
-      "host": "/mnt/cache/appdata/dropbox",
-      "container": "/dropbox",
-      "mode": "rw",
-      "description": "Configuration files and updated dropbox binaries are stored here.",
-      "required": true
-    },
-    {
-      "name": "Data files",
+      "name": "Dropbox sync folder",
       "host": "/mnt/cache/Dropbox",
-      "container": "/dropbox/Dropbox",
+      "container": "/opt/dropbox/Dropbox",
       "mode": "rw",
-      "description": "This directory will contain the files sync'd into your Dropbox account. Use only a share where the cache setting is Only or No.",
+      "description": "Where your Dropbox files live. Must be a direct disk path (not /mnt/user).",
       "required": true
     },
     {
-      "name": "Timezone file",
-      "host": "/etc/localtime",
-      "container": "/etc/localtime",
-      "mode": "ro",
-      "description": "Timezone file",
+      "name": "Dropbox config",
+      "host": "/mnt/cache/appdata/dropbox",
+      "container": "/opt/dropbox/.dropbox",
+      "mode": "rw",
+      "description": "Persistent config and account data. If Dropbox asks you to link again after restarts, use a direct path such as /mnt/cache/appdata/dropbox.",
       "required": true
+    },
+    {
+      "name": "Dropbox client",
+      "host": "",
+      "container": "/opt/dropbox/bin",
+      "mode": "rw",
+      "description": "Optional. Keeps the Dropbox client (about 150 MB) across container updates, e.g. /mnt/user/appdata/dropbox-client. Leave empty to download it again after each update.",
+      "required": false
     }
   ],
   "ports": [
     {
-      "name": "Lan Sync Port (TCP)",
+      "name": "LAN Sync",
       "host": "17500",
       "container": "17500",
       "protocol": "tcp",
-      "description": "Port for Lan Sync",
-      "required": true,
+      "description": "Dropbox LAN sync discovery port.",
+      "required": false,
       "mask": false
     },
     {
-      "name": "Lan Sync Port (UDP)",
-      "host": "17500",
-      "container": "17500",
-      "protocol": "udp",
-      "description": "Port for Lan Sync",
-      "required": true,
+      "name": "Prometheus",
+      "host": "8000",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Prometheus metrics port (only if monitoring enabled).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Status page",
+      "host": "8001",
+      "container": "8001",
+      "protocol": "tcp",
+      "description": "Status page (WebUI) and JSON API. Needs monitoring enabled.",
+      "required": false,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "User",
-      "key": "DROPBOX_USER",
-      "value": "nobody",
-      "description": "User to run dropbox as.",
-      "required": false,
-      "mask": false
-    },
-    {
       "name": "User ID",
-      "key": "DROPBOX_USERID",
+      "key": "DROPBOX_UID",
       "value": "99",
-      "description": "uid to run dropbox as.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Group",
-      "key": "DROPBOX_GROUP",
-      "value": "users",
-      "description": "Group to run dropbox as.",
+      "description": "UID for file ownership (99 = nobody on Unraid).",
       "required": false,
       "mask": false
     },
     {
       "name": "Group ID",
-      "key": "DROPBOX_GROUPID",
+      "key": "DROPBOX_GID",
       "value": "100",
-      "description": "gid to run dropbox as.",
+      "description": "GID for file ownership (100 = users on Unraid).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "Container timezone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Skip permissions",
+      "key": "SKIP_SET_PERMISSIONS",
+      "value": "true",
+      "description": "Skip recursive chown on startup. Recommended for large accounts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Startup timeout",
+      "key": "DROPBOX_STARTUP_TIMEOUT",
+      "value": "600",
+      "description": "Seconds to wait for daemon initialization. Increase for very large accounts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max restarts",
+      "key": "DROPBOX_MAX_RESTARTS",
+      "value": "20",
+      "description": "How many times to restart the daemon on crash before giving up.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Polling interval",
+      "key": "POLLING_INTERVAL",
+      "value": "30",
+      "description": "Seconds between status checks.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Ownership repair",
+      "key": "OWNERSHIP_FIX_MODE",
+      "value": "full",
+      "description": "full: chown files in the sync folder not owned by User ID. group-only: only set their group. disabled: never change ownership.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Enable monitoring",
+      "key": "ENABLE_MONITORING",
+      "value": "true",
+      "description": "Serve the status page and JSON API (port 8001) and Prometheus metrics (port 8000).",
       "required": false,
       "mask": false
     }

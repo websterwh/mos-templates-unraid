@@ -1,0 +1,230 @@
+{
+  "name": "Ultrafeeder",
+  "repo": "ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder/pkgs/container/docker-adsb-ultrafeeder",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--device-cgroup-rule=c 189:* rwm --tmpfs /run:exec,size=256M --tmpfs /tmp:size=128M --tmpfs /var/log:size=32M",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/Eurotimmy/unraid-templates/main/Ultrafeeder/ultrafeeder.png",
+  "project": "https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder",
+  "description": "Ultrafeeder is the SDR-Enthusiasts all-in-one ADS-B container: it decodes 1090 MHz aircraft signals from an RTL-SDR dongle with readsb, shows them on a live tar1090 map, graphs your reception with graphs1090, and can feed many aggregators (adsb.fi, airplanes.live, ADSBExchange and others) with MLAT. It also works as a \"receiver\" for other feeder containers. For example, the FR24/FlightAware all-in-one containers can take their data from Ultrafeeder's Beast output (port 30005) instead of opening the dongle themselves. :: QUICK START :: 1. Plug in your RTL-SDR dongle. Make sure no other container (dump1090, fr24feed-piaware, etc.) is using it. 2. Set your receiver latitude, longitude and altitude (metres, e.g. 18m). 3. Start the container and open the WebUI. Aircraft should appear within a minute. :: POWERING AN LNA (BIAS-TEE) :: If you use a bias-tee powered LNA/filter with an RTL-SDR Blog V3/V4, set \"Enable Bias-Tee\" to true AND put --enable-biastee in \"Extra readsb Arguments\". The second setting makes readsb keep the bias-tee on after it opens the dongle; some decoders reset it, which leaves the LNA unpowered and blocking signal. :: GAIN :: \"auto\" uses readsb's built-in auto-gain (recommended by SDR-Enthusiasts). You can also set a fixed value in dB, e.g. 40.2. :: FEEDING AGGREGATORS :: Use ULTRAFEEDER_CONFIG to add feeds, e.g. adsb,feed.adsb.fi,30004,beast_reduce_plus_out;mlat,feed.adsb.fi,31090 and set UUID (generate one with: cat /proc/sys/kernel/random/uuid). See the project README for the full list. This is a community template. It is not affiliated with SDR-Enthusiasts. Please report template problems via the Support link.",
+  "paths": [
+    {
+      "name": "Globe history",
+      "host": "/mnt/cache/appdata/ultrafeeder/globe_history",
+      "container": "/var/globe_history",
+      "mode": "rw",
+      "description": "Persistent tar1090 history and readsb state.",
+      "required": false
+    },
+    {
+      "name": "Graphs data",
+      "host": "/mnt/cache/appdata/ultrafeeder/graphs1090",
+      "container": "/var/lib/collectd",
+      "mode": "rw",
+      "description": "Persistent graphs1090 data.",
+      "required": false
+    },
+    {
+      "name": "USB bus",
+      "host": "/dev/bus/usb",
+      "container": "/dev/bus/usb",
+      "mode": "rw",
+      "description": "Gives the container access to the RTL-SDR USB device.",
+      "required": true
+    },
+    {
+      "name": "Disk stats (graphs)",
+      "host": "/proc/diskstats",
+      "container": "/proc/diskstats",
+      "mode": "ro",
+      "description": "Read-only, used by graphs1090 for system graphs.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI (tar1090 map)",
+      "host": "8080",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "tar1090 live map, graphs1090 (/graphs1090/) and stats. Change the host port if 8080 is already in use.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Beast output",
+      "host": "30005",
+      "container": "30005",
+      "protocol": "tcp",
+      "description": "Beast data output. Point other feeder containers here (host IP:30005), e.g. fr24feed-piaware with SERVICE_ENABLE_IMPORT_OVER_NETCAT.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SBS/BaseStation output",
+      "host": "30003",
+      "container": "30003",
+      "protocol": "tcp",
+      "description": "SBS (BaseStation) format output for tools such as Virtual Radar Server.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "JSON position output",
+      "host": "30047",
+      "container": "30047",
+      "protocol": "tcp",
+      "description": "JSON position output.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Receiver latitude",
+      "key": "READSB_LAT",
+      "value": "",
+      "description": "Your receiver's latitude in decimal degrees, e.g. -28.0875",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Receiver longitude",
+      "key": "READSB_LON",
+      "value": "",
+      "description": "Your receiver's longitude in decimal degrees, e.g. 153.3922",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Receiver altitude",
+      "key": "READSB_ALT",
+      "value": "",
+      "description": "Antenna altitude above sea level with unit, e.g. 18m or 60ft",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Device type",
+      "key": "READSB_DEVICE_TYPE",
+      "value": "rtlsdr",
+      "description": "rtlsdr for RTL-SDR dongles. Other options: modesbeast, gnshulc. Leave empty if this container only receives network data.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RTL-SDR serial",
+      "key": "READSB_RTLSDR_DEVICE",
+      "value": "",
+      "description": "Optional. Serial number of the dongle to use. Only needed if you have more than one RTL-SDR.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Gain",
+      "key": "READSB_GAIN",
+      "value": "auto",
+      "description": "auto = readsb built-in auto-gain (recommended). Or a fixed value in dB such as 40.2. autogain = legacy slow auto-gain script.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PPM correction",
+      "key": "READSB_RTLSDR_PPM",
+      "value": "",
+      "description": "Optional oscillator correction in PPM. Usually not needed for TCXO dongles such as the RTL-SDR Blog V3/V4.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Enable Bias-Tee",
+      "key": "READSB_ENABLE_BIASTEE",
+      "value": "false",
+      "description": "true to power a bias-tee LNA/filter through the coax (RTL-SDR Blog V3/V4 and similar). Also add --enable-biastee to Extra readsb Arguments.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Extra readsb Arguments",
+      "key": "READSB_EXTRA_ARGS",
+      "value": "",
+      "description": "Extra arguments passed to readsb. For a bias-tee powered LNA use: --enable-biastee",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Ultrafeeder config (feeds)",
+      "key": "ULTRAFEEDER_CONFIG",
+      "value": "",
+      "description": "Optional semicolon-separated list of feeds/MLAT/inputs. See the project README (ULTRAFEEDER_CONFIG section).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Feeder UUID",
+      "key": "UUID",
+      "value": "",
+      "description": "Optional. Unique ID sent to aggregators. Generate with: cat /proc/sys/kernel/random/uuid",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "MLAT user name",
+      "key": "MLAT_USER",
+      "value": "",
+      "description": "Optional. Name shown on aggregator MLAT sync maps.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Location accuracy",
+      "key": "READSB_RX_LOCATION_ACCURACY",
+      "value": "2",
+      "description": "0 = no location, 1 = 2 decimals, 2 = exact, 3 = 1 decimal, 4 = 0 decimals",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Collect range statistics",
+      "key": "READSB_STATS_RANGE",
+      "value": "true",
+      "description": "true to collect range statistics for the graphs1090 polar plot.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update tar1090 at start",
+      "key": "UPDATE_TAR1090",
+      "value": "true",
+      "description": "true to update tar1090 and its aircraft database at container start.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map page title",
+      "key": "TAR1090_PAGETITLE",
+      "value": "Ultrafeeder",
+      "description": "Title shown on the tar1090 map page.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOGLEVEL",
+      "value": "error",
+      "description": "verbose, error or none",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,99 @@
+{
+  "name": "SFTPad",
+  "repo": "ghcr.io/yogui26/sftpad:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://ghcr.io/yogui26/sftpad",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/Yogui26/sftpad/main/public/icons/icon-512.png",
+  "project": "https://github.com/Yogui26/sftpad",
+  "description": "Touch-friendly, installable (PWA) web SFTP client inspired by FileZilla. Dual local/remote pane, server-side transfer queue with resume, site manager with encrypted credentials. The \"local\" side is the folder mounted on /data (your Unraid shares). Interface in English and French.",
+  "paths": [
+    {
+      "name": "Configuration",
+      "host": "/mnt/cache/appdata/sftpad",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Sites, encrypted credentials, transfer queue",
+      "required": true
+    },
+    {
+      "name": "Local storage",
+      "host": "/mnt/user",
+      "container": "/data",
+      "mode": "rw",
+      "description": "What SFTPad sees as &quot;local&quot; (e.g. /mnt/user for all shares, or a single share)",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Web interface port",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User that owns downloaded files (99 = nobody)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group of downloaded files (100 = users)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "000",
+      "description": "Permission mask for created files",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "Europe/Paris",
+      "description": "Container time zone, e.g. Europe/Paris or America/New_York",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "description": "Optional. Empty = password chosen in the interface on first launch",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Authentication",
+      "key": "AUTH",
+      "value": "",
+      "description": "Set to &quot;none&quot; ONLY if access is protected by an authenticating reverse proxy (Authelia, Authentik\u2026)",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

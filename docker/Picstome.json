@@ -1,0 +1,308 @@
+{
+  "name": "Picstome",
+  "repo": "jomom50/picstome:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://hub.docker.com/r/jomom50/picstome",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/jomom50/picstome-unraid/main/icon.png",
+  "project": "https://github.com/picstome/picstome",
+  "description": "Self-hosted galleries, contracts, invoicing and client management for photographers. Everything runs in one container: web server, PHP, queue worker, scheduler, SQLite database and MinIO photo storage.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/picstome",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The only path that has to persist: database, logs and generated secrets (plus photos, unless the optional path below is mapped). Any directory works \u2014 on Unraid the usual choice is /mnt/user/appdata/picstome; on another host use something like /srv/picstome.",
+      "required": true
+    },
+    {
+      "name": "Photo Storage Path",
+      "host": "/mnt/cache/appdata/picstome/minio",
+      "container": "/data/minio",
+      "mode": "rw",
+      "description": "Optional. A separate directory for gallery photos, handy for keeping them out of appdata backups or on a bigger disk. Any path works and it can be changed or removed later; if it is removed, photos stay under Appdata. The object store keeps its own layout, so the files are not browsable as plain images.",
+      "required": false
+    },
+    {
+      "name": "Upload Temp Directory",
+      "host": "/data/tmp",
+      "container": "UPLOAD_TMP_DIR",
+      "mode": "rw",
+      "description": "Where incoming files are buffered before processing. Keep it under Appdata (or another mapped path with room for the largest upload), never the container filesystem.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8282",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Port for the Picstome web interface. Container port is 80.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Photo Storage Port",
+      "host": "9000",
+      "container": "9000",
+      "protocol": "tcp",
+      "description": "MinIO S3 endpoint. Browsers download gallery photos from this port, so it must be reachable from client devices.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "APP_URL",
+      "value": "http://[IP]:[PORT:80]",
+      "description": "Address used in emails, share links and contracts. Use the exact public URL, including https:// when behind a TLS reverse proxy.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Photo Storage URL",
+      "key": "PICSTOME_PHOTOS_URL",
+      "value": "http://[IP]:[PORT:9000]",
+      "description": "Public address of the S3 photo endpoint, without the bucket name. Behind a reverse proxy use a dedicated hostname such as https://photos.example.com.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Admin Email",
+      "key": "PICSTOME_ADMIN_EMAIL",
+      "value": "",
+      "description": "Email of the admin account created on first start. This address also grants admin access later.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Admin Name",
+      "key": "PICSTOME_ADMIN_NAME",
+      "value": "Picstome Admin",
+      "description": "Display name for the first admin account and its studio.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Admin Password",
+      "key": "PICSTOME_ADMIN_PASSWORD",
+      "value": "",
+      "description": "Password for the first admin account. Only used when no user exists yet. Leave empty to generate one into the appdata folder.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Admin Unlimited",
+      "key": "PICSTOME_ADMIN_UNLIMITED",
+      "value": "true",
+      "description": "Keep the admin account free of the hosted plan limits (1 GB storage, one contract and one invoice per month). Enforced on every start, so an account registered in the web UI is promoted too. Set to false to leave the admin on the free plan.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Host",
+      "key": "MAIL_HOST",
+      "value": "",
+      "description": "Mail server for account verification, gallery and contract emails. Only needed when Mail Transport is smtp \u2014 leave it empty to install without mail and set it later.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Port",
+      "key": "MAIL_PORT",
+      "value": "587",
+      "description": "587 for STARTTLS, 465 for implicit TLS.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP Encryption",
+      "key": "MAIL_SCHEME",
+      "value": "smtp",
+      "description": "smtp for port 587 (STARTTLS), smtps for port 465.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "SMTP Username",
+      "key": "MAIL_USERNAME",
+      "value": "",
+      "description": "Usually the full email address for your mail provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Password",
+      "key": "MAIL_PASSWORD",
+      "value": "",
+      "description": "Password or app password from your mail provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "From Address",
+      "key": "MAIL_FROM_ADDRESS",
+      "value": "",
+      "description": "Sender address shown on outgoing email. Leave empty to use the admin email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "From Name",
+      "key": "MAIL_FROM_NAME",
+      "value": "Picstome",
+      "description": "Sender name shown on outgoing email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Mail Transport",
+      "key": "MAIL_MAILER",
+      "value": "smtp",
+      "description": "smtp sends real email. log writes messages to the container log instead, useful while testing.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "APP_TIMEZONE",
+      "value": "UTC",
+      "description": "Application timezone, for example Europe/Madrid. Affects reminders and contract dates.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Language",
+      "key": "APP_LOCALE",
+      "value": "en",
+      "description": "Default interface language: en or es.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Max Upload Size",
+      "key": "UPLOAD_MAX_SIZE",
+      "value": "512M",
+      "description": "Maximum size of a single upload. Applies to nginx, PHP and the Livewire upload rule. Use a size like 512M or 2G. If a reverse proxy sits in front, its body limit has to be at least as large, on both the app and the photo hostname.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PHP Request Timeout",
+      "key": "PHP_REQUEST_TIMEOUT",
+      "value": "1800",
+      "description": "Hard ceiling in seconds for a single PHP request. Slow uploads of large files need this raised together with Max Upload Size.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PHP Memory Limit",
+      "key": "PHP_MEMORY_LIMIT",
+      "value": "512M",
+      "description": "Memory allowed per PHP process.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PHP Timeout",
+      "key": "PHP_MAX_EXECUTION_TIME",
+      "value": "300",
+      "description": "Seconds a web request may run. Large gallery downloads are handled separately.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Photo CDN Mode",
+      "key": "PICSTOME_PHOTO_CDN_DOMAIN",
+      "value": "bunny",
+      "description": "bunny serves photos directly from your own storage (recommended, nothing leaves your server). wsrv.nl resizes images through a third-party CDN, which must be able to reach your Photo Storage URL.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Deleting Issued Invoices",
+      "key": "PICSTOME_ALLOW_INVOICE_DELETE",
+      "value": "false",
+      "description": "Off by default. When enabled, an invoice that was already issued can be deleted from its page, together with its stored PDF. The number it used stays consumed, so the series will show a gap, and most tax regimes require issued invoices to be kept and corrected with a credit note instead.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Grid Thumbnail Size",
+      "key": "PICSTOME_PHOTO_SMALL_THUMB_RESIZE",
+      "value": "1000",
+      "description": "Pixel size of the WebP thumbnails used by gallery grids. 1000 matches the lightbox and stays sharp on high-density screens; 500 is lighter on disk. After changing it, regenerate existing thumbnails with photos:generate-thumbnails --force.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "TRUSTED_PROXIES",
+      "value": "*",
+      "description": "Reverse proxies allowed to send X-Forwarded headers. * accepts any proxy, which is normal on a home network. Set the proxy IP for a stricter setup.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Landing Page",
+      "key": "LANDING_REDIRECT",
+      "value": "",
+      "description": "Optional. Send anonymous visitors who open the root URL to this public page instead of the login screen, for example /@yourhandle/portfolio. Signed-in users still reach the dashboard. Leave empty to keep the default behaviour.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Run Migrations",
+      "key": "AUTO_MIGRATE",
+      "value": "true",
+      "description": "Apply database migrations on every start. Leave enabled so updates always migrate.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "warning",
+      "description": "Laravel log level: debug, info, warning or error.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "S3 Bucket",
+      "key": "S3_BUCKET",
+      "value": "picstome",
+      "description": "Name of the bucket inside the bundled object store. It is created on first start, so changing it is safe; existing photos stay under the old bucket.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "S3 Region",
+      "key": "S3_REGION",
+      "value": "us-east-1",
+      "description": "Region reported to the S3 client. MinIO accepts us-east-1 by default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Queue Worker Timeout",
+      "key": "QUEUE_WORKER_TIMEOUT",
+      "value": "3700",
+      "description": "Seconds the queue worker allows per job. Must stay above the gallery archive timeout of 3600.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

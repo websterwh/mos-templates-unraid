@@ -1,0 +1,393 @@
+{
+  "name": "Sure-Worker",
+  "repo": "ghcr.io/we-promise/sure:stable",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/we-promise/sure/pkgs/container/sure",
+  "network": "sure-net",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": "bundle exec sidekiq",
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/yusseiin/unraid-templates/main/img/sure.png",
+  "project": "https://github.com/we-promise/sure",
+  "description": "Background worker (Sidekiq) for Sure, the self-hosted personal finance app. Install the main \"Sure\" template first. The worker runs bank syncs, CSV/PDF imports, daily market data, AI jobs and sends all emails (password resets, rule notifications). Without it, imports and syncs never complete. Use the SAME image tag, Secret Key Base, Active Record Encryption keys (Primary Key, Deterministic Key, Key Derivation Salt - if you set them), database settings, Redis URL and Storage path as the Sure container. Start it after Sure has finished its first boot (database migrations). This container is on the \"sure-net\" Docker network with postgres17_sure, redis_sure and Sure. Database Host and Redis URL are already set for them. Install order: postgres17_sure, redis_sure, Sure, Sure-Worker. Full step-by-step guide: https://github.com/Yusseiin/Unraid-templates/blob/main/docs/sure-setup.md SMTP settings only need to be set here: email is sent by the worker, not the web container. SMTP TLS Enabled must be exactly \"true\" for SMTPS (port 465); use \"false\" for STARTTLS on port 587.",
+  "paths": [
+    {
+      "name": "Storage",
+      "host": "/mnt/cache/appdata/sure/storage",
+      "container": "/rails/storage",
+      "mode": "rw",
+      "description": "Must be the same path used by the Sure container.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Secret Key Base",
+      "key": "SECRET_KEY_BASE",
+      "value": "",
+      "description": "Required. Must be identical to the value in the Sure container.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Encryption Primary Key",
+      "key": "ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY",
+      "value": "",
+      "description": "MUST be identical to the value in the Sure container. Set all three or none (leave blank only if blank there too).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Encryption Deterministic Key",
+      "key": "ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY",
+      "value": "",
+      "description": "MUST be identical to the value in the Sure container. Set all three or none (leave blank only if blank there too).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Encryption Key Derivation Salt",
+      "key": "ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT",
+      "value": "",
+      "description": "MUST be identical to the value in the Sure container. Set all three or none (leave blank only if blank there too).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Database Host",
+      "key": "DB_HOST",
+      "value": "postgres17_sure",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Port",
+      "key": "DB_PORT",
+      "value": "5432",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Name",
+      "key": "POSTGRES_DB",
+      "value": "sure_production",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database User",
+      "key": "POSTGRES_USER",
+      "value": "sure_user",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database Password",
+      "key": "POSTGRES_PASSWORD",
+      "value": "",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Redis URL",
+      "key": "REDIS_URL",
+      "value": "redis://redis_sure:6379/1",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "App Domain",
+      "key": "APP_DOMAIN",
+      "value": "",
+      "description": "Host name Sure is reached at (e.g. sure.example.com). Used to build links in emails.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Self Hosted",
+      "key": "SELF_HOSTED",
+      "value": "true",
+      "description": "Enables self-hosting features. Leave true.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Assume SSL",
+      "key": "RAILS_ASSUME_SSL",
+      "value": "false",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Force SSL",
+      "key": "RAILS_FORCE_SSL",
+      "value": "false",
+      "description": "Same as the Sure container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Email Sender",
+      "key": "EMAIL_SENDER",
+      "value": "",
+      "description": "Address emails are sent from (e.g. sure@example.com). Must be allowed by your SMTP server.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Address",
+      "key": "SMTP_ADDRESS",
+      "value": "",
+      "description": "SMTP server host name (e.g. smtp.example.com). Leave blank to disable email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Port",
+      "key": "SMTP_PORT",
+      "value": "465",
+      "description": "465 for SMTPS (TLS Enabled = true) or 587 for STARTTLS (TLS Enabled = false).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Username",
+      "key": "SMTP_USERNAME",
+      "value": "",
+      "description": "SMTP login user name.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Password",
+      "key": "SMTP_PASSWORD",
+      "value": "",
+      "description": "SMTP login password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SMTP TLS Enabled",
+      "key": "SMTP_TLS_ENABLED",
+      "value": "true",
+      "description": "Exactly 'true' = TLS from the start (SMTPS, port 465). Anything else = STARTTLS when offered (port 587).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP TLS Skip Verify",
+      "key": "SMTP_TLS_SKIP_VERIFY",
+      "value": "false",
+      "description": "Exactly 'true' disables SMTP certificate verification. Last resort only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Exchange Rate Provider",
+      "key": "EXCHANGE_RATE_PROVIDER",
+      "value": "yahoo_finance",
+      "description": "Same as the Sure container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Securities Provider",
+      "key": "SECURITIES_PROVIDER",
+      "value": "yahoo_finance",
+      "description": "Same as the Sure container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Twelve Data API Key",
+      "key": "TWELVE_DATA_API_KEY",
+      "value": "",
+      "description": "Same as the Sure container.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Market Data Sync Timezone",
+      "key": "MARKET_DATA_SYNC_TIMEZONE",
+      "value": "UTC",
+      "description": "IANA timezone for the daily price import (e.g. Europe/Rome). Unknown names fall back to UTC. Use the same value in Sure and Sure-Worker. Values saved in Settings &gt; Self-Hosting take precedence.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Market Data Sync Time",
+      "key": "MARKET_DATA_SYNC_TIME",
+      "value": "22:00",
+      "description": "HH:MM (24h, in the Market Data Sync Timezone) for the daily price import, Monday to Friday. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Market Data Sync Enabled",
+      "key": "MARKET_DATA_SYNC_ENABLED",
+      "value": "1",
+      "description": "1 = import security prices daily (Monday to Friday), 0 = off. Do not leave blank (blank means off). Values saved in Settings &gt; Self-Hosting take precedence. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Assistant Type",
+      "key": "ASSISTANT_TYPE",
+      "value": "|builtin|external|mcp_only",
+      "description": "Forces the AI assistant type for the whole instance. Blank = each family chooses in Settings &gt; Self-Hosting. builtin = in-app chat using the OpenAI fields. external = your own agent (also needs EXTERNAL_ASSISTANT_URL / EXTERNAL_ASSISTANT_TOKEN). mcp_only = no in-app chat at all (sidebar, toggle and mobile tab hidden), MCP stays available for your own agent; background categorization keeps working. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI Access Token",
+      "key": "OPENAI_ACCESS_TOKEN",
+      "value": "",
+      "description": "Same as the Sure container (AI jobs run in the worker).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenAI Model",
+      "key": "OPENAI_MODEL",
+      "value": "",
+      "description": "Same as the Sure container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI URI Base",
+      "key": "OPENAI_URI_BASE",
+      "value": "",
+      "description": "Same as the Sure container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "External Assistant URL",
+      "key": "EXTERNAL_ASSISTANT_URL",
+      "value": "",
+      "description": "Only for Assistant Type external: your agent's OpenAI-compatible chat endpoint, e.g. https://your-agent/v1/chat/completions. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "External Assistant Token",
+      "key": "EXTERNAL_ASSISTANT_TOKEN",
+      "value": "",
+      "description": "Only for Assistant Type external: API token for your agent. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "External Assistant Model",
+      "key": "EXTERNAL_ASSISTANT_MODEL",
+      "value": "",
+      "description": "Only for Assistant Type external: model name. Blank = openclaw/main. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM Provider",
+      "key": "LLM_PROVIDER",
+      "value": "openai",
+      "description": "AI provider for chat and background AI jobs: openai (OpenAI or any OpenAI-compatible API such as Ollama) or anthropic (native Anthropic API, needs Anthropic API Key). Setting it here locks the choice on the Settings page. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Anthropic API Key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "Only for LLM Provider anthropic. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Anthropic Model",
+      "key": "ANTHROPIC_MODEL",
+      "value": "",
+      "description": "Only for LLM Provider anthropic. Blank = Sure's default Claude model. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM Context Window",
+      "key": "LLM_CONTEXT_WINDOW",
+      "value": "",
+      "description": "Token budget for OpenAI-compatible models. Blank = Settings page value or 2048. Raise it for larger local models (e.g. 8192). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI Request Timeout",
+      "key": "OPENAI_REQUEST_TIMEOUT",
+      "value": "",
+      "description": "Seconds per LLM request. Blank = Settings page value or 60. Raise for slow local models (e.g. 300 for Ollama on CPU). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AI Response Timeout",
+      "key": "AI_RESPONSE_TIMEOUT",
+      "value": "",
+      "description": "Seconds the chat waits for a full answer before showing no response. Blank = Settings page value or 90 (minimum 30). Raise for slow local models. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Vector Store Provider",
+      "key": "VECTOR_STORE_PROVIDER",
+      "value": "|pgvector|openai",
+      "description": "AI document search. Blank = hosted OpenAI when an OpenAI token is set. pgvector = store embeddings in postgres17_sure (needs an embeddings endpoint below). Best set before the first start of Sure, as its table is created by a database migration. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding URI Base",
+      "key": "EMBEDDING_URI_BASE",
+      "value": "",
+      "description": "OpenAI-compatible embeddings endpoint for pgvector, e.g. http://ollama:11434/v1. Blank = OpenAI URI Base, then OpenAI. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding Model",
+      "key": "EMBEDDING_MODEL",
+      "value": "mxbai-embed-large",
+      "description": "Embedding model name. Do not leave blank. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding Dimensions",
+      "key": "EMBEDDING_DIMENSIONS",
+      "value": "1024",
+      "description": "Must match the embedding model (1024 for mxbai-embed-large). Do not leave blank or change after pgvector data exists. Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Brandfetch Client ID",
+      "key": "BRAND_FETCH_CLIENT_ID",
+      "value": "",
+      "description": "Optional. Client ID from brandfetch.com for bank and merchant logos. Set it here rather than on the Settings page (a blank value here can clear a key saved there). Use the same value in Sure and Sure-Worker.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

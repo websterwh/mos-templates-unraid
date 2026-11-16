@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:3000]",
   "icon": "https://raw.githubusercontent.com/iuliandita/digarr/main/docs/logo.png",
   "project": "https://github.com/iuliandita/digarr",
-  "description": "AI-powered music discovery engine for self-hosted music stacks. Connects to Lidarr, Last.fm, ListenBrainz, Spotify, and more to find new artists you will actually like. Supports auto-playlists, subscription feeds, mood-based discovery, and genre browsing. Ships with a built-in embedded database -- no separate PostgreSQL container needed. Data is stored in the mapped data folder (/mnt/user/appdata/digarr/data), which must be writable by the container user (uid 1000). To use an external PostgreSQL instead, set the (advanced) Database URL variable.",
+  "description": "Self-hosted music discovery for your library. Find artists and albums from your listening history, review recommendations, and send approvals to Lidarr or slskd. Generate playlists for connected services, or run without Lidarr. Use a hosted AI provider or your own local model. Ships with a built-in embedded database -- no separate PostgreSQL container needed. Data is stored in the mapped data folder (/mnt/user/appdata/digarr/data) and automatic pre-migration backups in the mapped backups folder (/mnt/user/appdata/digarr/backups); both must be writable by the container user (uid 1000). To use an external PostgreSQL instead, set the (advanced) Database URL variable.",
   "paths": [
     {
       "name": "Data",
@@ -23,6 +23,14 @@
       "mode": "rw",
       "description": "Persistent storage for the built-in embedded database. Must be writable by the container user (uid 1000).",
       "required": true
+    },
+    {
+      "name": "Backups",
+      "host": "/mnt/cache/appdata/digarr/backups",
+      "container": "/app/backups",
+      "mode": "rw",
+      "description": "Persistent storage for automatic pre-migration backups (the last 14 are kept). Must be writable by the container user (uid 1000). Without this mapping, backups are lost when the container is recreated.",
+      "required": false
     }
   ],
   "ports": [
@@ -49,7 +57,7 @@
       "name": "Database URL",
       "key": "DATABASE_URL",
       "value": "",
-      "description": "Leave empty to use the built-in database. Set only to use an external PostgreSQL, e.g. postgresql://user:pass@host:5432/digarr",
+      "description": "Leave empty to use the built-in database. Set only to use an external PostgreSQL, e.g. postgresql://user:pass@host:5432/digarr. Percent-encode username, password, and database-name components (pass#word becomes pass%23word; a literal % becomes %25), not the whole URL. Keep the original password in PostgreSQL password settings.",
       "required": false,
       "mask": true
     },
@@ -57,7 +65,7 @@
       "name": "Initial Username",
       "key": "DIGARR_INITIAL_USERNAME",
       "value": "",
-      "description": "Auto-create this admin user on first boot",
+      "description": "Set with Initial Password to create the first admin. Leave both blank for manual registration. Ignored when users already exist.",
       "required": false,
       "mask": false
     },
@@ -65,7 +73,7 @@
       "name": "Initial Password",
       "key": "DIGARR_INITIAL_PASSWORD",
       "value": "",
-      "description": "Password for the initial admin user (min 8 chars)",
+      "description": "Set with Initial Username, using at least 12 characters. Ignored when users already exist; does not reset passwords.",
       "required": false,
       "mask": true
     },
@@ -81,7 +89,7 @@
       "name": "AI Model",
       "key": "AI_MODEL",
       "value": "",
-      "description": "Model name, e.g. gpt-4o-mini, claude-sonnet-4-5-20250514",
+      "description": "Exact model ID offered by your configured AI provider",
       "required": false,
       "mask": false
     },
@@ -153,7 +161,15 @@
       "name": "Allowed Origin",
       "key": "ALLOWED_ORIGIN",
       "value": "",
-      "description": "CORS allowed origin, e.g. https://digarr.example.com (required for reverse proxy)",
+      "description": "Exact public origin for cookies, CSRF, and SSO callbacks, e.g. https://digarr.example.com (no trailing slash)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Insecure Cookies",
+      "key": "DIGARR_ALLOW_INSECURE_COOKIES",
+      "value": "false",
+      "description": "Cookies default to Secure in production, even behind a TLS-terminating proxy. Set true ONLY for an intentional direct-HTTP deployment (pair with an http:// Allowed Origin); direct HTTP exposes the session cookie to interception.",
       "required": false,
       "mask": false
     },
@@ -161,7 +177,7 @@
       "name": "Encryption Key",
       "key": "DIGARR_ENCRYPTION_KEY",
       "value": "",
-      "description": "32+ char key for encrypting API keys, tokens, and connection passwords (blank stores those fields unencrypted)",
+      "description": "Random key (32+ characters recommended) for encrypting API keys, tokens, and connection passwords (blank stores those fields unencrypted)",
       "required": false,
       "mask": true
     },
@@ -169,7 +185,7 @@
       "name": "Disable Registration",
       "key": "DIGARR_DISABLE_REGISTRATION",
       "value": "true|false",
-      "description": "Set to false to allow new user registration",
+      "description": "Set to false to allow local password registration. OIDC account provisioning is controlled by the identity provider",
       "required": true,
       "mask": false
     },
@@ -177,7 +193,7 @@
       "name": "Skip TLS Verify",
       "key": "SKIP_TLS_VERIFY",
       "value": "false|true",
-      "description": "Skip TLS certificate verification for Lidarr/Jellyfin connections",
+      "description": "First-run auto-setup TLS setting; afterward change saved connection settings in the UI",
       "required": true,
       "mask": false
     },
@@ -185,7 +201,7 @@
       "name": "Webhook URL",
       "key": "WEBHOOK_URL",
       "value": "",
-      "description": "Discord HTTPS webhook or public HTTPS endpoint that accepts Digarr JSON",
+      "description": "First-run env auto-setup webhook (requires AI_PROVIDER and AI_MODEL); afterward configure channels in Settings",
       "required": false,
       "mask": true
     }

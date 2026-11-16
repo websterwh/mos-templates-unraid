@@ -1,0 +1,75 @@
+{
+  "name": "PlexBridge",
+  "repo": "ghcr.io/007darkmatter5/plexbridge:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/007darkmatter5/plexbridge/pkgs/container/plexbridge",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/007darkmatter5/unraid-templates/main/icons/plexbridge.png",
+  "project": "https://github.com/007darkmatter5/plexbridge",
+  "description": "PlexBridge is a self-hosted Blazor app that syncs watch history, ratings and playlists between two Plex servers. What you have watched, how you rated it, and the playlists you keep on one server can be brought across to the other. The web interface is on the port below. Everything PlexBridge stores is kept in the appdata folder, mounted at /config in the container. The Lyrics page can save a timed .lrc or a plain .txt next to a music track after you confirm. For that, point Libraries below at the folder that contains all your Plex media libraries. It is mounted read-write at /libraries. Features that write next to media use it (lyrics now). On Library paths, PlexBridge maps each library folder Plex reports. Existing lyrics files are not replaced. Plex has to be able to read the new files, which is the usual case when both containers use PUID 99 and PGID 100. Not affiliated with Plex.",
+  "paths": [
+    {
+      "name": "App Data",
+      "host": "/mnt/cache/appdata/plexbridge",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings and data. Mounted at /config in the container.",
+      "required": true
+    },
+    {
+      "name": "Libraries",
+      "host": "",
+      "container": "/libraries",
+      "mode": "rw",
+      "description": "Point this at the folder that contains all your Plex media libraries. Mounted read-write at /libraries. Features that write next to media use it (lyrics now). Leave this blank if you are not writing next to media. Plex has to be able to read the new files. That is the usual case when both containers use PUID 99 and PGID 100. This container does not change ownership of the share.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the PlexBridge web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID PlexBridge runs as. It owns the appdata folder.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID PlexBridge runs as.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "Etc/UTC",
+      "description": "Timezone for dates shown in the interface, for example America/Chicago.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}
