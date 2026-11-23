@@ -1,0 +1,83 @@
+{
+  "name": "inferzero",
+  "repo": "ghcr.io/catduckgnaf/inferzero:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/catduckgnaf/catduck-unraid-templates/pkgs/container/inferzero",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8090]/",
+  "icon": null,
+  "project": "https://github.com/rizagp/inferzero",
+  "description": "Local inference server for Intel Arc GPUs using Intel's Level Zero and OpenCL runtime. This template uses a container image built and published from the reproducible Dockerfile in the catduck templates repository; it is not the locally built Uranium image. Install the required Unraid kernel separately: download the matching custom kernel release, follow its release instructions, and install it manually on the host before enabling GPU passthrough. Docker and Community Applications never install or modify the host kernel. No public kernel release link is available yet; do not install this template for GPU use until the matching release and its manual install and rollback instructions are published. Setup: set Model to a catalog key (default 4b) or a path to a GGUF file in the Models folder. Models download from Hugging Face into that persistent folder; model files can be several GB or more. The Cache folder stores compiled kernels and runtime state. Grant /dev/dri/renderD128 to the container through the GPU device setting and select the Intel render node that matches your GPU; set GPU count to the number of Intel GPUs intended for one model. Intel GPU inference only; NVIDIA is not an Inferzero backend. The Web UI and OpenAI-compatible API have no built-in authentication. Keep the web port on a trusted LAN or bind it to loopback behind a secured reverse proxy; do not expose it directly to the internet. The container runs as root, so files written to mapped folders may be root-owned. Full install, GPU, storage, security, and kernel guidance: https://github.com/catduckgnaf/catduck-Unraid-templates#inferzero",
+  "paths": [
+    {
+      "name": "Models",
+      "host": "/mnt/cache/appdata/inferzero/models",
+      "container": "/root/.cache/huggingface",
+      "mode": "rw",
+      "description": "Persistent model downloads from Hugging Face. Models may require several GB or more.",
+      "required": true
+    },
+    {
+      "name": "Inferzero cache",
+      "host": "/mnt/cache/appdata/inferzero/cache",
+      "container": "/root/.inferzero",
+      "mode": "rw",
+      "description": "Persistent compiled GPU kernels and runtime state.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI / API",
+      "host": "8090",
+      "container": "8090",
+      "protocol": "tcp",
+      "description": "Web UI and OpenAI-compatible API. No built-in authentication; restrict access to a trusted network.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Model",
+      "key": "MODEL",
+      "value": "4b",
+      "description": "Inferzero model catalog key (for example 4b) or a GGUF path accessible in the container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "GPU count",
+      "key": "GPUS",
+      "value": "1",
+      "description": "Number of Intel GPUs to split this model across. NVIDIA is not supported as an inference backend.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Server options",
+      "key": "SERVER_ARGS",
+      "value": "",
+      "description": "Additional serverz options, for example --ctx 32768.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [
+    {
+      "name": "Intel GPU render device",
+      "host": "/dev/dri/renderD128",
+      "container": "/dev/dri/renderD128",
+      "description": "Intel GPU render node. Select the matching /dev/dri/renderD* node on this Unraid host.",
+      "required": true
+    }
+  ],
+  "labels": []
+}

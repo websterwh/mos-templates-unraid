@@ -1,0 +1,123 @@
+{
+  "name": "OctoFarm-Redux",
+  "repo": "ghcr.io/krismakes/octofarm-redux:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/KrisMakes/OctoFarm-Redux/pkgs/container/octofarm-redux",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:4000]/",
+  "icon": "https://raw.githubusercontent.com/KrisMakes/OctoFarm-Redux/master/server/assets/images/android-chrome-512x512.png",
+  "project": "https://github.com/KrisMakes/OctoFarm-Redux",
+  "description": "OctoFarm-Redux is a maintained fork of OctoFarm, whose development stopped at the end of 2022. It unifies multiple OctoPrint instances into one web interface: live status and cameras for every printer, file and filament management, print history and statistics, and bulk commands across the farm. The application works the same way day to day. This fork brings it to current dependencies, fixes the faults that had accumulated, and adds new features - a rebuilt file manager, camera streaming through the server instead of every browser tab, printer light and maintenance-mode controls, a reworked spool manager, and cancelling a single object mid-print. The image is self-contained - MongoDB runs inside the container - so there is nothing to deploy alongside it. The session key can be left empty. The container generates one on first start and keeps it in the data volume, so logins survive a restart. Set SUPER_SECRET_KEY yourself only if you would rather manage the key, or need the same key on two installs. Both MongoDB paths have to be mapped. The mongo base image declares /data/db and /data/configdb as volumes, so leaving /data/configdb unmapped strands an anonymous volume on every redeploy. Open the web interface after the first start and register the first account; it becomes the administrator.",
+  "paths": [
+    {
+      "name": "Database",
+      "host": "/mnt/cache/appdata/octofarm-redux/db",
+      "container": "/data/db",
+      "mode": "rw",
+      "description": "MongoDB data directory. Everything you configure in OctoFarm-Redux lives here: printers, users, history, filament.",
+      "required": true
+    },
+    {
+      "name": "Database config",
+      "host": "/mnt/cache/appdata/octofarm-redux/configdb",
+      "container": "/data/configdb",
+      "mode": "rw",
+      "description": "Second volume declared by the mongo base image. It stays empty for a standalone server, but leaving it unmapped strands an anonymous volume on every redeploy.",
+      "required": true
+    },
+    {
+      "name": "Thumbnails",
+      "host": "/mnt/cache/appdata/octofarm-redux/images",
+      "container": "/app/images",
+      "mode": "rw",
+      "description": "Thumbnail store for print history. Same path as upstream OctoFarm, so an existing images folder can be reused.",
+      "required": true
+    },
+    {
+      "name": "Logs",
+      "host": "/mnt/cache/appdata/octofarm-redux/logs",
+      "container": "/app/logs",
+      "mode": "rw",
+      "description": "Application and process-manager logs. Map it to keep logs across container recreation - the Logs page in the interface reads them from here.",
+      "required": true
+    },
+    {
+      "name": "Scripts",
+      "host": "/mnt/cache/appdata/octofarm-redux/scripts",
+      "container": "/scripts",
+      "mode": "rw",
+      "description": "Scripts the alert system can run on printer events. Same path as upstream OctoFarm. Leave it mapped even if you use no scripts.",
+      "required": false
+    },
+    {
+      "name": "MongoDB log",
+      "host": "/mnt/cache/appdata/octofarm-redux/mongo-logs",
+      "container": "/data/logs",
+      "mode": "rw",
+      "description": "Where the bundled mongod writes its own log. Only needed if you want to read it from outside the container.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "4000",
+      "container": "4000",
+      "protocol": "tcp",
+      "description": "Host port for the web interface. The container always listens on 4000 - the health check checks that port, so do not change OCTOFARM_PORT.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Session key",
+      "key": "SUPER_SECRET_KEY",
+      "value": "",
+      "description": "Signing key for login sessions. Leave empty and the container generates one on first start and keeps it in the data volume, so logins survive a restart. Fill it in only to manage the key yourself - a long random string, 40 or more characters.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "",
+      "description": "Container time zone, for example Europe/London. Leave empty for UTC. Timestamps in the history and log views follow it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Site title",
+      "key": "OCTOFARM_SITE_TITLE",
+      "value": "OctoFarm-Redux",
+      "description": "Name shown in the browser tab and the navigation bar.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "One of info, debug or silly. Raise it only while chasing a problem - debug and silly are noisy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MongoDB connection",
+      "key": "MONGO",
+      "value": "mongodb://127.0.0.1:27017/octofarm",
+      "description": "Leave this alone unless you want the application to use a MongoDB server elsewhere. The bundled mongod starts either way and listens on 127.0.0.1 inside the container.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

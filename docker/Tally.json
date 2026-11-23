@@ -14,14 +14,14 @@
   "web_ui_url": "http://[IP]:[PORT:8091]",
   "icon": "https://raw.githubusercontent.com/jaydenroberts/tally/main/frontend/public/android-chrome-512x512.png",
   "project": "https://github.com/jaydenroberts/tally",
-  "description": "Self-hosted personal finance for households. Track accounts, transactions, budgets, savings goals, and debt. Link transactions to savings goals and debts. Record transfers between accounts. CSV and PDF bank statement import with reconciliation. AI chat interface (Anthropic, OpenAI, or Ollama). One-click backup, full JSON export, and CSV export from Settings, plus an automatic verified snapshot before any upgrade that changes the database. Dracula theme. Single Docker container. Runs as a non-root user; the appdata data path must remain writable by the container (default on Unraid). Single-tenant design: any authenticated user (owner or viewer) can see all financial data \u2014 roles limit actions, not data visibility. Do not expose to untrusted users or the public internet. If you reach Tally through a reverse proxy, tunnel, or custom domain, set ALLOWED_ORIGINS.",
+  "description": "Self-hosted personal finance for households. Track accounts, transactions, budgets, savings goals, and debt. Link transactions to savings goals and debts. Record transfers between accounts, including linking two existing transactions as one transfer (for example a credit-card payment), and mark a transaction as a refund so it reduces spending instead of counting as income. CSV and PDF bank statement import with reconciliation. AI chat interface (Anthropic, OpenAI, or Ollama). One-click backup, full JSON export, and CSV export from Settings, plus an automatic verified snapshot before any upgrade that changes the database. Dracula theme. Single Docker container. Runs as a non-root user (ID 999): before the first start, run chown -R 999:999 /mnt/user/appdata/tally/data from the Unraid terminal, or Tally stops at startup with a message naming that command. Single-tenant design: any authenticated user (owner or viewer) can see all financial data \u2014 roles limit actions, not data visibility. Do not expose to untrusted users or the public internet. If you reach Tally through a reverse proxy, tunnel, or custom domain, set ALLOWED_ORIGINS.",
   "paths": [
     {
       "name": "Data Volume",
       "host": "/mnt/cache/appdata/tally/data",
       "container": "/data",
       "mode": "rw",
-      "description": "SQLite database storage. Must be a persistent path on the host. The container runs as a non-root user, so this path must be writable by the container (the default /mnt/user/appdata location on Unraid already is). Tally fails to create its database on first start if it is not writable.",
+      "description": "SQLite database storage. Must be a persistent path on the host. The container runs as a non-root user (ID 999), and this folder is NOT writable by it automatically: if it does not exist yet, Docker creates it owned by root. Before the first start, run from the Unraid terminal: mkdir -p /mnt/user/appdata/tally/data &amp;&amp; chown -R 999:999 /mnt/user/appdata/tally/data (use your own path if you changed it). If it is not writable, Tally stops at startup with a message naming the exact command.",
       "required": true
     }
   ],
@@ -113,7 +113,7 @@
       "name": "PRE_MIGRATION_BACKUP",
       "key": "PRE_MIGRATION_BACKUP",
       "value": "on",
-      "description": "Set to off to skip the automatic verified snapshot Tally takes before an upgrade changes the database. Leave on unless you run your own backup process and want faster upgrades.",
+      "description": "Set to off to skip the automatic verified snapshot Tally takes before an upgrade changes the database. Leave on for every upgrade unless you run your own backup process \u2014 some releases (for example 1.4.7, which also repairs how existing transactions are labelled) rely on this snapshot to put your data back exactly as it was, so turning it off before one of those gives up that safety net.",
       "required": false,
       "mask": false
     },
@@ -121,7 +121,7 @@
       "name": "AI_PROVIDER",
       "key": "AI_PROVIDER",
       "value": "anthropic",
-      "description": "AI provider for the chat feature: anthropic, openai, or ollama (any OpenAI-compatible endpoint). AI is entirely optional \u2014 the rest of Tally works fully without it, and with no API key set no request is ever made. Note that clearing this field does NOT turn the feature off and does NOT hide the AI Coach page: the page stays visible in the sidebar and opens normally, but shows an error if you try to send a message without an API key. Leave this set to a real provider name; control whether AI is active with AI_API_KEY.",
+      "description": "AI provider for the chat feature: anthropic, openai, or ollama (any OpenAI-compatible endpoint). AI is entirely optional \u2014 the rest of Tally works fully without it, and with no API key or AI_BASE_URL set no request is ever made. Note that clearing this field does NOT turn the feature off and does NOT hide the AI Coach page: the page stays visible in the sidebar and opens normally, but if you send a message with nothing configured, Tally tells you the AI Coach is not set up and names the settings to add. Leave this set to a real provider name; control whether AI is active with AI_API_KEY (or AI_BASE_URL for a keyless local/self-hosted endpoint).",
       "required": false,
       "mask": false
     },
@@ -129,7 +129,7 @@
       "name": "AI_API_KEY",
       "key": "AI_API_KEY",
       "value": "",
-      "description": "API key for the selected AI provider. Not required for local Ollama.",
+      "description": "API key for the selected AI provider. Not required for local Ollama, or for any openai/ollama endpoint reached via AI_BASE_URL that needs no key.",
       "required": false,
       "mask": true
     },

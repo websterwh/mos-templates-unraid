@@ -1,0 +1,108 @@
+{
+  "name": "Camofox-MCP-Standalone",
+  "repo": "ghcr.io/mircoblitz/camofox-mcp-standalone:0.1.0",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/MircoBlitz/camofox-mcp-standalone/pkgs/container/camofox-mcp-standalone",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--shm-size=1g --security-opt no-new-privileges=true --stop-timeout=55",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:9377]",
+  "icon": "https://raw.githubusercontent.com/MircoBlitz/unraid-community-apps/main/assets/camofox.png",
+  "project": "https://github.com/MircoBlitz/camofox-mcp-standalone",
+  "description": "Runs Camofox Browser and its HTTP MCP adapter together. One port serves the browser REST API and the /mcp endpoint, each with its own bearer key. Optional noVNC uses a separate port. This image runs on x86-64 (AMD64).",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/camofox-mcp-standalone",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Browser profiles, cookies, uploads, and traces. May contain login credentials; back up and protect this directory.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "REST and MCP Port",
+      "host": "9377",
+      "container": "9377",
+      "protocol": "tcp",
+      "description": "One port serves REST and Streamable HTTP at exactly /mcp, without a trailing slash. Do not map the internal backend ports.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "noVNC Web Port",
+      "host": "6080",
+      "container": "6080",
+      "protocol": "tcp",
+      "description": "Optional noVNC web desktop at /vnc.html. Omit the mapping if unused. Traffic is not encrypted by default; keep it on a trusted LAN or VPN.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "MCP HTTP API Key",
+      "key": "CAMOFOX_HTTP_API_KEY",
+      "value": "",
+      "description": "Client bearer key for /mcp. Use 64 random lowercase hex characters, distinct from all Browser keys.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "REST Access Key",
+      "key": "CAMOFOX_ACCESS_KEY",
+      "value": "",
+      "description": "Separate random bearer key for the Browser REST API. The bundled adapter uses it for its internal REST calls.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Cookie API Key",
+      "key": "CAMOFOX_API_KEY",
+      "value": "",
+      "description": "Optional separate key for direct REST cookie imports. The bundled MCP adapter does not receive it.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Enable noVNC",
+      "key": "ENABLE_VNC",
+      "value": "0",
+      "description": "Set to 1 to enable shared human-and-LLM browser access through noVNC.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "noVNC Password",
+      "key": "VNC_PASSWORD",
+      "value": "",
+      "description": "Set a separate password of 8 random ASCII characters before enabling noVNC; classic VNC authentication ignores additional characters.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "noVNC Bind Address",
+      "key": "VNC_BIND",
+      "value": "0.0.0.0",
+      "description": "Allows the mapped noVNC port to reach the service inside the container. Do not publish native VNC port 5900.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Disable Crash Telemetry",
+      "key": "CAMOFOX_CRASH_REPORT_ENABLED",
+      "value": "false",
+      "description": "Keep crash and hang reports local for this private deployment.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

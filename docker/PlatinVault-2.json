@@ -1,0 +1,75 @@
+{
+  "name": "PlatinVault",
+  "repo": "ghcr.io/sushiflux/platinvault:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io/sushiflux/platinvault",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/sushiflux/PlatinVault/master/branding/icon.png",
+  "project": "https://github.com/sushiflux/PlatinVault",
+  "description": "PlatinVault brings your Steam achievements and AI-researched 100% guides together in one app. - Live trophies: every Steam achievement pops up the moment you unlock it, as a trophy with sound. - AI guide for every game: walkthrough in game order, missables, roadmap, collectibles, checklists that tick themselves off, puzzles with hidden solutions, story & lore behind a spoiler lock. - Library: your whole Steam library with favourites, sorting and one-click game start. - Statistics for every game and a trophy cabinet for every game at 100%. - German and English, light and dark. One user, no sign-in - for your home network. What you need: - Achievements: your Steam account and a free Steam Web API key. - Live pop-ups: the PlatinVault Bridge on your gaming PC - for Windows and for Linux, including Steam Deck (ready-to-run download in the app; the Linux bridge is experimental). Without it you see your progress, just not live. - Guides: your own AI access - an API key from Google Gemini, Anthropic Claude or OpenAI, or your AI subscription via copy and paste. No AI access, no guides. - No database to set up - it is built in. PlatinVault bringt deine Steam-Erfolge und KI-recherchierte 100%-Guides in eine App. - Live-Troph\u00e4en: Jeder Steam-Erfolg erscheint beim Freischalten sofort als Troph\u00e4en-Popup mit Klang. - KI-Guide f\u00fcr jedes Spiel: Komplettl\u00f6sung in Spielreihenfolge, Verpassbares, Roadmap, Sammelobjekte, Checklisten, die sich selbst abhaken, R\u00e4tsel mit verdeckter L\u00f6sung, Story & Lore hinter einer Spoiler-Sperre. - Bibliothek: deine ganze Steam-Bibliothek mit Favoriten, Sortierung und Spielstart per Klick. - Statistiken zu jedem Spiel und ein Troph\u00e4enschrank f\u00fcr alle Spiele mit 100 %. - Deutsch und Englisch, hell und dunkel. Ein Benutzer, ohne Anmeldung - f\u00fcrs Heimnetz. Was du brauchst: - Erfolge: dein Steam-Konto und einen kostenlosen Steam-Web-API-Key. - Live-Popups: die PlatinVault Bridge auf deinem Gaming-PC - f\u00fcr Windows und f\u00fcr Linux, auch Steam Deck (fertig eingerichtet als Download in der App; die Linux-Bridge ist experimentell). Ohne sie siehst du deinen Fortschritt, aber nicht live. - Guides: ein eigener KI-Zugang - ein API-Key von Google Gemini, Anthropic Claude oder OpenAI, oder dein KI-Abo per Kopieren und Einf\u00fcgen. Ohne KI-Zugang keine Guides. - Keine Datenbank einzurichten - sie ist eingebaut.",
+  "paths": [
+    {
+      "name": "Appdata (Datenbank, Sicherungen, Schluessel)",
+      "host": "/mnt/cache/appdata/platinvault",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Everything of PlatinVault: database (platinvault.db), backups, encrypted API keys. Keep it on the cache pool (/mnt/cache or /mnt/POOLNAME), not on /mnt/user: users report corrupted SQLite databases on the /mnt/user share layer. / Alles von PlatinVault: Datenbank (platinvault.db), Sicherungen, verschluesselte API-Keys. Auf dem Cache-Pool lassen (/mnt/cache bzw. /mnt/POOLNAME), nicht unter /mnt/user: Nutzer berichten von beschaedigten SQLite-Datenbanken ueber die /mnt/user-Freigabeschicht.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "5233",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "HTTP-Port der Web-Oberflaeche",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "Benutzer-ID, der der Appdata-Ordner gehoert und unter der PlatinVault laeuft (Unraid: 99 = nobody)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Gruppen-ID dazu (Unraid: 100 = users)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed host names (reverse proxy)",
+      "key": "PLATINVAULT_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Only needed when you open PlatinVault under your own domain (reverse proxy). To guard against DNS rebinding it accepts only IP addresses, localhost, names without a dot (tower) and names ending in .local/.lan/.home.arpa/.internal/.fritz.box. Enter your domain here, e.g. pv.example.com (several separated by ;, *.example.com for every name below it). / Nur noetig, wenn du PlatinVault unter einer eigenen Domain aufrufst (Reverse-Proxy). Zum Schutz vor DNS-Rebinding nimmt es nur IP-Adressen, localhost, Namen ohne Punkt (tower) und Namen auf .local/.lan/.home.arpa/.internal/.fritz.box an. Trage hier deine Domain ein, z. B. pv.example.com (mehrere mit ; trennen, *.example.com fuer alle Unternamen).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed origins for the live channel (reverse proxy)",
+      "key": "PLATINVAULT_ALLOWED_ORIGINS",
+      "value": "",
+      "description": "Only needed when your reverse proxy rewrites the Host header and passes no X-Forwarded-Host/-Proto: the full address of the page, e.g. https://pv.example.com (several separated by ,). / Nur noetig, wenn dein Reverse-Proxy den Host umschreibt und kein X-Forwarded-Host/-Proto mitschickt: die volle Adresse der Seite, z. B. https://pv.example.com (mehrere mit , trennen).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

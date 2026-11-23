@@ -1,0 +1,243 @@
+{
+  "name": "haben",
+  "repo": "tristanteu/haben:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://hub.docker.com/r/tristanteu/haben",
+  "network": "haben",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart unless-stopped --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]",
+  "icon": "https://raw.githubusercontent.com/Speicherstadt/haben/main/apps/web/public/icon-512.png",
+  "project": "https://haben.app/",
+  "description": "Haben: selbst gehostete Buchhaltung f\u00fcr Freelancer und kleine Firmen. Rechnungen mit ZUGFeRD und XRechnung, Belege, Bankabgleich, E\u00dcR und Umsatzsteuer-Voranmeldung an ELSTER. Braucht haben-db, ein t\u00e4gliches Backup macht haben-backup. HTTPS ist Pflicht (Reverse Proxy), ELSTER nur auf x86_64. Haben: self-hosted bookkeeping for German freelancers and small companies (e-invoices, receipts, bank reconciliation, VAT returns to ELSTER). Needs haben-db; haben-backup runs daily backups. HTTPS via a reverse proxy is required.",
+  "paths": [
+    {
+      "name": "Belege",
+      "host": "/mnt/cache/appdata/haben/belege",
+      "container": "/var/lib/haben/belege",
+      "mode": "rw",
+      "description": "Belegdateien (Aufbewahrung: B\u00fccher und Aufzeichnungen 10 Jahre, Buchungsbelege 8 Jahre, \u00a7 147 Abs. 3 AO); Eigent\u00fcmer 1000",
+      "required": true
+    },
+    {
+      "name": "ERiC",
+      "host": "/mnt/cache/appdata/haben/eric",
+      "container": "/var/lib/haben/eric",
+      "mode": "rw",
+      "description": "ERiC f\u00fcr ELSTER, l\u00e4dt Haben selbst herunter; Eigent\u00fcmer 1000",
+      "required": true
+    },
+    {
+      "name": "ERiC-Protokolle",
+      "host": "/mnt/cache/appdata/haben/eric-log",
+      "container": "/var/lib/haben/eric-log",
+      "mode": "rw",
+      "description": "Protokolle von ERiC; Eigent\u00fcmer 1000",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Port",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "F\u00fcr den Reverse Proxy; nicht ins Internet freigeben",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Adresse",
+      "key": "BETTER_AUTH_URL",
+      "value": "https://haben.example.de",
+      "description": "\u00d6ffentliche Adresse mit https://, wie sie im Browser steht. Passkeys h\u00e4ngen daran, sp\u00e4ter nicht mehr \u00e4ndern.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Datenbank",
+      "key": "DATABASE_URL",
+      "value": "postgres://haben:DATENBANK-PASSWORT@haben-db:5432/haben",
+      "description": "Standard: Passwort aus haben-db einsetzen. Eigene PostgreSQL? Ganze URL austauschen (postgres://haben:PASS@IP:5432/haben), Netzwerk auf bridge und haben-db weglassen. Rolle+DB vorher anlegen.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Migrationsdatenbank",
+      "key": "MIGRATION_DATABASE_URL",
+      "value": "",
+      "description": "Optional: Eigent\u00fcmerzugang zur selben Datenbank bei getrennten Rollen; DATABASE_URL ist dann der App-Zugang. Siehe https://haben.app/installation-konfiguration.html#getrennte-datenbankrollen",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AUTH_SECRET",
+      "key": "BETTER_AUTH_SECRET",
+      "value": "",
+      "description": "Signiert die Sitzungen, im Terminal: openssl rand -base64 32",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "ENCRYPTION_KEY",
+      "key": "HABEN_ENCRYPTION_KEY",
+      "value": "",
+      "description": "Verschl\u00fcsselt ELSTER-Zertifikat und Zugangsdaten, im Terminal: openssl rand -base64 32. Zus\u00e4tzlich im Passwortmanager sichern, ohne ihn sind sie nach einer Wiederherstellung verloren.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "ERiC beim Start laden",
+      "key": "ERIC_AUTO_INSTALL",
+      "value": "",
+      "description": "ja = ERiC von download.elster.de laden (Zustimmung zu den Nutzungsbedingungen), nur x86_64. Oder unter Einstellungen \u203a ELSTER \u203a ERiC per Knopf.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hersteller-ID",
+      "key": "ELSTER_HERSTELLER_ID",
+      "value": "",
+      "description": "Eigene Hersteller-ID f\u00fcr ELSTER, erst nach erfolgreicher Test\u00fcbermittlung",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FinTS-Registrierungsnummer",
+      "key": "FINTS_PRODUKT_ID",
+      "value": "",
+      "description": "Kontoabruf \u00fcber FinTS: eigene Registrierungsnummer der Deutschen Kreditwirtschaft, Haben bringt keine mit",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Firmen zum Wechseln",
+      "key": "HABEN_FIRMEN",
+      "value": "",
+      "description": "Nur mit mehreren Firmen: die Instanzen zum Wechseln in der Navigation, auch diese selbst, in jeder dieselbe Liste: Studio Nord|https://nord.example.de;Werkstatt|https://werkstatt.example.de. Siehe https://haben.app/installation.html#firma-wechseln",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Anthropic-API-Schl\u00fcssel",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "KI-Auslesung von Belegen mit Claude",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "KI-Dienst: URL",
+      "key": "EXTRACTION_BASE_URL",
+      "value": "",
+      "description": "Oder ein OpenAI-kompatibler Dienst, z. B. Ollama: http://IP-DES-SERVERS:11434/v1",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "KI-Dienst: Modell",
+      "key": "EXTRACTION_MODEL",
+      "value": "",
+      "description": "Vision-Modell des Dienstes, z. B. qwen2.5vl:7b",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "KI-Dienst: Schl\u00fcssel",
+      "key": "EXTRACTION_API_KEY",
+      "value": "",
+      "description": "Nur falls der Dienst einen verlangt",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SSO: nur OpenID Connect",
+      "key": "OIDC_ONLY",
+      "value": "false",
+      "description": "true = Anmeldung ausschlie\u00dflich \u00fcber OpenID Connect (z. B. Authelia), Rollen aus Gruppen; dann sind die SSO-Felder darunter Pflicht. Siehe https://haben.app/installation-sso.html",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Issuer",
+      "key": "OIDC_ISSUER",
+      "value": "",
+      "description": "z. B. https://auth.example.de",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Client-ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Client-Secret",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Das urspr\u00fcngliche Secret, kein Hash",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SSO: Scopes",
+      "key": "OIDC_SCOPES",
+      "value": "",
+      "description": "Leer f\u00fcr die Vorgabe; muss openid enthalten",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Anzeigename",
+      "key": "OIDC_DISPLAY_NAME",
+      "value": "",
+      "description": "Name des Anbieters auf der Anmeldeseite",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Claim der Gruppen",
+      "key": "OIDC_GROUPS_CLAIM",
+      "value": "groups",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Gruppe Inhaber",
+      "key": "OIDC_GROUP_INHABER",
+      "value": "",
+      "description": "z. B. haben-inhaber",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Gruppe Steuerberatung",
+      "key": "OIDC_GROUP_STEUERBERATUNG",
+      "value": "",
+      "description": "z. B. haben-steuerberatung",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO: Firmenportal",
+      "key": "HABEN_FIRMENPORTAL_URL",
+      "value": "",
+      "description": "Nur mit SSO und mehreren Firmen: Adresse des Firmenportals, in das die Zeile \u201eZum Firmenportal\u201c f\u00fchrt, z. B. https://firmenportal.example.de. Nicht zusammen mit \u201eFirmen zum Wechseln\u201c. Siehe https://haben.app/installation.html#firmenportal",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,91 @@
+{
+  "name": "immich-photo-manager",
+  "repo": "ghcr.io/drolosoft/immich-photo-manager:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/drolosoft/immich-photo-manager/pkgs/container/immich-photo-manager",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8626]/health",
+  "icon": "https://raw.githubusercontent.com/repires/unraid-templates/main/icons/immich-photo-manager.png",
+  "project": "https://github.com/drolosoft/immich-photo-manager",
+  "description": "immich-photo-manager is an MCP (Model Context Protocol) server that brings rich photo library management, search, album creation, person/face querying, and PDF/archive exporting to AI agents (Claude, Codex, Antigravity, OpenCode, Cursor, and any MCP client) via Streamable HTTP. It exposes MCP endpoints on /mcp and liveness check on /health. Persistent exports and configuration are saved in /data. Template maintained by repires; immich-photo-manager is developed by drolosoft (MIT).",
+  "paths": [
+    {
+      "name": "AppData",
+      "host": "/mnt/cache/appdata/immich-photo-manager",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent directory for cached credentials, generated PDF books, and archive zip exports.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Port: MCP HTTP",
+      "host": "8626",
+      "container": "8626",
+      "protocol": "tcp",
+      "description": "HTTP port for MCP protocol (/mcp) and health check (/health).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Immich Base URL",
+      "key": "IMMICH_BASE_URL",
+      "value": "http://192.168.86.11:8001",
+      "description": "Base URL of your Immich server. If attached to custom immich network, use http://immich_server:2283; on bridge network, use http://UNRAID_IP:8001.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Immich API Key",
+      "key": "IMMICH_API_KEY",
+      "value": "",
+      "description": "Immich API key with library permissions. Generate one in Immich: Account Settings -&gt; API Keys.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "MCP Allowed Hosts",
+      "key": "MCP_ALLOWED_HOSTS",
+      "value": "*",
+      "description": "Comma-separated Host header values allowed by the MCP server (DNS rebinding protection). Set to * or list all hostnames/IPs used to contact this service.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP Host",
+      "key": "MCP_HOST",
+      "value": "0.0.0.0",
+      "description": "Bind host inside the container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP Port",
+      "key": "MCP_PORT",
+      "value": "8626",
+      "description": "Listen port inside the container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cache &amp; Config Directory",
+      "key": "IMMICH_CACHE_DIR",
+      "value": "/data/.immich-config",
+      "description": "Path inside container where runtime MCP configuration and session credentials persist.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

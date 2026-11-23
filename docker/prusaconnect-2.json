@@ -1,0 +1,92 @@
+{
+  "name": "prusa-connect",
+  "repo": "prusaresearch/prusa-connect:0.1.0-beta.1",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/prusaresearch/prusa-connect",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--read-only --cap-drop=ALL --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/prusa3d/prusa-connect/main/frontend/public/icons/icon-512.png",
+  "project": "https://github.com/prusa3d/prusa-connect",
+  "description": "Self-hosted Prusa Connect server for your Prusa printers: web UI, REST API, print file storage and printer management on your own network. BEFORE FIRST START: the config file is mounted read-only and Docker will create a folder in its place if the file is missing. From the Unraid terminal: mkdir -p /mnt/user/appdata/prusa-connect/{config.d,storage,data,tmp} curl -fL -o /mnt/user/appdata/prusa-connect/config.yaml https://github.com/prusa3d/prusa-connect/releases/download/v0.1.0-beta.1/config.yaml chown -R 10001:10001 /mnt/user/appdata/prusa-connect Config file template (every key is documented in comments): https://github.com/prusa3d/prusa-connect/releases/download/v0.1.0-beta.1/config.yaml The container runs as uid 10001 with a read-only root filesystem and no Linux capabilities, so the appdata folders must be owned by 10001:10001. The server reads config.yaml only at start; restart the container after editing it. Open the web UI and answer the first-run questions (how people sign in, how printers join). UDP 13514 (log lines) and 8514 (metrics) are published for the printer logs extension (buddy-debug-logs); they only listen once you approve the extension. The container also has a time server on UDP 123, which is not published because Unraid already uses that port. Finding nearby printers by mDNS only works with Network Type set to Host. Web interface: http://Unraid_IP:8080",
+  "paths": [
+    {
+      "name": "Config File",
+      "host": "/mnt/cache/appdata/prusa-connect/config.yaml",
+      "container": "/config/config.yaml",
+      "mode": "ro",
+      "description": "config.yaml from the release, downloaded before first start (see Overview). Read-only, read at container start",
+      "required": true
+    },
+    {
+      "name": "Database and Settings",
+      "host": "/mnt/cache/appdata/prusa-connect/config.d",
+      "container": "/config/config.d",
+      "mode": "rw",
+      "description": "Database and settings the server writes. Must be owned by 10001:10001",
+      "required": true
+    },
+    {
+      "name": "Print Files",
+      "host": "/mnt/cache/appdata/prusa-connect/storage",
+      "container": "/storage",
+      "mode": "rw",
+      "description": "Uploaded print files. Must be owned by 10001:10001",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/prusa-connect/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Extensions and their data. Must be owned by 10001:10001",
+      "required": true
+    },
+    {
+      "name": "Temp",
+      "host": "/mnt/cache/appdata/prusa-connect/tmp",
+      "container": "/tmp",
+      "mode": "rw",
+      "description": "Scratch space, the root filesystem is read-only. Large uploads pass through here. Must be owned by 10001:10001",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Browser, REST API and printers",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Printer Logs",
+      "host": "13514",
+      "container": "13514",
+      "protocol": "udp",
+      "description": "buddy-debug-logs extension, log lines. Only listens once the extension is approved",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Printer Metrics",
+      "host": "8514",
+      "container": "8514",
+      "protocol": "udp",
+      "description": "buddy-debug-logs extension, metrics. Only listens once the extension is approved",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [],
+  "devices": [],
+  "labels": []
+}

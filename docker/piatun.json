@@ -1,0 +1,266 @@
+{
+  "name": "pia-tun",
+  "repo": "x0lie/pia-tun",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://hub.docker.com/r/x0lie/pia-tun",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--cap-drop=ALL --cap-add=NET_ADMIN --cap-add=NET_RAW --device=/dev/net/tun:/dev/net/tun",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/x0lie/pia-tun/main/img/pia-tun-icon.png",
+  "project": "https://github.com/x0lie/pia-tun",
+  "description": "PIA + WireGuard VPN client with automatic port-syncing to qBittorrent, Deluge, or Transmission. Route other containers through the tunnel, and pia-tun keeps their forwarded port in sync. See the Unraid guide here: https://github.com/x0lie/pia-tun/blob/main/%75nraid/README.md Not affiliated with Private Internet Access.",
+  "paths": [],
+  "ports": [
+    {
+      "name": "qBittorrent WebUI (example)",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Example downstream port: publish the WebUI/ports of any downstream container (--network=container:pia-tun). Remove or change if you are not running qBittorrent behind the VPN.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PIA_USER",
+      "key": "PIA_USER",
+      "value": "",
+      "description": "REQUIRED. Your Private Internet Access username (typically starts with p).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PIA_PASS",
+      "key": "PIA_PASS",
+      "value": "",
+      "description": "REQUIRED. Your Private Internet Access password.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "PIA_LOCATIONS",
+      "key": "PIA_LOCATIONS",
+      "value": "all",
+      "description": "Comma-separated PIA region IDs (e.g. ca_ontario,ca_toronto). pia-tun tests latency and connects to the best one. Leave 'all' to consider every region. Region IDs: https://serverlist.piaservers.net/vpninfo/servers/v6",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LOCAL_NETWORKS",
+      "key": "LOCAL_NETWORKS",
+      "value": "",
+      "description": "RECOMMENDED. Necessary to access your downstream containers (like qBittorrent) from your LAN. Set CIDR range(s) allowed to bypass the tunnel (e.g. 192.168.1.0/24). Comma-separated, IPv4/IPv6. Use 'all' for all private ranges or 'none' to disable. The attached container network is auto-included unless set to 'none'.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PS_CLIENT",
+      "key": "PS_CLIENT",
+      "value": "",
+      "description": "Auto-sync the forwarded port to a torrent client: qbittorrent, transmission, or deluge. Enables PIA port forwarding automatically. Leave empty if unused (use PS_SCRIPT for unsupported clients).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PS_USER",
+      "key": "PS_USER",
+      "value": "",
+      "description": "Username for the PS_CLIENT API. For qBittorrent you can instead enable 'Bypass authentication for clients on localhost' and leave this empty.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PS_PASS",
+      "key": "PS_PASS",
+      "value": "",
+      "description": "Password for the PS_CLIENT API (see PS_USER note).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "LOG_LEVEL",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "Logging verbosity: error, info, debug, trace.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PF_ENABLED",
+      "key": "PF_ENABLED",
+      "value": "false",
+      "description": "Enable PIA port forwarding manually. Automatically enabled when PS_CLIENT or PS_SCRIPT is set.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DNS",
+      "key": "DNS",
+      "value": "pia",
+      "description": "DNS resolver: 'pia', 'system', DoT (e.g. tls://one.one.one.one,dns.mullvad.net), or Do53 (e.g. 1.1.1.1,8.8.8.8). Avoid 'system' unless you understand your host resolver (DNS leak risk).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PS_URL",
+      "key": "PS_URL",
+      "value": "",
+      "description": "PS_CLIENT API endpoint. Auto-set to http://localhost:{8080 qbittorrent | 9091 transmission | 8112 deluge}. Override only if the client listens on a non-default port, e.g. http://localhost:8081",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PS_SCRIPT",
+      "key": "PS_SCRIPT",
+      "value": "",
+      "description": "Path to a custom script run after each port refresh (for clients PS_CLIENT does not support). Also add a Path mapping for the script. See https://github.com/x0lie/pia-tun/blob/main/docs/compose-examples/ps-script.md",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PIA_DIP_TOKEN",
+      "key": "PIA_DIP_TOKEN",
+      "value": "",
+      "description": "PIA Dedicated IP token to connect to your reserved PIA IP. When set, PIA_LOCATIONS is ignored. Leave empty for standard servers.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "BOOTSTRAP_DNS",
+      "key": "BOOTSTRAP_DNS",
+      "value": "",
+      "description": "Do53-only resolver used to bootstrap PIA hostnames. Leave empty for the default (149.112.112.9, 149.112.112.11). Must not overlap with DNS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MTU",
+      "key": "MTU",
+      "value": "1420",
+      "description": "Max packet size for the WireGuard interface (pia0). Lower it only if you have MTU issues on your link.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "WG_BACKEND",
+      "key": "WG_BACKEND",
+      "value": "",
+      "description": "WireGuard implementation: 'kernel' (faster) or 'userspace' (wireguard-go). Auto-detected if empty (kernel preferred).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "IPT_BACKEND",
+      "key": "IPT_BACKEND",
+      "value": "",
+      "description": "iptables backend: 'nft' or 'legacy'. Auto-detected if empty. 'legacy' requires NET_RAW (included in Extra Parameters by default).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SOCKS5_ENABLED",
+      "key": "SOCKS5_ENABLED",
+      "value": "false",
+      "description": "Enable the SOCKS5 proxy so other machines/containers can use the VPN. If enabled, also add a Port mapping for SOCKS5_PORT (1080).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SOCKS5_PORT",
+      "key": "SOCKS5_PORT",
+      "value": "1080",
+      "description": "Internal SOCKS5 proxy listen port. Useful to avoid a clash with a container sharing the pia-tun network.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HTTP_PROXY_ENABLED",
+      "key": "HTTP_PROXY_ENABLED",
+      "value": "false",
+      "description": "Enable the HTTP proxy so other machines/containers can use the VPN. If enabled, also add a Port mapping for HTTP_PROXY_PORT (8888).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HTTP_PROXY_PORT",
+      "key": "HTTP_PROXY_PORT",
+      "value": "8888",
+      "description": "Internal HTTP proxy listen port. Useful to avoid a clash with a container sharing the pia-tun network.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PROXY_USER",
+      "key": "PROXY_USER",
+      "value": "",
+      "description": "Optional username to require authentication on the SOCKS5/HTTP proxies.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PROXY_PASS",
+      "key": "PROXY_PASS",
+      "value": "",
+      "description": "Optional password for proxy authentication.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "METRICS_ENABLED",
+      "key": "METRICS_ENABLED",
+      "value": "true",
+      "description": "Serves /health, /ready, /metrics and /metrics?format=json. Disable to turn off /metrics and /metrics?format=json.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "METRICS_PORT",
+      "key": "METRICS_PORT",
+      "value": "9090",
+      "description": "Internal port for the metrics/health server. Useful to avoid clash with common port 9090.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "INSTANCE_NAME",
+      "key": "INSTANCE_NAME",
+      "value": "",
+      "description": "Prometheus label to distinguish multiple pia-tun containers. Leave empty if you run only one.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HC_INTERVAL",
+      "key": "HC_INTERVAL",
+      "value": "10",
+      "description": "Health check frequency in seconds (probes 1.1.1.1, 8.8.8.8, 9.9.9.9 through the tunnel). Default is fine for most.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HC_FAILURE_WINDOW",
+      "key": "HC_FAILURE_WINDOW",
+      "value": "30",
+      "description": "Seconds of continuously failing health checks before triggering a reconnect. Increase if your ISP drops briefly and triggers reconnects too eagerly.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GET_REAL_IP",
+      "key": "GET_REAL_IP",
+      "value": "true",
+      "description": "Fetch and log your pre-VPN public IP on startup (useful to confirm the tunnel changed it). Set false for a minimal-egress setup.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

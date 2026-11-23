@@ -1,0 +1,126 @@
+{
+  "name": "AliasVault",
+  "repo": "ghcr.io/aliasvault/aliasvault:latest",
+  "category": [
+    "Security"
+  ],
+  "registry": "https://ghcr.io/aliasvault/aliasvault",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/aliasvault/aliasvault/main/apps/web/public/img/icon-500.png",
+  "project": "https://github.com/aliasvault/aliasvault",
+  "description": "AliasVault is an open-source, privacy-first password and email alias manager. It combines end-to-end encrypted password storage, on-the-fly random email alias generation, a built-in incoming mail server (SMTP), and dedicated client web, desktop, and mobile apps with zero third-party cloud dependencies. Key Features: - End-to-End Encryption: Zero-knowledge client-side encryption keeps all credentials, notes, and aliases completely private to you. - Built-in Email Server: Generates unique randomized email aliases on-the-fly for every service and receives confirmation emails directly inside the vault. - Official All-in-One Container: Bundles the web client, REST API, admin panel, task runner, and PostgreSQL database into a single, easy-to-manage container managed by s6-overlay. - Cross-Platform Access: Accessible via the web dashboard, browser extensions (Chrome, Firefox, Edge, Safari), and native mobile apps (iOS & Android). - Self-Hosted & Independent: Zero external telemetry or third-party server requirements. Initial Setup: 1. Open the WebUI at http:// :[PORT:80]/ to create your personal user account. 2. Access the administrator control panel at http:// :[PORT:80]/admin (user: admin ). See container logs for the initial admin password. 3. Reverse Proxy & HTTPS: For mobile app and remote browser extension connectivity, serve AliasVault behind an HTTPS reverse proxy (e.g. Nginx Proxy Manager, Traefik, Caddy, Cloudflare Tunnel) with a publicly trusted SSL certificate. 4. Email Aliases (Optional): To receive emails for custom domain aliases directly, ensure port 25 is forwarded on your firewall to this container. Credits & Support: - AliasVault is created by Leendert de Borst (@lanedirt) ( GitHub | Website ). Support the developer on Buy Me a Coffee or Open Collective . - The donation link below specifically supports the maintenance of this Unraid template repository.",
+  "paths": [
+    {
+      "name": "Database Storage",
+      "host": "/mnt/cache/appdata/aliasvault/database",
+      "container": "/database",
+      "mode": "rw",
+      "description": "Persistent storage for the built-in PostgreSQL database.",
+      "required": true
+    },
+    {
+      "name": "Secrets Storage",
+      "host": "/mnt/cache/appdata/aliasvault/secrets",
+      "container": "/secrets",
+      "mode": "rw",
+      "description": "Persistent storage for auto-generated encryption keys and passwords.",
+      "required": true
+    },
+    {
+      "name": "Logs Storage",
+      "host": "/mnt/cache/appdata/aliasvault/logs",
+      "container": "/logs",
+      "mode": "rw",
+      "description": "Persistent storage for server and mail service logs.",
+      "required": false
+    },
+    {
+      "name": "Certificates Storage",
+      "host": "/mnt/cache/appdata/aliasvault/certificates",
+      "container": "/certificates",
+      "mode": "rw",
+      "description": "Optional storage for SSL/TLS certificates.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port (HTTP)",
+      "host": "8085",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "The host port for AliasVault web interface and API (internal container port is 80).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTPS Port",
+      "host": "8443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "Optional container HTTPS port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Port (Incoming Mail)",
+      "host": "2525",
+      "container": "25",
+      "protocol": "tcp",
+      "description": "Port for incoming SMTP email traffic (forward port 25 on your router for custom alias domains).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Submission Port",
+      "host": "587",
+      "container": "587",
+      "protocol": "tcp",
+      "description": "Port for secure SMTP email submission.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public Registration",
+      "key": "PUBLIC_REGISTRATION_ENABLED",
+      "value": "true",
+      "description": "Allow users to register new accounts from the web UI (set to 'false' to disable public signups).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Force HTTPS Redirect",
+      "key": "FORCE_HTTPS_REDIRECT",
+      "value": "false",
+      "description": "Set to 'false' if running behind an external reverse proxy (SWAG, NPM, Traefik) terminating SSL, or 'true' to redirect HTTP to HTTPS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin IP Allowlist",
+      "key": "ADMIN_IP_ALLOWLIST",
+      "value": "",
+      "description": "Optional comma-separated IP/CIDR allowlist for accessing the /admin panel (e.g. 192.168.1.0/24).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "TRUSTED_PROXIES",
+      "value": "",
+      "description": "Upstream proxy IPs/CIDRs to trust for X-Forwarded-For headers (leave blank to trust RFC1918 private subnets).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,163 @@
+{
+  "name": "wyoming-whisper",
+  "repo": "rhasspy/wyoming-whisper:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://hub.docker.com/r/rhasspy/wyoming-whisper",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:10300]",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/wyoming-whisper.png",
+  "project": "https://github.com/OHF-Voice/wyoming-faster-whisper",
+  "description": "Wyoming Faster Whisper is the official Home Assistant speech-to-text server (the same engine as the Whisper add-on) for Assist voice pipelines, using the Wyoming protocol. Despite the name it includes several engines: faster-whisper (100 languages), NVIDIA Parakeet through sherpa-onnx (fast and accurate on CPU), Qwen3-ASR, GigaAM and Hugging Face transformers. **Setup** 1. Start the container. The first start downloads the model into the Data folder (allow a few minutes; the health check waits 5 minutes). 2. In Home Assistant go to Settings > Devices & services > Add integration > **Wyoming Protocol**, and enter your Unraid IP and port 10300. 3. Settings > Voice assistants > your assistant > Speech-to-text: pick faster-whisper and your language. **Choosing a model** Leave Library and Model on `auto` for good defaults. For English, auto uses Parakeet TDT 0.6b v2 via sherpa-onnx, one of the best CPU options. For most other languages it uses faster-whisper `base-int8`. Better accuracy for other languages: `small-int8` or `medium-int8`, Parakeet v3 (`sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8`, 25 European languages), `rhasspy/qwen3-asr-0.6b-onnx-int4-merged` (Qwen3-ASR, 31 languages), or any faster-whisper model from Hugging Face such as `Systran/faster-distil-whisper-small.en`. Bigger models are slower and need more RAM. **Configuration** Every command-line option has a `WYO_WHISPER_*` variable (option name in capitals, dashes as underscores); the most useful ones are below. Add others with \"Add another Path, Port, Variable\", for example `WYO_WHISPER_VAD_CLIP` (trim silence before transcription; set to e.g. `sherpa` or `faster-whisper`) or `WYO_WHISPER_ZEROCONF` (mDNS discovery, needs host networking). Do not add those two empty: an empty value turns them on. Change the port with the port mapping (or `WYO_WHISPER_URI`), not Post Arguments, so the health check keeps working. **GPU:** the published image is CPU only (amd64 and arm64). A CUDA image can be built from `Dockerfile.gpu` in the repository. Home Assistant docs: https://www.home-assistant.io/integrations/wyoming/",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/wyoming-whisper",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Downloaded models and caches. Several GB for large models.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Wyoming Port",
+      "host": "10300",
+      "container": "10300",
+      "protocol": "tcp",
+      "description": "Wyoming protocol port. Add it in Home Assistant as host = your Unraid IP, port = this value.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Language",
+      "key": "WYO_WHISPER_LANGUAGE",
+      "value": "auto",
+      "description": "Default language code, e.g. en, de, fr, or auto. Home Assistant also sends the pipeline language with every request.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "STT Library",
+      "key": "WYO_WHISPER_STT_LIBRARY",
+      "value": "auto",
+      "description": "Speech engine. auto picks one by language (English = sherpa/Parakeet).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Model",
+      "key": "WYO_WHISPER_MODEL",
+      "value": "auto",
+      "description": "auto, tiny-int8, base-int8, small-int8, medium-int8, a sherpa-onnx model id (e.g. sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8) or a Hugging Face repo (e.g. Systran/faster-whisper-large-v3).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CPU Threads",
+      "key": "WYO_WHISPER_CPU_THREADS",
+      "value": "4",
+      "description": "Threads for faster-whisper, sherpa-onnx and qwen3-asr.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Beam Size",
+      "key": "WYO_WHISPER_BEAM_SIZE",
+      "value": "0",
+      "description": "Decoding beam size. 0 = auto (1 on ARM, 5 otherwise). Lower is faster.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Compute Type",
+      "key": "WYO_WHISPER_COMPUTE_TYPE",
+      "value": "default",
+      "description": "faster-whisper only: default, int8, int8_float16, float16 or float32.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Initial Prompt",
+      "key": "WYO_WHISPER_INITIAL_PROMPT",
+      "value": "",
+      "description": "Optional text to bias recognition (faster-whisper, qwen3-asr). Breaks Distil-Whisper models.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Whisper Task",
+      "key": "WYO_WHISPER_WHISPER_TASK",
+      "value": "transcribe",
+      "description": "transcribe, or translate speech to English (Whisper models).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "VAD Filter",
+      "key": "WYO_WHISPER_VAD_FILTER",
+      "value": "false",
+      "description": "faster-whisper only: Silero voice activity filter, reduces hallucinations on silence.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "VAD Endpointing (seconds)",
+      "key": "WYO_WHISPER_VAD_ENDPOINTING",
+      "value": "",
+      "description": "Optional, e.g. 0.7: the server ends the command after this much silence instead of waiting for Home Assistant.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sherpa Streaming",
+      "key": "WYO_WHISPER_SHERPA_STREAMING",
+      "value": "false",
+      "description": "True streaming recognition with a streaming sherpa model (Kroko zipformer, en/de/es/fr).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Home Assistant Token",
+      "key": "WYO_WHISPER_HASS_TOKEN",
+      "value": "",
+      "description": "Optional admin long-lived token. Biases recognition toward the names of your exposed entities, areas and floors (faster-whisper and qwen3-asr).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Home Assistant API URL",
+      "key": "WYO_WHISPER_HASS_API",
+      "value": "http://homeassistant.local:8123/api",
+      "description": "Home Assistant API URL for name biasing (must end in /api).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Local Files Only",
+      "key": "WYO_WHISPER_LOCAL_FILES_ONLY",
+      "value": "false",
+      "description": "Never download models; fail if the model is missing (offline use).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Debug",
+      "key": "WYO_WHISPER_DEBUG",
+      "value": "false",
+      "description": "Debug logging.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

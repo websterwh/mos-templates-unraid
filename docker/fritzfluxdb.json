@@ -9,20 +9,29 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--restart unless-stopped",
+  "extra_parameters": "--restart unless-stopped --health-cmd=kill -0 $(cat /tmp/fritzfluxdb.pid 2>/dev/null) 2>/dev/null || exit 1 --health-interval=30s --health-timeout=10s --health-retries=3 --health-start-period=15s",
   "post_parameters": null,
   "web_ui_url": null,
   "icon": "https://raw.githubusercontent.com/Gill-Bates/unraid-app-templates/main/icons/01_fritzboxinflux.png",
   "project": "https://github.com/Gill-Bates/fritzfluxdb",
-  "description": "Daemon that reads metrics from an AVM Fritz!Box (DSL/Cable, WLAN, VPN, home automation, logs) and writes them to InfluxDB v1, InfluxDB v2, or QuestDB. No Web UI. Configured entirely via environment variables. Grafana dashboards included. Pick your backend with \"Database Type\", then fill in the shared \"Database ...\" fields. QuestDB Open Source supports optional HTTP basic authentication, not API tokens. Source: https://github.com/Gill-Bates/fritzfluxdb",
-  "paths": [],
+  "description": "Give your FRITZ!Box a history. fritzFluxDB collects DSL/cable, Wi-Fi, VPN, call, smart-home and router data and sends it to InfluxDB or QuestDB. Import the included Grafana dashboards to follow trends. When the WAN drops, fritzFluxDB records the interruption and a likely cause to help you investigate. Choose InfluxDB v1/v2 or QuestDB 10+ during installation. The collector runs in the background with no Web UI or inbound ports. Upgrading from before 2.0.0? Use a fresh QuestDB instance or a new InfluxDB database/bucket and re-import the dashboards; existing data is not migrated.",
+  "paths": [
+    {
+      "name": "Fritz!Box CA Certificate (host path)",
+      "host": "",
+      "container": "/etc/fritzfluxdb/fritzbox-ca.pem",
+      "mode": "ro",
+      "description": "Optional existing PEM certificate or CA file on the Unraid host. Mounts read-only at /etc/fritzfluxdb/fritzbox-ca.pem; leave empty if unused.",
+      "required": false
+    }
+  ],
   "ports": [],
   "variables": [
     {
       "name": "Timezone",
       "key": "TZ",
       "value": "Europe/Berlin",
-      "description": "Container timezone (e.g. Europe/Berlin, Etc/UTC). Fritz!Box timezone is auto-detected at startup.",
+      "description": "Container and log timezone (e.g. Europe/Berlin, Etc/UTC). Set the Fritz!Box timezone separately to match the router.",
       "required": false,
       "mask": false
     },
@@ -83,6 +92,14 @@
       "mask": false
     },
     {
+      "name": "WAN Watch Interval (s)",
+      "key": "FRITZBOX_WAN_WATCH_INTERVAL",
+      "value": "5",
+      "description": "Seconds between WAN and DSL status checks for interruption classification. Use 0 to disable; otherwise 2 to 60. Independent of the request interval.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "Fritz!Box Box Tag",
       "key": "FRITZBOX_BOX_TAG",
       "value": "fritz.box",
@@ -94,7 +111,15 @@
       "name": "Fritz!Box Timezone",
       "key": "FRITZBOX_TIMEZONE",
       "value": "Europe/Berlin",
-      "description": "Fallback timezone for Fritz!Box log timestamps if auto-detection fails.",
+      "description": "IANA timezone configured on the Fritz!Box, used for router log and call timestamps. The daemon checks its offset at startup but does not auto-detect the timezone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Fritz!Box CA File (container path)",
+      "key": "FRITZBOX_CA_FILE",
+      "value": "",
+      "description": "Set to /etc/fritzfluxdb/fritzbox-ca.pem when a host certificate is mapped above. Verifies the Fritz!Box HTTPS Lua endpoint; leave empty if unused.",
       "required": false,
       "mask": false
     },
@@ -155,10 +180,10 @@
       "mask": false
     },
     {
-      "name": "Measurement / Table Name",
+      "name": "Measurement / Table Base Name",
       "key": "INFLUXDB_MEASUREMENT_NAME",
       "value": "fritzbox",
-      "description": "InfluxDB measurement resp. QuestDB table name (overridden by the Fritz!Box serial number if available).",
+      "description": "InfluxDB measurement or QuestDB table base name. The Fritz!Box serial normally replaces it; QuestDB then creates separate name_metrics and name_events tables.",
       "required": false,
       "mask": false
     },
@@ -214,7 +239,7 @@
       "name": "Data Retention (days, QuestDB only)",
       "key": "INFLUXDB_DATA_RETENTION_DAYS",
       "value": "365",
-      "description": "QuestDB only: TTL in days, applied only to a table without an existing TTL; 0 disables it (requires QuestDB 8.2.2+). Ignored for InfluxDB.",
+      "description": "QuestDB 10 or newer only: TTL in days; 0 disables it. The raw metrics table gets a TTL only if it has none. Ignored for InfluxDB.",
       "required": false,
       "mask": false
     },

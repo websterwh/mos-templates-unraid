@@ -1,0 +1,115 @@
+{
+  "name": "DuskBot",
+  "repo": "ghcr.io/maybegrim/duskbot:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/maybegrim/unraid-templates/pkgs/container/duskbot",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--init --shm-size=512m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/maybegrim/unraid-templates/main/DuskBot/icon.png",
+  "project": "https://github.com/DuskBotAI/duskbot",
+  "description": "dusk bot lets you create AI bots that you text like contacts. Each bot has its own memory, files, a browser it can drive, and scheduled routines. Bots run on AI subscriptions or API keys you already have: Claude Code and Codex are built into this image, and more engines can be installed from Settings, Engines. This template runs the self-hosted dusk bot server. Upstream does not publish a server image, so this one is built from upstream's own Dockerfile by the maybegrim/Unraid-templates repository for each upstream release, with a small Unraid layer added: an internal web proxy on port 8080, an optional Cloudflare Tunnel (cloudflared), and PUID/PGID support. Choose how you reach it. On your LAN, open the Web UI (plain HTTP, for trusted networks only). For private HTTPS, turn on Unraid's Tailscale integration with Serve. For a public HTTPS address, paste a Cloudflare Tunnel token and point the tunnel's public hostname at http://localhost:8080. For Tailscale or Cloudflare, set Public URL to that HTTPS address. There is no default login. Every browser has to be paired once: open the container's console and run \"duskbot pair\" (or run docker exec -it DuskBot duskbot pair), then open the link it prints or enter the code at /pair. Sign Claude Code and Codex in from Settings, Engines, or run \"duskbot-shell claude\" in the console. dusk bot is source-available under the PolyForm Noncommercial License 1.0.0: free for personal and other noncommercial use, and commercial use needs a license from dusk.bot.",
+  "paths": [
+    {
+      "name": "Data Path",
+      "host": "/mnt/cache/appdata/duskbot",
+      "container": "/data",
+      "mode": "rw",
+      "description": "The container's home folder: bots, chats, routines, memory, files, paired sessions, engine logins (~/.claude, ~/.codex) and engines installed from Settings. Back this folder up.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "8799",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "LAN access over plain HTTP through the internal proxy. Every browser still has to pair. Remove this mapping if you only use Tailscale or a Cloudflare Tunnel.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "DUSK_PUBLIC_URL",
+      "value": "",
+      "description": "The HTTPS address you open dusk bot at, without a trailing slash, e.g. https://duskbot.example.com (Cloudflare) or https://duskbot.your-tailnet.ts.net (Tailscale). Pairing links point here. Leave empty for LAN-only use.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare Tunnel Token",
+      "key": "TUNNEL_TOKEN",
+      "value": "",
+      "description": "Optional. Token of a Cloudflare Zero Trust tunnel; the bundled cloudflared starts when it is set. In the tunnel's public hostname, set the service to HTTP and the URL to localhost:8080. The token is kept out of the environment of the server and the bots.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Webhook Public URL",
+      "key": "DUSK_WEBHOOK_PUBLIC_URL",
+      "value": "",
+      "description": "Optional base address printed on new webhooks, usually the same as Public URL. Webhooks are served at /hooks/... on every access path and use their own per-hook secrets.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin Sign-in Emails",
+      "key": "DUSK_SIGNIN_EMAILS",
+      "value": "",
+      "description": "Optional. Comma-separated addresses or @domain entries that may sign in with an emailed code instead of a pairing code, with full access. Codes are sent through the dusk.bot account service. Can also be managed in Settings, Remote access.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Member Sign-in Emails",
+      "key": "DUSK_SIGNIN_MEMBER_EMAILS",
+      "value": "",
+      "description": "Optional. Addresses or @domain entries that may sign in by email with chat and approvals only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Loopback Trust",
+      "key": "DUSK_LOOPBACK_TRUST",
+      "value": "owner",
+      "description": "owner (default) lets programs inside the container act as the owner, which the duskbot pair command needs. Set to service on a server several people share; then mint pairing codes with an admin session instead.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Composio API Key",
+      "key": "COMPOSIO_API_KEY",
+      "value": "",
+      "description": "Optional. Your own Composio key for app integrations.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the server runs as and owns the data folder with. 99 is Unraid's nobody. Root (0) is refused.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for the server and the data folder. 100 is Unraid's users group.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

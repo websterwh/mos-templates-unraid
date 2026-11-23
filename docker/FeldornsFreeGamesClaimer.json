@@ -1,0 +1,764 @@
+{
+  "name": "Feldorns-Free-Games-Claimer",
+  "repo": "ghcr.io/feldorn/free-games-claimer:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/feldorn/free-games-claimer/pkgs/container/free-games-claimer",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--shm-size=512m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7080]/",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/feldorns-free-games-claimer.png",
+  "project": "https://github.com/feldorn/free-games-claimer",
+  "description": "Feldorn's fork of vogler/free-games-claimer. It claims free games automatically from Epic Games, Amazon Prime Gaming/Luna, GOG and Steam, and adds a web control panel, a built-in scheduler, Microsoft Rewards, FAB assets and notify-only watchers. **What the fork adds** - Control panel on port 7080: sessions, embedded browser (noVNC), stats, schedule, logs, alerts, notifications and settings - Built-in scheduler (no cron needed) with pause, jitter and claim history - Captcha pause with a push notification that deep-links to the embedded browser - Cookie upload for logins blocked by fingerprinting - Microsoft Rewards (daily desktop and mobile Bing searches and activity cards) - Optional FAB asset claiming, a Steam quality filter, Prime to Steam key auto-redeem - Notify-only watchers for Ubisoft, Humble, Fanatical, Lenovo, IndieGala, PlayStation Plus and Xbox - Home Assistant sensors at /api/hass/sensors and Apprise notifications **First run** 1. Start the container and open the WebUI (port 7080). Nothing is claimed on boot. Unraid passes your server's timezone (TZ), which the scheduler and browser use. 2. Sessions tab: click **Login** for each store, sign in inside the embedded browser (captcha, 2FA, Steam Guard) and click **I'm Logged In**. Then **Check All Sessions**. 3. Set a schedule: Daily Start Time below, or Settings > Scheduler in the panel. With no schedule, nothing runs automatically. 4. Optional: add Apprise notification URLs and PUBLIC_URL so captcha alerts link back to the panel. Store credentials and OTP keys are optional. They only enable automatic re-login when a session expires. Settings saved in the panel override these variables. Disable stores you do not use with the Active switches or in Settings. **Security:** the panel has no password by default, and port 6080 gives full control of a browser logged in to your accounts. Keep it on your LAN or set Settings > Web UI Auth (or PANEL_PASSWORD); with auth on, noVNC runs through the panel and you can remove port 6080. Raw VNC: add a port mapping for 5900 and set VNC_PASSWORD if you want to use a VNC client. Multiple accounts: run one container per account, each with its own appdata folder and port pair. Full variable reference: https://github.com/feldorn/free-games-claimer/blob/main/docs/CONFIGURATION.md",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/feldorns-free-games-claimer",
+      "container": "/fgc/data",
+      "mode": "rw",
+      "description": "Browser sessions, claim databases, config.json (Settings tab), config.env, screenshots and logs.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI / Control Panel",
+      "host": "7080",
+      "container": "7080",
+      "protocol": "tcp",
+      "description": "Control panel (sessions, embedded browser, stats, schedule, settings). If you change it, also set PANEL_PORT to the same value; the image health check uses 7080.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "noVNC",
+      "host": "6080",
+      "container": "6080",
+      "protocol": "tcp",
+      "description": "Embedded browser (noVNC) used for logins and captchas. Host and container port must be identical (change NOVNC_PORT and both sides together). Not needed once panel auth is on, because noVNC is then proxied through the panel. Not password-protected on its own.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Panel Password",
+      "key": "PANEL_PASSWORD",
+      "value": "",
+      "description": "Optional password for the control panel. The preferred way is Settings &gt; Web UI Auth. With auth on, noVNC goes through the panel and port 6080 can be removed.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Daily Start Time",
+      "key": "START_TIME",
+      "value": "",
+      "description": "HH:MM daily run time in TZ, e.g. 08:00. With no schedule set, nothing runs automatically (use Run Now or the Schedule tab).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Start Jitter (minutes)",
+      "key": "START_JITTER",
+      "value": "0",
+      "description": "Random delay 0-720 minutes added to START_TIME.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Start Days",
+      "key": "START_DAYS",
+      "value": "0,1,2,3,4,5,6",
+      "description": "Days to run with START_TIME. 0=Sunday.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Loop (seconds)",
+      "key": "LOOP",
+      "value": "0",
+      "description": "With START_TIME: sub-daily cadence. Alone: interval after each run finishes. 0 = off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Run On Startup",
+      "key": "RUN_ON_STARTUP",
+      "value": "0",
+      "description": "0 off, 1 run once at container start, 2 run once then exit (set Restart Policy to no, otherwise it loops).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Notification URLs (Apprise)",
+      "key": "NOTIFY",
+      "value": "",
+      "description": "Apprise URL(s), space separated, e.g. discord://webhook_id/token, tgram://bottoken/ChatID, ntfys://topic, pover://user@token. https://github.com/caronc/apprise/wiki",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Notification Title",
+      "key": "NOTIFY_TITLE",
+      "value": "",
+      "description": "Optional notification title.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Notification Level",
+      "key": "NOTIFY_LEVEL",
+      "value": "all",
+      "description": "all, actions (only things that need you), digest (one daily summary) or off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Digest Hour",
+      "key": "NOTIFY_DIGEST_HOUR",
+      "value": "8",
+      "description": "Hour 0-23 for the daily digest.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Attach Screenshots",
+      "key": "NOTIFY_ATTACH_SCREENSHOTS",
+      "value": "1",
+      "description": "Attach screenshots to notifications.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Captcha Notify Priority",
+      "key": "CAPTCHA_NOTIFY_PRIORITY",
+      "value": "high",
+      "description": "Priority of captcha alerts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "PUBLIC_URL",
+      "value": "",
+      "description": "External panel URL used for deep links in notifications, e.g. http://192.168.1.10:7080 or https://fgc.example.com. Without it, captcha links point to localhost.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Default Email",
+      "key": "EMAIL",
+      "value": "",
+      "description": "Fallback login email for every store. Optional: you can log in through the panel instead.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Default Password",
+      "key": "PASSWORD",
+      "value": "",
+      "description": "Fallback password for every store.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Epic Games Email",
+      "key": "EG_EMAIL",
+      "value": "",
+      "description": "Overrides EMAIL for Epic Games.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Epic Games Password",
+      "key": "EG_PASSWORD",
+      "value": "",
+      "description": "Overrides PASSWORD for Epic Games.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Epic Games OTP Key",
+      "key": "EG_OTPKEY",
+      "value": "",
+      "description": "TOTP secret for automatic 2FA (Epic &gt; Password &amp; Security &gt; third-party authenticator &gt; Manual Entry Key).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Epic Games Parental PIN",
+      "key": "EG_PARENTALPIN",
+      "value": "",
+      "description": "Parental control PIN, if set.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Epic Games Active",
+      "key": "EG_ACTIVE",
+      "value": "1",
+      "description": "Claim Epic Games Store freebies.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Epic Games Mobile",
+      "key": "EG_MOBILE",
+      "value": "true",
+      "description": "Also claim Epic mobile games.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Epic Games Notify Only",
+      "key": "EG_NOTIFY_ONLY",
+      "value": "false",
+      "description": "Only notify about free games, never click Get (for captcha-prone IPs).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Epic Captcha Wait (minutes)",
+      "key": "EG_CAPTCHA_WAIT_MIN",
+      "value": "3",
+      "description": "Minutes to wait for you to solve a captcha.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Gaming Email",
+      "key": "PG_EMAIL",
+      "value": "",
+      "description": "Amazon account for Prime Gaming / Luna.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Gaming Password",
+      "key": "PG_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Prime Gaming OTP Key",
+      "key": "PG_OTPKEY",
+      "value": "",
+      "description": "Amazon TOTP secret (Login &amp; security &gt; 2-step verification &gt; Add new app &gt; Can't scan).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Prime Gaming Active",
+      "key": "PG_ACTIVE",
+      "value": "1",
+      "description": "Claim Prime Gaming / Luna games.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Gaming Redeem",
+      "key": "PG_REDEEM",
+      "value": "0",
+      "description": "Redeem keys on external stores (experimental).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Steam Auto-Redeem",
+      "key": "PG_STEAM_AUTOREDEEM",
+      "value": "0",
+      "description": "Queue Steam keys from Prime for the next Steam run.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Retry Pending",
+      "key": "PG_RETRY_PENDING",
+      "value": "0",
+      "description": "Retry pending Microsoft Store / Xbox codes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Time Left (days)",
+      "key": "PG_TIMELEFT",
+      "value": "",
+      "description": "Skip games with more than this many days left.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Prime Base URL",
+      "key": "PG_BASE_URL",
+      "value": "https://luna.amazon.com",
+      "description": "Country-specific Luna domain.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Legacy Games Email",
+      "key": "LG_EMAIL",
+      "value": "",
+      "description": "Email for Legacy Games redemptions (defaults to PG_EMAIL).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GOG Email",
+      "key": "GOG_EMAIL",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GOG Password",
+      "key": "GOG_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "GOG 2FA Backup Codes",
+      "key": "GOG_OTP_BACKUP_CODES",
+      "value": "",
+      "description": "Comma-separated GOG backup codes, used one at a time (GOG uses email codes, no TOTP).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "GOG Active",
+      "key": "GOG_ACTIVE",
+      "value": "1",
+      "description": "Claim GOG giveaways.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GOG Keep Newsletter",
+      "key": "GOG_NEWSLETTER",
+      "value": "0",
+      "description": "1 keeps the newsletter subscription GOG adds when claiming.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Email",
+      "key": "STEAM_EMAIL",
+      "value": "",
+      "description": "Steam account. Steam Guard codes are entered through the embedded browser.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Password",
+      "key": "STEAM_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Steam Active",
+      "key": "STEAM_ACTIVE",
+      "value": "1",
+      "description": "Claim free-to-keep Steam promos.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Min Rating",
+      "key": "STEAM_MIN_RATING",
+      "value": "6",
+      "description": "1-9 (6 = Mostly Positive).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Min Price (USD)",
+      "key": "STEAM_MIN_PRICE",
+      "value": "10",
+      "description": "Minimum original price.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Skip Unrated",
+      "key": "STEAM_SKIP_UNRATED",
+      "value": "true",
+      "description": "Skip games without reviews.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Steam Points Shop Weekly",
+      "key": "STEAM_POINTS_SHOP_WEEKLY",
+      "value": "0",
+      "description": "Claim the weekly free Points Shop item.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Email",
+      "key": "MS_EMAIL",
+      "value": "",
+      "description": "Microsoft Rewards account.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Password",
+      "key": "MS_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Microsoft OTP Key",
+      "key": "MS_OTPKEY",
+      "value": "",
+      "description": "Only for TOTP-app 2FA.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Microsoft Rewards Active",
+      "key": "MS_ACTIVE",
+      "value": "1",
+      "description": "Desktop Bing searches and activity cards.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Rewards Mobile Active",
+      "key": "MS_MOBILE_ACTIVE",
+      "value": "1",
+      "description": "Mobile Bing searches.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Schedule Window (hours)",
+      "key": "MS_SCHEDULE_HOURS",
+      "value": "0",
+      "description": "Daily window width for Microsoft Rewards. 0 = not scheduled on its own.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Schedule Start Hour",
+      "key": "MS_SCHEDULE_START",
+      "value": "8",
+      "description": "Window start hour 0-23.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Run With Main Chain",
+      "key": "MS_RUN_WITH_MAIN_CHAIN",
+      "value": "false",
+      "description": "Run Microsoft Rewards right after the claimers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Max Search Delay (s)",
+      "key": "MS_SEARCH_DELAY_MAX_SEC",
+      "value": "180",
+      "description": "Upper bound of the random pause between searches.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Desktop Searches",
+      "key": "MS_DESKTOP_SEARCH_COUNT",
+      "value": "35",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Mobile Searches",
+      "key": "MS_MOBILE_SEARCH_COUNT",
+      "value": "25",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Microsoft Redeem Threshold",
+      "key": "MS_REDEEM_THRESHOLD",
+      "value": "6500",
+      "description": "Points balance that triggers a redeem reminder.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FAB Assets Active",
+      "key": "FAB_ACTIVE",
+      "value": "0",
+      "description": "Claim free FAB (Unreal) assets with the Epic session.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Ubisoft Watcher",
+      "key": "UBISOFT_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Humble Watcher",
+      "key": "HUMBLE_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Fanatical Watcher",
+      "key": "FANATICAL_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Lenovo Gaming Watcher",
+      "key": "LENOVO_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher for key drops.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "IndieGala Watcher",
+      "key": "INDIEGALA_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PlayStation Plus Watcher",
+      "key": "PSN_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Xbox / Game Pass Watcher",
+      "key": "XBOX_ACTIVE",
+      "value": "0",
+      "description": "Notify-only watcher.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AliExpress Email",
+      "key": "AE_EMAIL",
+      "value": "",
+      "description": "AliExpress coins (deprecated).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AliExpress Password",
+      "key": "AE_PASSWORD",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AliExpress Active",
+      "key": "AE_ACTIVE",
+      "value": "0",
+      "description": "Enable the deprecated AliExpress coin collector.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Quality Filter",
+      "key": "QUALITY_ENABLED",
+      "value": "false",
+      "description": "Skip low-quality games using Steam ratings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Quality Min Score",
+      "key": "QUALITY_MIN_SCORE",
+      "value": "5",
+      "description": "0-10.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Quality Min Base Price",
+      "key": "QUALITY_MIN_BASE_PRICE",
+      "value": "2",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Quality Skip Unmatched",
+      "key": "QUALITY_SKIP_UNMATCHED",
+      "value": "false",
+      "description": "Skip games not found on Steam.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Captcha Provider",
+      "key": "CAPTCHA_PROVIDER",
+      "value": "2captcha",
+      "description": "Optional paid captcha solver.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Captcha API Key",
+      "key": "CAPTCHA_API_KEY",
+      "value": "",
+      "description": null,
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "VNC Password",
+      "key": "VNC_PASSWORD",
+      "value": "",
+      "description": "Password for VNC. Also turns on panel auth if PANEL_PASSWORD is empty.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Panel Port",
+      "key": "PANEL_PORT",
+      "value": "7080",
+      "description": "Internal panel port. Change together with the port mapping.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "noVNC Port",
+      "key": "NOVNC_PORT",
+      "value": "6080",
+      "description": "Internal noVNC port. Host and container port must match.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Base Path",
+      "key": "BASE_PATH",
+      "value": "",
+      "description": "Subfolder for a reverse proxy, e.g. /fgc",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "noVNC URL",
+      "key": "NOVNC_URL",
+      "value": "",
+      "description": "Separate noVNC URL when it is served on its own subdomain.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update Check",
+      "key": "UPDATE_CHECK",
+      "value": "on",
+      "description": "0 disables the 6-hourly GitHub update check.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Width",
+      "key": "WIDTH",
+      "value": "1920",
+      "description": "Virtual screen width.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Height",
+      "key": "HEIGHT",
+      "value": "1080",
+      "description": "Virtual screen height.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Language",
+      "key": "LANG",
+      "value": "en-US",
+      "description": "Browser locale, e.g. de_DE.UTF-8.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "Optional. Run as this user (e.g. 99) instead of root; /fgc/data is chowned on start.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Optional. Group for PUID (e.g. 100). Defaults to PUID.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timeout (s)",
+      "key": "TIMEOUT",
+      "value": "60",
+      "description": "Page timeout.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Login Timeout (s)",
+      "key": "LOGIN_TIMEOUT",
+      "value": "180",
+      "description": "How long to wait for a login.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dry Run",
+      "key": "DRYRUN",
+      "value": "0",
+      "description": "Do everything except claiming.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Debug",
+      "key": "DEBUG",
+      "value": "",
+      "description": "Set 1 for debug logging.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -9,12 +9,12 @@
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": "--entrypoint /main",
+  "extra_parameters": "--entrypoint /main --memory=256m",
   "post_parameters": "serve",
   "web_ui_url": "http://[IP]:[PORT:8788]",
-  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/refs/heads/main/icons/rReadingGlasses.png",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/rReadingGlasses.png",
   "project": "https://github.com/blampe/rreading-glasses",
-  "description": "rreading-glasses is a drop-in replacement for the official metadata provider that delivers lightning-fast, high-coverage book and author data to your Arr-based library clients (e.g. Readarr, Calibre). - Speeds up searches and imports by caching metadata in memory and Postgres - Supports very large authors and upcoming releases not found in the official service - Provides full Goodreads compatibility or can proxy the open-source Hardcover API",
+  "description": "rreading-glasses is a drop-in replacement for the retired Readarr metadata service. It gives Readarr forks (Bookshelf, Faustvii/Readarr) fast, complete book and author metadata, including large authors and new releases, with a Postgres cache. **Pick a metadata source with the Repository tag** - `blampe/rreading-glasses:latest` uses Goodreads. Backward-compatible with existing Readarr libraries. Keep Upstream set to `www.goodreads.com`. - `blampe/rreading-glasses:hardcover` uses Hardcover. Better curated, but needs a fresh Readarr/Bookshelf install. Set Upstream to `api.hardcover.app` and fill in the Hardcover Auth token. **Before you install** Create a Postgres database (any version, e.g. the official postgres:17 container) with a user and an empty database called `rreading-glasses`. Use a password without special characters. **Connect your library app** 1. In Readarr or Bookshelf, open `http://YOUR-ARR:8787/settings/development` (the page is hidden, type the URL by hand). 2. Set **Metadata Provider Source** to `http://YOUR-SERVER-IP:8788` (this container) and click Save. 3. Search and add authors as usual. If files become unmapped after a metadata refresh, fix them under Library > Unmapped Files. Do not want to self-host? The public instances are `https://api.bookinfo.pro` (Goodreads) and `https://hardcover.bookinfo.pro`. **Notes** - The app uses all the memory it can get for caching, so this template limits it with `--memory=256m` (upstream's compose uses 128m). Adjust in Extra Parameters. - The Goodreads cookie and requests-per-minute settings are no longer needed and have been removed. - Hardcover tokens expire every year on January 1. Generate a new one at hardcover.app > Settings > Hardcover API.",
   "paths": [],
   "ports": [
     {
@@ -22,8 +22,8 @@
       "host": "8788",
       "container": "8788",
       "protocol": "tcp",
-      "description": null,
-      "required": false,
+      "description": "Metadata API port. Point Readarr/Bookshelf's Metadata Provider Source at http:// :8788",
+      "required": true,
       "mask": false
     }
   ],
@@ -32,31 +32,7 @@
       "name": "PostgreSQL Host",
       "key": "POSTGRES_HOST",
       "value": "",
-      "description": "The hostname or IP address of your Postgres server.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "PostgreSQL User",
-      "key": "POSTGRES_USER",
-      "value": "",
-      "description": "The username to connect to Postgres.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "PostgreSQL Password",
-      "key": "POSTGRES_PASSWORD",
-      "value": "",
-      "description": "The password for the Postgres user.",
-      "required": true,
-      "mask": true
-    },
-    {
-      "name": "PostgreSQL Database",
-      "key": "POSTGRES_DATABASE",
-      "value": "rreading-glasses",
-      "description": "The database name to use.",
+      "description": "Hostname or IP of your Postgres server, e.g. 192.168.1.10",
       "required": true,
       "mask": false
     },
@@ -69,42 +45,50 @@
       "mask": false
     },
     {
-      "name": "Cookie",
-      "key": "COOKIE",
+      "name": "PostgreSQL User",
+      "key": "POSTGRES_USER",
+      "value": "rreading-glasses",
+      "description": "Postgres user.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PostgreSQL Password",
+      "key": "POSTGRES_PASSWORD",
       "value": "",
-      "description": "Cookie used for upstream HTTP requests.",
-      "required": false,
+      "description": "Password for the Postgres user. Avoid special characters.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "PostgreSQL Database",
+      "key": "POSTGRES_DATABASE",
+      "value": "rreading-glasses",
+      "description": "Database name. It must already exist.",
+      "required": true,
       "mask": false
     },
     {
       "name": "Upstream",
       "key": "UPSTREAM",
       "value": "www.goodreads.com",
-      "description": "The upstream host (e.g. www.example.com).",
+      "description": "Metadata upstream host. www.goodreads.com for the latest tag; api.hardcover.app for the hardcover tag.",
       "required": true,
       "mask": false
     },
     {
-      "name": "HardcoverAuth",
+      "name": "Hardcover Auth",
       "key": "HARDCOVER_AUTH",
       "value": "",
-      "description": "Hardcover Authorization header, e.g. 'Bearer ...'",
+      "description": "Only for the hardcover tag (required there). The full header value including the word Bearer, e.g. Bearer eyJ... Get it from hardcover.app > Settings > Hardcover API.",
       "required": false,
-      "mask": false
+      "mask": true
     },
     {
-      "name": "Port",
-      "key": "PORT",
-      "value": "8788",
-      "description": null,
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "RPM",
-      "key": "RPM",
-      "value": "60",
-      "description": "Maximum upstream requests per minute.",
+      "name": "Verbose Logging",
+      "key": "VERBOSE",
+      "value": "false",
+      "description": "Debug logging (upstream's compose examples use --verbose).",
       "required": false,
       "mask": false
     },
@@ -112,7 +96,7 @@
       "name": "Proxy",
       "key": "PROXY",
       "value": "",
-      "description": "HTTP proxy URL for upstream requests. (Leave empty if not used)",
+      "description": "Optional HTTP proxy URL for upstream requests.",
       "required": false,
       "mask": false
     }

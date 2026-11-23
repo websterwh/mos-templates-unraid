@@ -1,0 +1,83 @@
+{
+  "name": "OpenFAN-Service",
+  "repo": "ghcr.io/sasakaranovic/openfan-service:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/SasaKaranovic/OpenFan-Service/pkgs/container/openfan-service",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5340]/",
+  "icon": "https://raw.githubusercontent.com/SasaKaranovic/OpenFanController/master/assets/logo.png",
+  "project": "https://github.com/SasaKaranovic/OpenFan-Service",
+  "description": "Automatic fan control for the OpenFAN controller. Create fan curves in a web UI, drive them from Unraid disk temperatures (or CPU, scripts, other sources), with fail-safe to 100% and notifications if anything goes wrong.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/openfan-service",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings, backups and history",
+      "required": true
+    },
+    {
+      "name": "Unraid disk info",
+      "host": "/var/local/emhttp",
+      "container": "/unraid",
+      "mode": "ro",
+      "description": "Read-only. Contains disks.ini with disk temperatures. Use path /unraid/disks.ini in the Unraid disks sensor source.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "5340",
+      "container": "5340",
+      "protocol": "tcp",
+      "description": "Port of the web UI",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id for files in /config",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id for files in /config",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Password",
+      "key": "OPENFAN_PASSWORD",
+      "value": "",
+      "description": "Optional. Turns on the login with this password.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [
+    {
+      "name": "OpenFAN USB device",
+      "host": "/dev/ttyACM0",
+      "container": "/dev/ttyACM0",
+      "description": "The OpenFAN controller's USB serial device. Leave empty if you use the REST API instead.",
+      "required": false
+    }
+  ],
+  "labels": []
+}

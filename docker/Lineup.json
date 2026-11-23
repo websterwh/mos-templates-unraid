@@ -9,12 +9,12 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--restart=unless-stopped",
+  "extra_parameters": "--restart=unless-stopped --cap-add=PERFMON",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8080]",
   "icon": "https://raw.githubusercontent.com/am385/unraid-docker-templates/main/am385/images/lineup-icon.png",
   "project": "https://github.com/am385/Lineup",
-  "description": "Lineup provides a web dashboard for multi-tuner management and proxying, live TV streaming, scheduled guide collection, and guide output for media servers such as Jellyfin and Plex. IMPORTANT FOR 3.0 UPGRADES: Lineup 3.0 intentionally does not migrate state from earlier releases. Back up existing data, then complete Lineup's required factory reset or select a clean Appdata host directory. Lineup 3.0 uses /guide for generated guide outputs and TCP ports 8600-8615 for optional dedicated virtual-output listeners.",
+  "description": "Lineup provides a web dashboard for multi-tuner management and proxying, live TV streaming, scheduled guide collection, and guide output for media servers such as Jellyfin and Plex. CPU-only operation is the default. For AMD or Intel hardware encoding, configure the host graphics driver and add --device=/dev/dri to Extra Parameters in Advanced View. For least-privilege access, use only the selected render node, such as --device=/dev/dri/renderD128 . If needed, also add --group-add=gid using the render node's numeric group. Select VA-API for AMD; Intel can use QSV or VA-API. For NVIDIA NVENC, install the Unraid NVIDIA driver/runtime, add --runtime=nvidia to Extra Parameters unless it is already the default runtime, and enter the GPU UUID or selected index in NVIDIA Visible Devices . The Lineup image supplies the required NVIDIA driver capabilities. Exposing a GPU does not force transcoding; Lineup uses hardware encoding only when the effective settings require video conversion. AMD AMF is supported only for native Windows, not this Linux container. IMPORTANT FOR 3.0 UPGRADES: Lineup 3.0 intentionally does not migrate state from earlier releases. Back up existing data, then complete Lineup's required factory reset or select a clean Appdata host directory. Lineup 3.0 uses /guide for generated guide outputs and TCP ports 8600-8615 for optional dedicated virtual-output listeners.",
   "paths": [
     {
       "name": "Appdata",
@@ -118,6 +118,14 @@
       "key": "Lineup__Logging__OpenTelemetry__Protocol",
       "value": "httpProtobuf",
       "description": "OTLP transport protocol. Supported values are httpProtobuf and grpc.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Visible Devices",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "",
+      "description": "Optional NVIDIA GPU UUID or selected host index. Requires the Unraid NVIDIA driver/container runtime and --runtime=nvidia in Extra Parameters unless NVIDIA is already the default runtime. Leave blank for CPU-only, Intel, or AMD deployments.",
       "required": false,
       "mask": false
     }

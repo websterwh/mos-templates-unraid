@@ -4,24 +4,24 @@
   "category": [
     "Home Automation"
   ],
-  "registry": "https://github.com/riddix/home-assistant-matter-hub/pkgs/container/home-assistant-matter-hub",
+  "registry": "https://github.com/RiDDiX/home-assistant-matter-hub/pkgs/container/home-assistant-matter-hub",
   "network": "host",
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": "--restart unless-stopped",
+  "extra_parameters": "--restart=unless-stopped",
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:8482]",
-  "icon": "https://github.com/ds-sebastian/unraid-templates/blob/main/icons/ha-matter-hub-icon.png?raw=true",
-  "project": "https://github.com/riddix/home-assistant-matter-hub",
-  "description": "This project simulates a Matter bridge to publish your Home Assistant entities to any Matter-compatible controller like Alexa, Apple Home, or Google Home. REQUIRED SETTINGS: 1. You MUST generate a \"Long-Lived Access Token\" in Home Assistant (User Profile > Security). 2. Network Type MUST be set to Host . 3. IPv6 MUST be enabled in Unraid's Network Settings. TROUBLESHOOTING (Offline Devices / Issue #563): If devices pair but show as \"Offline\" or \"Not Responding\", your Unraid host is likely dropping IPv6 packets on the bridge interface. This is common in Unraid 7+ or Docker 26+. Fix: Run this command in the Unraid Terminal: [code]ip6tables -A FORWARD -i br0 -o br0 -j ACCEPT[/code] (If this fixes it, add that command to the \"User Scripts\" plugin to run at array startup).",
+  "web_ui_url": "http://[IP]:[PORT:8482]/",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/ha-matter-hub-icon.png",
+  "project": "https://github.com/RiDDiX/home-assistant-matter-hub",
+  "description": "Home Assistant Matter Hub (HAMH) publishes your Home Assistant entities as Matter devices, so Apple Home, Google Home, Amazon Alexa, SmartThings and other Matter controllers can control them locally, with no cloud. This is the actively maintained RiDDiX fork (the original t0bst4r project is archived). **Required** 1. Create a long-lived access token in Home Assistant (Profile > Security > Long-lived access tokens). 2. Network type must be **Host**: Matter relies on mDNS and IPv6. 3. IPv6 must be enabled in Unraid (Settings > Network Settings > IPv4 + IPv6) and on your router. For VLAN setups give your networks a ULA prefix (fd00::/48); link-local alone does not cross VLANs. 4. Since v2.1, other devices get a 403 on the web UI unless you set a **Web UI Username and Password** below (both or neither). The web UI also accepts IP addresses and local names only; add your reverse proxy host name under Allowed Hosts. **Setup** Open the WebUI on port 8482, create a bridge, select entities by domain, label, area or pattern, then pair it with the QR code or pairing code in your Matter controller. **Troubleshooting** - Open **Health & Diagnostics** in the web UI. The Network Diagnostics card checks interfaces and mDNS. - Devices pair but show as offline or not responding: limit mDNS to your LAN interface (mDNS Interface = br0 or eth0), and if your LAN has a global IPv6 address controllers cannot reach, set Strip Global IPv6 to true. - If Home Assistant runs as an Unraid VM (or in a br0 container) and its devices go offline, the host may be dropping IPv6 forwarded across br0. Test with `ip6tables -A FORWARD -i br0 -o br0 -j ACCEPT` in the Unraid terminal; if it helps, add it to a User Scripts script that runs at array start. This does not affect the Matter Hub container itself, which uses host networking. - Running an OpenThread Border Router on the same host can cause offline devices across VLANs; see the connectivity guide. Docs: https://riddix.github.io/home-assistant-matter-hub/ \u00b7 Connectivity guide: https://riddix.github.io/home-assistant-matter-hub/guides/connectivity-issues",
   "paths": [
     {
-      "name": "Storage Path",
+      "name": "Data",
       "host": "/mnt/cache/appdata/home-assistant-matter-hub",
       "container": "/data",
       "mode": "rw",
-      "description": "Persistent storage location.",
+      "description": "Bridges, Matter fabrics and pairings. Back it up: losing it means re-pairing every controller.",
       "required": true
     }
   ],
@@ -30,8 +30,8 @@
     {
       "name": "Home Assistant URL",
       "key": "HAMH_HOME_ASSISTANT_URL",
-      "value": "http://YOUR_HA_IP:8123",
-      "description": "Full URL including http/https and port.",
+      "value": "http://192.168.1.10:8123",
+      "description": "Full Home Assistant URL with http/https and port. Replace the example IP.",
       "required": true,
       "mask": false
     },
@@ -39,23 +39,47 @@
       "name": "Access Token",
       "key": "HAMH_HOME_ASSISTANT_ACCESS_TOKEN",
       "value": "",
-      "description": "Long-Lived Access Token from Home Assistant.",
+      "description": "Long-lived access token from Home Assistant.",
       "required": true,
+      "mask": true
+    },
+    {
+      "name": "Web UI Username",
+      "key": "HAMH_HTTP_AUTH_USERNAME",
+      "value": "",
+      "description": "Login for the web UI (no colons). Required for access from other devices since v2.1; set together with the password.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web UI Password",
+      "key": "HAMH_HTTP_AUTH_PASSWORD",
+      "value": "",
+      "description": "Password for the web UI. Set together with the username.",
+      "required": false,
       "mask": true
     },
     {
       "name": "WebUI Port",
       "key": "HAMH_HTTP_PORT",
       "value": "8482",
-      "description": "Port for the web interface. Note: Changing this requires manually updating the WebUI link.",
+      "description": "Web interface port (host network). If you change it, update the WebUI link in Advanced View too.",
       "required": false,
       "mask": false
     },
     {
-      "name": "Log Level",
-      "key": "HAMH_LOG_LEVEL",
-      "value": "info",
-      "description": "Options: silly, debug, info, warn, error.",
+      "name": "Allowed Hosts",
+      "key": "HAMH_HTTP_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Extra host name for the web UI, e.g. matter.example.com or *.example.com (one value). IP addresses, localhost and .local/.lan/.home.arpa/.internal names always work.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Base Path",
+      "key": "HAMH_HTTP_BASE_PATH",
+      "value": "/",
+      "description": "URL path when served under a sub-path by a reverse proxy, e.g. /matter.",
       "required": false,
       "mask": false
     },
@@ -63,7 +87,47 @@
       "name": "mDNS Interface",
       "key": "HAMH_MDNS_NETWORK_INTERFACE",
       "value": "",
-      "description": "Optional: Force a specific interface for mDNS (e.g., br0 or eth0). Leave empty to auto-detect.",
+      "description": "Limit mDNS to your LAN interface (e.g. br0, eth0, bond0). Leave empty to use all interfaces.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Strip Global IPv6",
+      "key": "HAMH_MDNS_STRIP_GLOBAL_IPV6",
+      "value": "false",
+      "description": "Do not advertise global IPv6 addresses over mDNS, so controllers use a locally reachable address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Disable mDNS IPv4",
+      "key": "HAMH_MDNS_DISABLE_IPV4",
+      "value": "false",
+      "description": "Advertise IPv6 only over mDNS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Refresh Interval",
+      "key": "HAMH_HOME_ASSISTANT_REFRESH_INTERVAL",
+      "value": "60",
+      "description": "Seconds between scans for new or changed Home Assistant entities.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "HAMH_LOG_LEVEL",
+      "value": "info",
+      "description": "Application log level.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Node Options",
+      "key": "NODE_OPTIONS",
+      "value": "",
+      "description": "Optional Node.js flags, e.g. --max-old-space-size=768 to cap memory on small systems.",
       "required": false,
       "mask": false
     }

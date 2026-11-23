@@ -1,0 +1,91 @@
+{
+  "name": "uhf-server",
+  "repo": "swapplications/uhf-server:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/swapplications/uhf-server-dist",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--health-cmd=curl -f http://localhost:8000/server/stats --health-interval=30s --health-timeout=5s --health-retries=3",
+  "post_parameters": "uhf-server --port 8000 --recordings-dir /recordings",
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/uhf.webp",
+  "project": "https://getuhf.com/",
+  "description": "UHF Server is the DVR backend for the \"UHF - Love Your IPTV\" app. It records live IPTV streams to HLS, serves a built-in web app and API on a single port, and can optionally run Comskip commercial detection on finished recordings so ad breaks can be skipped. Connect from the UHF app under Settings > DVR server using your Unraid IP and port, or open the WebUI in a browser. SECURITY: If no password is set, anyone on your network can use the server. Set a password if the server is reachable beyond a trusted LAN. Set the Recordings path to a location on an array/pool share with plenty of free space. Keep the Database path on appdata (cache/SSD preferred).",
+  "paths": [
+    {
+      "name": "Recordings",
+      "host": "/mnt/cache/data/media/dvr/UHF/",
+      "container": "/recordings",
+      "mode": "rw",
+      "description": "Folder where recordings are stored (one folder per recording). Point this at a share with plenty of free space.",
+      "required": true
+    },
+    {
+      "name": "Database",
+      "host": "/mnt/cache/appdata/uhf-server",
+      "container": "/db",
+      "mode": "rw",
+      "description": "Stores the database (schedules, recording states, web sessions). Keep this on persistent storage.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8800",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Port for the web app. The container always listens on 8000; change the host port here if 8000 is already in use.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Password",
+      "key": "SERVER_PASSWORD",
+      "value": "",
+      "description": "Optional password for the apps and web app. Leave empty for no password protection. Changing it ends existing web sessions.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Commercial Detection",
+      "key": "ENABLE_COMMERCIAL_DETECTION",
+      "value": "true",
+      "description": "Run Comskip on finished recordings so ad breaks can be skipped. Uses CPU and takes minutes per recording.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API Port (internal)",
+      "key": "API_PORT",
+      "value": "8000",
+      "description": "Port the server listens on inside the container. Must match the container port of the port mapping above; leave at 8000.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Single File Recordings",
+      "key": "SINGLE_FILE_RECORDINGS",
+      "value": "false",
+      "description": "Merge segments into a single index.ts file after recording. Temporarily needs twice the recording's disk space.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "Logging verbosity.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

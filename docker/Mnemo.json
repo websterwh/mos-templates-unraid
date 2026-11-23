@@ -1,0 +1,153 @@
+{
+  "name": "Mnemo",
+  "repo": "ghcr.io/mnema-xyz/mnemo:0.1",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://github.com/mnema-xyz/talk-mnemo-bot/pkgs/container/mnemo",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user 0:0 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true --tmpfs /tmp",
+  "post_parameters": null,
+  "web_ui_url": null,
+  "icon": "https://raw.githubusercontent.com/mnema-xyz/unraid-templates/main/icon-mnemo.png",
+  "project": "https://mnema.xyz",
+  "description": "The helper bot for your Mnema Talk server. Ask it in chat and it answers with live weather, exact maths, time zones, unit conversion and Wikipedia. You bring your own AI provider and key (Anthropic, OpenAI, or a local model through an OpenAI-compatible server such as Ollama); there are daily token and cost limits so the bill stays boring. Needs a Mnema Talk server 3.1 or newer on which you are the owner. Add Mnemo in Talk first (Admin area, Bots), copy the token, then fill in this template. Guide: https://github.com/mnema-xyz/talk-mnemo-bot/blob/main/README.md#install-on-Unraid",
+  "paths": [
+    {
+      "name": "Appdata path",
+      "host": "/mnt/cache/appdata/mnemo",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Keeps the day's token count across restarts, so a restart cannot reset the budget.",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "Talk server URL",
+      "key": "MNEMA_URL",
+      "value": "https://talk.example.com",
+      "description": "The public address of your Mnema Talk server, the one members open. Required.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Bot token",
+      "key": "MNEMA_TOKEN",
+      "value": "",
+      "description": "The bot token Talk showed once when you added Mnemo (Admin area, Bots). Required.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "AI provider",
+      "key": "MNEMO_PROVIDER",
+      "value": "anthropic",
+      "description": "anthropic (default), openai, openai-compatible (Ollama, OpenRouter, LM Studio, vLLM) or fake (no AI, echoes the question, for a free dry run).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "AI API key",
+      "key": "MNEMO_API_KEY",
+      "value": "",
+      "description": "Your key from the provider's console. Not needed for a local server or the fake provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AI model",
+      "key": "MNEMO_MODEL",
+      "value": "",
+      "description": "Empty = claude-haiku-5-5 for Anthropic (fast, cheapest). Required for the other providers, for example gpt-5-mini or an Ollama model name.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Provider base URL",
+      "key": "MNEMO_BASE_URL",
+      "value": "",
+      "description": "Required for openai-compatible, for example http://192.168.1.10:11434/v1 for Ollama. Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Daily token budget",
+      "key": "MNEMO_DAILY_TOKEN_BUDGET",
+      "value": "1000000",
+      "description": "Tokens (input and output) per UTC day; 0 = no limit. The default is roughly ten cents a day on the default model.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Daily cost budget (USD)",
+      "key": "MNEMO_DAILY_COST_BUDGET_USD",
+      "value": "0",
+      "description": "US dollars per UTC day; 0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Questions per member per minute",
+      "key": "MNEMO_MEMBER_LIMIT_PER_MINUTE",
+      "value": "5",
+      "description": "0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Questions per channel per minute",
+      "key": "MNEMO_CHANNEL_LIMIT_PER_MINUTE",
+      "value": "20",
+      "description": "0 = no limit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allowed channels",
+      "key": "MNEMO_ALLOWED_CHANNELS",
+      "value": "",
+      "description": "Comma-separated channel IDs where Mnemo answers. Empty = every channel it can see.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Send display name",
+      "key": "MNEMO_SEND_DISPLAY_NAME",
+      "value": "false",
+      "description": "Tell the AI provider the asker's display name.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Read attachments",
+      "key": "MNEMO_ATTACHMENTS_ENABLED",
+      "value": "true",
+      "description": "Let Mnemo read images, PDFs and text files up to 10 MB, after the owner of the file consents.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web search provider",
+      "key": "MNEMO_SEARCH_PROVIDER",
+      "value": "|brave|tavily",
+      "description": "Optional web search. Needs the search key below; empty = off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web search API key",
+      "key": "MNEMO_SEARCH_API_KEY",
+      "value": "",
+      "description": "Key of the search provider.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

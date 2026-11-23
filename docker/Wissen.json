@@ -1,0 +1,83 @@
+{
+  "name": "Wissen",
+  "repo": "ghcr.io/orohde/wissen:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/orohde/Wissen/pkgs/container/wissen",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/orohde/unraid-templates/main/icons/wissen.png",
+  "project": "https://github.com/orohde/Wissen",
+  "description": "Wissen! is a knowledge archive for documentation and manuals that works on your existing folders. Markdown pages and PDFs live side by side: full-text search with OCR, a formatted editor with a switch to plain Markdown, versions and trash, pinned pages, callouts and Mermaid diagrams. Accounts and areas control who sees which top-level folder; a REST API and an MCP endpoint let tools and AI assistants read and write pages. Available in German, English, French and Italian. First start: point \"Pages\" at the share that holds your pages and PDFs and open the web UI; the first visit (from your home network) creates the administrator account. Everything else (text recognition, home network, API keys, MCP, AI) is set in the app under Settings. The app runs as nobody:users (PUID 99, PGID 100), the usual owner of Unraid shares. Empty folders created for the template are handed over to that user; existing folders are left as they are, so nobody:users needs write access there.",
+  "paths": [
+    {
+      "name": "Pages",
+      "host": "/mnt/cache/Wissen",
+      "container": "/wissen",
+      "mode": "rw",
+      "description": "Your pages (.md) and PDFs. Each top-level folder becomes an area. Files are only changed, moved or renamed when you do it in the app.",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/wissen",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Search index, settings, accounts and versions. The index rebuilds from the pages; accounts and settings do not, so include it in your backup.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8460",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Host port for the web interface. The container listens on 8000.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Europe/Berlin",
+      "description": "Time zone.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the app runs as (99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the app runs as (100 = users).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "0002",
+      "description": "umask for new files and folders (0002 = group users may write).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,68 @@
+{
+  "name": "voice-incubator",
+  "repo": "ghcr.io/ohf-voice/voice-incubator:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/OHF-Voice/voice-incubator/pkgs/container/voice-incubator",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout=30",
+  "post_parameters": "--language en --wake-words-dir /data/wake_words",
+  "web_ui_url": "http://[IP]:[PORT:8099]/",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/voice-incubator.png",
+  "project": "https://github.com/OHF-Voice/voice-incubator",
+  "description": "Voice Incubator is the Open Home Foundation's experimental local voice assistant for Home Assistant. It runs speech recognition (Parakeet), text-to-speech (Piper), command matching, speaker identification, custom wake words and timers fully on your server, for Home Assistant Voice PE satellites and any Assist pipeline over the Wyoming protocol. Upstream says: experimental and not supported. **Setup** 1. In Home Assistant create a long-lived access token for an **admin** user (Profile > Security). The app sets up its own integration, so a non-admin token is not enough. 2. Fill in the Home Assistant URL and token and start the container. The first start downloads about 500 MB of models; the WebUI on port 8099 shows the progress. 3. In Home Assistant install the **Voice Incubator** integration (HACS / Marketplace > custom repository `https://github.com/OHF-Voice/integration-voice-incubator`). The app configures it the next time it connects. It adds satellite devices, timers and per-area switches. 4. Satellites: flash a Home Assistant Voice PE with the incubator firmware (https://ohf-voice.github.io/firmware-voice-incubator/voice-pe/). It is found automatically by mDNS. 5. Other satellites, phones and typed Assist: add the **Wyoming Protocol** integration with your Unraid IP and port 10800, then pick Voice Incubator as speech-to-text, text-to-speech and/or conversation agent in Settings > Voice assistants. **Options (Post Arguments)** Every setting except the Home Assistant URL/token is a command-line flag in Post Arguments. The default `--language en --wake-words-dir /data/wake_words` sets the language (en, de, es, fr, it, nl, pl, ru, uk) and keeps custom wake words in appdata (otherwise they are lost on update). Other useful flags: `--host SATELLITE-IP` (pin one satellite, needed without host networking), `--threads 4`, `--silence 1.0`, `--no-speaker-id`, `--wyoming-port 0` (disable Wyoming), `--debug`. Full list: https://github.com/OHF-Voice/voice-incubator#standalone **Notes** - Host networking is needed for mDNS satellite discovery. In bridge mode, add the ports and pin a satellite with `--host`. - **Security:** the WebUI and Wyoming port have no authentication, and the WebUI can run actions in Home Assistant with the admin token. Keep it on a trusted LAN/VLAN and never expose it to the internet. To keep the WebUI local only, add `--http-host 127.0.0.1` to Post Arguments. - Storage: about 1 GB; optional wake-word training adds about 4 GB. CPU only. Guide: https://github.com/OHF-Voice/integration-voice-incubator/blob/main/GUIDE.md",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/voice-incubator",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Commands, names, satellites, speaker profiles, settings, custom wake words and downloaded models (about 1 GB, +4 GB with wake-word training).",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8099",
+      "container": "8099",
+      "protocol": "tcp",
+      "description": "Web interface and /health. With host networking it listens on this port directly (change with --http-port in Post Arguments; the health check expects 8099).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Wyoming Port",
+      "host": "10800",
+      "container": "10800",
+      "protocol": "tcp",
+      "description": "Wyoming STT/TTS/conversation agent for Home Assistant pipelines. With host networking change it with --wyoming-port.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Home Assistant URL",
+      "key": "HASS_URL",
+      "value": "http://192.168.1.10:8123",
+      "description": "Home Assistant address as this container reaches it. Replace the example IP.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Home Assistant Token",
+      "key": "HASS_TOKEN",
+      "value": "",
+      "description": "Long-lived access token of an admin user (Profile &gt; Security &gt; Long-lived access tokens).",
+      "required": true,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

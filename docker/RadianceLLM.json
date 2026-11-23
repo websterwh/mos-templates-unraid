@@ -1,6 +1,6 @@
 {
   "name": "Radiance-LLM",
-  "repo": "stilldeadcode/radiance:1.17.0",
+  "repo": "stilldeadcode/radiance:2.1.0",
   "category": [
     "Misc"
   ],
@@ -10,18 +10,26 @@
   "default_shell": "sh",
   "privileged": false,
   "extra_parameters": "--device /dev/kfd --device /dev/dri --ulimit memlock=-1:-1 --security-opt seccomp=unconfined --stop-timeout 120",
-  "post_parameters": "--model /models/qwen3.8-27b-mxfp4.rad --api-key-env RADIANCE_API_KEY",
+  "post_parameters": "--config /config/radiance.yaml",
   "web_ui_url": "http://[IP]:[PORT:8000]/",
   "icon": "https://raw.githubusercontent.com/Aurial/Unraid-Community-Apps/main/radiance-icon.png",
   "project": "https://codeberg.org/StillDeadcode/radiance",
-  "description": "Radiance is a modular inference engine for AMD GPUs: it serves language models (OpenAI chat/completions/Responses, Anthropic Messages and llama-server APIs, so their clients work unchanged) plus image, video, speech and music generation from one server, and ships a live dashboard at the root URL. This template runs the official image, stilldeadcode/radiance, Apache-2.0, maintained by StillDeadcode (Codeberg). Requirements: the amdgpu kernel driver, which Unraid ships as standard (Linux 6.8+), and an RDNA 3 / RDNA 4 / Ryzen AI Max card: RX 9000 series and Radeon AI PRO R9700 (RDNA4), RX 7000 series (RDNA3) or Strix Halo. The host needs no ROCm, no compiler, no driver plugin. Resizable BAR (Above 4G Decoding) should be on in the firmware. Model files must sit on a fast local pool (ext4/XFS/btrfs, e.g. /mnt/cache/...), never /mnt/user: the engine reads the model by direct I/O while it serves. Do not set a container memory limit. Models are .rad packs the author publishes on Hugging Face: qwen3.8-27b-mxfp4.rad (19 GiB) or qwen3.8-27b-fp8.rad (29 GiB) are the natural single-card starting points; Qwen3.8-Flash-Next (114 GiB) is the flagship MoE and wants two cards (a one-card profile exists but pins about 49 GiB of host RAM). Download one into the Models folder, then set its exact filename after the /models/ in Post Arguments. API key: unlike some servers this one NEVER generates a key. Every request but /health, /ping and the dashboard needs Authorization: Bearer KEY (or X-Api-Key), and the server REFUSES TO START if the key variable is empty (fail closed). Generate one with: openssl rand -hex 24. To run keyless on a trusted network, delete the api-key-env flag from Post Arguments. Launch flags: the Post Arguments field holds the engine command line; it starts safe for one card. The README explains every flag (tp, placement, host pool, kv cache, speculation, batch sizes) with single- and two-card recommendations measured on a live two-R9700 box. Template and Unraid problems: the Support link. Radiance itself: the Project link.",
+  "description": "Radiance is a modular inference engine for AMD GPUs: it serves language models (OpenAI chat/completions/Responses, Anthropic Messages and llama-server APIs, so their clients work unchanged) plus image, video, speech and music generation from one server, and ships a live dashboard at the root URL. This template runs the official image, stilldeadcode/radiance, Apache-2.0, maintained by StillDeadcode (Codeberg). Requirements: the amdgpu kernel driver, which Unraid ships as standard (Linux 6.8+), and an RDNA 3 / RDNA 4 / Ryzen AI Max card: RX 9000 series and Radeon AI PRO R9700 (RDNA4), RX 7000 series (RDNA3) or Strix Halo. The host needs no ROCm, no compiler, no driver plugin. Resizable BAR (Above 4G Decoding) should be on in the firmware. Model files must sit on a fast local pool (ext4/XFS/btrfs, e.g. /mnt/cache/...), never /mnt/user: the engine reads the model by direct I/O while it serves. Do not set a container memory limit. Config: the 2.x engine reads every setting from ONE YAML file, named by the config flag in Post Arguments and mounted read-only from the Config folder. The port (server.port), the cards (tp), the context window (max-model-len), the whole model list: all live in that file, not in Post Arguments. The README ships a starter file to copy into the Config folder BEFORE Apply (the container will not start without it) plus a tuned two-card example measured on a live two-R9700 box. Validate an edit without restarting the server: docker exec Radiance-LLM radiance --config /config/radiance.yaml --check. An old 1.x flag line converts itself: docker exec Radiance-LLM rad-yaml (the old flags) prints the YAML. Models are .rad packs the author publishes on Hugging Face, in the int8 formats 2.x serves (IQ8R, IQR-V4): qwen3.8-27b-iq2r-v4 through iq8r-v4 (10 to 28 GiB, one card) are the natural starting points, qwen3.8-27b-iq8r-dflash.rad (29 GiB) and the flagship MoE Qwen3.8-Flash-Next (qwen3.8-next-flash-iqr-v4.rad, 113 GiB) want two cards. The older FP8 and MXFP4 packs do not load on 2.x. Download one into the Models folder, then give it an entry under models: in the config file; the entry's name is the model id your requests send. Several packs can share one server: every entry under models: is served behind the one port, and a model a request does not name parks itself in host RAM and returns in about a second. API key: unlike some servers this one NEVER generates a key. Every request but /health, /ping and the dashboard needs Authorization: Bearer KEY (or X-Api-Key). The key lives in this form field and reaches the engine as the RADIANCE_API_KEY environment variable; the api-key-env line in the config file only names that variable, so the key is never written into the config or the command line. The server REFUSES TO START if the named variable is empty (fail closed). Generate one with: openssl rand -hex 24. To run keyless on a trusted network, delete the api-key-env line from the config file. Version: radiance 2.0.0 (Nov 2026) was a breaking change: the YAML config file replaced the command-line flags, and FP8/MXFP4 model packs gave way to the int8 formats. This template is written for that 2.x launch and pinned to 2.1.0. To stay on 1.x, pick the 1.17.0 branch and replace Post Arguments with the old flag line (README: Staying on 1.x). Every 2.x point release keeps this launch shape; run the check command after updating a tuned box. Template and Unraid problems: the Support link. Radiance itself: the Project link.",
   "paths": [
     {
       "name": "Models",
       "host": "/mnt/cache/appdata/radiance/models",
       "container": "/models",
       "mode": "ro",
-      "description": "Folder holding the .rad model packs, mounted read-only at /models. Sizes: 19 GiB (27B MXFP4), 29 GiB (27B FP8), 35 GiB (35B MoE), up to 114 GiB (Qwen3.8-Flash-Next). Must be a fast local pool path (/mnt/cache/... or /mnt/POOLNAME/...), never /mnt/user: the engine reads models by direct I/O while serving, and Flash-Next streams its n-gram table from this folder. Download packs from Hugging Face (links in the README) with wget or the Users Files browser.",
+      "description": "Folder holding the .rad model packs, mounted read-only at /models. Sizes: 10 to 28 GiB (27B IQR-V4 ladder), 29 GiB (27B IQ8R with drafter), up to 113 GiB (Qwen3.8-Flash-Next IQR-V4). Must be a fast local pool path (/mnt/cache/... or /mnt/POOLNAME/...), never /mnt/user: the engine reads models by direct I/O while serving, and Flash-Next streams its n-gram table from this folder. Download packs from Hugging Face (links in the README) with wget or the Users Files browser.",
+      "required": true
+    },
+    {
+      "name": "Config folder",
+      "host": "/mnt/cache/appdata/radiance/config",
+      "container": "/config",
+      "mode": "ro",
+      "description": "Folder holding the Radiance YAML config, mounted read-only at /config. The file Post Arguments names (default radiance.yaml) must exist here BEFORE you Apply, or the container refuses to start: copy the starter from the README into this folder. The API key is read from the environment (the API key field below), never written into this file.",
       "required": true
     }
   ],
@@ -31,7 +39,7 @@
       "host": "8180",
       "container": "8000",
       "protocol": "tcp",
-      "description": "Dashboard, the API (/v1 chat, completions, Responses, images, audio, videos; the root URL answers Anthropic clients) and the probes (/health, /ping). The engine listens on 8000 inside the container unless you change the port flag in Post Arguments; keep this host port and that flag in step.",
+      "description": "Dashboard, the API (/v1 chat, completions, Responses, images, audio, videos; the root URL answers Anthropic clients) and the probes (/health, /ping). The engine listens on 8000 inside the container unless you change server.port in the YAML config; keep this host port and that value in step.",
       "required": true,
       "mask": false
     }
@@ -41,7 +49,7 @@
       "name": "API key",
       "key": "RADIANCE_API_KEY",
       "value": "",
-      "description": "Required. Make one with: openssl rand -hex 24. The key reaches the engine through this environment variable (the api-key-env flag in Post Arguments), never the command line, where every process on the host could read it. The server REFUSES TO START with this field empty: it never generates or stores a key of its own. Clients send it as Authorization: Bearer KEY or X-Api-Key; /health, /ping and the dashboard need no key. To run without authentication on a trusted network, remove the api-key-env flag from Post Arguments.",
+      "description": "Required. Make one with: openssl rand -hex 24. The key reaches the engine through this environment variable (named by api-key-env inside the YAML config), never the command line, where every process on the host could read it. The server REFUSES TO START with this field empty: it never generates or stores a key of its own. Clients send it as Authorization: Bearer KEY or X-Api-Key; /health, /ping and the dashboard need no key. To run without authentication on a trusted network, delete the api-key-env line from the config file.",
       "required": true,
       "mask": true
     }

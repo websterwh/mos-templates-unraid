@@ -1,0 +1,75 @@
+{
+  "name": "rakazo-web",
+  "repo": "ghcr.io/elie222/rakazo/app:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/elie222/rakazo/pkgs/container/rakazo%2Fapp",
+  "network": "rakazo",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --init --security-opt=no-new-privileges:true --pids-limit=128 --memory=1g",
+  "post_parameters": "node_modules/.bin/vite preview --host 0.0.0.0 --port 5173",
+  "web_ui_url": "http://[IP]:[PORT:5173]/",
+  "icon": "https://raw.githubusercontent.com/repires/unraid-templates/main/icons/rakazo.png",
+  "project": "https://rakazo.com",
+  "description": "Rakazo (4 of 4): Web interface and frontend gateway for Rakazo (React 19 / Vite preview). Install order: rakazo-postgres, rakazo-supervisor, rakazo-api, rakazo-web. Serves the responsive web app, integrates realtime updates, and proxies API/WebSocket traffic. For LAN/reverse proxy access, configure your Traefik router or port forward to port 5173.",
+  "paths": [
+    {
+      "name": "Web Assets Archive",
+      "host": "/mnt/cache/appdata/rakazo/webassets",
+      "container": "/app/apps/web/asset-archive",
+      "mode": "rw",
+      "description": "Persistent archive for hashed web assets.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web Port",
+      "host": "5173",
+      "container": "5173",
+      "protocol": "tcp",
+      "description": "Web interface port (Vite preview).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public Hostname",
+      "key": "RAKAZO_HOST",
+      "value": "rakazo.local.repires.com",
+      "description": "Public domain name accessed by clients (e.g. rakazo.local.repires.com).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Allowed Hosts",
+      "key": "RAKAZO_ALLOWED_HOSTS",
+      "value": "localhost,127.0.0.1,rakazo.local.repires.com",
+      "description": "Comma-separated hostnames and IPs allowed to connect to the Vite web server.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Screen proxy secret",
+      "key": "SCREEN_PROXY_SECRET",
+      "value": "",
+      "description": "Must match SCREEN_PROXY_SECRET in rakazo-api.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "API Proxy Target",
+      "key": "API_PROXY_TARGET",
+      "value": "http://rakazo-api:3100",
+      "description": "Backend API target URL for the web proxy.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

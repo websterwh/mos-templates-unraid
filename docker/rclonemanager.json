@@ -1,0 +1,99 @@
+{
+  "name": "rclone-manager",
+  "repo": "ghcr.io/zarestia-dev/rclone-manager:latest",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://github.com/Zarestia-Dev/rclone-manager/pkgs/container/rclone-manager",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/Zarestia-Dev/rclone-manager/v0.3.6/backend/desktop/icons/icon.png",
+  "project": "https://github.com/Zarestia-Dev/rclone-manager",
+  "description": "RClone Manager is a web interface for rclone: set up remotes (Google Drive, OneDrive, S3, Backblaze B2, SFTP and many more), browse them, and run or schedule sync, copy, move and bisync jobs. The container downloads the current rclone on first start and keeps it in the Data folder. Your Unraid shares are mounted at /mnt/user, so use paths such as /mnt/user/backups as local sources and destinations. Cloud sign-in (OAuth): rclone's sign-in callback only listens inside the container, so for Google Drive, OneDrive and Dropbox answer No to the browser question and paste a token made with: rclone authorize \"drive\" on a computer with a browser. Optional: set a Master secret so saved remote passwords and tokens survive restarts, and a username and password to protect the web UI (or put it behind a reverse proxy). To mount remotes with FUSE, add to Extra Parameters: --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined Template maintained by repires; RClone Manager is developed by Zarestia-Dev (GPL-3.0).",
+  "paths": [
+    {
+      "name": "rclone config",
+      "host": "/mnt/cache/appdata/rclone-manager/config",
+      "container": "/config",
+      "mode": "rw",
+      "description": "rclone.conf with your remotes.",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/rclone-manager/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "App settings, jobs, logs, cache and the downloaded rclone binary.",
+      "required": true
+    },
+    {
+      "name": "Unraid shares",
+      "host": "/mnt/user",
+      "container": "/mnt/user",
+      "mode": "rw",
+      "description": "Local storage for jobs. Keep it mounted outside /home/rclone-manager: the image changes ownership of everything under that folder (and /data, /config) at every start.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Host port for the web UI. Unraid's own web UI may already use 8080; pick another port in that case.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the app runs as. 99 (nobody) matches Unraid shares.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the app runs as. 100 (users) matches Unraid shares.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Master secret",
+      "key": "RCLONE_MANAGER_SECRET",
+      "value": "",
+      "description": "Optional but recommended. Encrypts saved remote passwords and tokens; without it they are kept in memory only and must be re-entered after every restart.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Web UI username",
+      "key": "RCLONE_MANAGER_USER",
+      "value": "",
+      "description": "Login for the web UI, set together with the password. Without both, anyone who can reach the port can control the app and read your stored cloud credentials. Leave both empty only behind a reverse proxy that requires its own login. Newer versions refuse to start when only one of the two is set.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web UI password",
+      "key": "RCLONE_MANAGER_PASS",
+      "value": "",
+      "description": "Password for the web UI login, set together with the username. Use a long random password.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

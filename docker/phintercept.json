@@ -14,14 +14,22 @@
   "web_ui_url": "http://[IP]:[PORT:4653]/",
   "icon": "https://raw.githubusercontent.com/m00grin/unraid-templates/main/images/ph-intercept.png",
   "project": "https://github.com/m00grin/ph-intercept",
-  "description": "Real-time DNS dashboard for Pi-hole v6, AdGuard Home, and Technitium DNS. Every query becomes a ship on screen: allowed queries fly past as friendlies, and blocked ones get shot down by an interceptor. The HUD shows live stats and lets you pause blocking with a timer. Setup: pick your PROVIDER, then fill in the URL and credentials for that provider only. Leave the other providers' fields blank. - Pi-hole: API URL like http://192.168.1.x:80/api and an app password (Pi-hole Settings, Web interface / API, Configure app password). - AdGuard Home: control URL like http://192.168.1.x:3000/control plus username and password. - Technitium: web console URL like http://192.168.1.x:5380 plus an API token. Install the Query Logs (Sqlite) app in Technitium so ships spawn. Optional settings (backgrounds, ignored domains, 2-player split screen with a second DNS server) are under Show more settings.",
+  "description": "Real-time DNS dashboard for Pi-hole v6, AdGuard Home, Technitium DNS, and Blocky. Every query becomes a ship on screen: allowed queries fly past as friendlies, and blocked ones get shot down by an interceptor. The HUD shows live stats and lets you pause blocking with a timer. Setup: enter the address you open in a browser to manage your ad-blocker, and its login. ph-intercept detects which server it is. - Pi-hole: an app password (Pi-hole Settings, Web interface / API, Configure app password). - AdGuard Home: your username and password. - Technitium: an API token (Administration, Sessions, Create Token), or a username and password. Install the Query Logs (Sqlite) app in Technitium so ships spawn. - Blocky: no login. Set Blocky's query log to csv and map its log folder below. Optional settings (backgrounds, ignored domains and clients, view-only and privacy options for shared screens, 2-player split screen with a second ad-blocker of any kind) are under Show more settings.",
   "paths": [
     {
-      "name": "Backgrounds folder",
-      "host": "/mnt/cache/appdata/ph-intercept/bg",
-      "container": "/app/static/bg",
+      "name": "Blocky query log folder",
+      "host": "",
+      "container": "/blocky-logs",
       "mode": "ro",
-      "description": "Folder for custom background images, used with the Custom background image setting.",
+      "description": "Blocky only: the host folder Blocky writes its csv query log to (queryLog.target). Mapped read-only.",
+      "required": false
+    },
+    {
+      "name": "2-player: Blocky query log folder",
+      "host": "",
+      "container": "/blocky2-logs",
+      "mode": "ro",
+      "description": "Only for a Blocky on player 2's side: its csv query log folder, mapped read-only.",
       "required": false
     }
   ],
@@ -38,108 +46,36 @@
   ],
   "variables": [
     {
-      "name": "DNS provider",
-      "key": "PROVIDER",
-      "value": "pihole",
-      "description": "Which DNS server to watch. Fill in only that provider's fields below.",
+      "name": "ad-blocker address",
+      "key": "BLOCKER_URL",
+      "value": "",
+      "description": "The address you open in a browser to manage your ad-blocker, e.g. http://192.168.1.x for Pi-hole, http://192.168.1.x:3000 for AdGuard Home, http://192.168.1.x:5380 for Technitium, or http://192.168.1.x:4000 for Blocky.",
       "required": true,
       "mask": false
     },
     {
-      "name": "Pi-hole: API URL",
-      "key": "PIHOLE_URL",
+      "name": "Password",
+      "key": "BLOCKER_PASSWORD",
       "value": "",
-      "description": "Pi-hole v6 API base URL, e.g. http://192.168.1.x:80/api (v5 is not supported).",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Pi-hole: app password",
-      "key": "PIHOLE_PASSWORD",
-      "value": "",
-      "description": "Pi-hole app password, from Settings, Web interface / API, Configure app password.",
+      "description": "Pi-hole: app password. AdGuard Home or Technitium: login password. Blocky: leave blank.",
       "required": false,
       "mask": true
     },
     {
-      "name": "AdGuard Home: control URL",
-      "key": "ADGUARD_URL",
+      "name": "Username",
+      "key": "BLOCKER_USERNAME",
       "value": "",
-      "description": "AdGuard Home control API base URL, e.g. http://192.168.1.x:3000/control",
+      "description": "AdGuard Home or Technitium login username. Leave blank for Pi-hole and Blocky.",
       "required": false,
       "mask": false
     },
     {
-      "name": "AdGuard Home: username",
-      "key": "ADGUARD_USERNAME",
+      "name": "Technitium API token",
+      "key": "BLOCKER_TOKEN",
       "value": "",
-      "description": "AdGuard Home username or email address.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "AdGuard Home: password",
-      "key": "ADGUARD_PASSWORD",
-      "value": "",
-      "description": "AdGuard Home password.",
+      "description": "Technitium only: an API token, instead of a username and password.",
       "required": false,
       "mask": true
-    },
-    {
-      "name": "Technitium: console URL",
-      "key": "TECHNITIUM_URL",
-      "value": "",
-      "description": "Technitium web console address, e.g. http://192.168.1.x:5380",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Technitium: API token",
-      "key": "TECHNITIUM_TOKEN",
-      "value": "",
-      "description": "Permanent API token from the Technitium console (recommended). Or leave blank and use the username and password under Show more settings.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Technitium: username",
-      "key": "TECHNITIUM_USER",
-      "value": "",
-      "description": "Console username, only if you are not using an API token.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Technitium: password",
-      "key": "TECHNITIUM_PASSWORD",
-      "value": "",
-      "description": "Console password, only if you are not using an API token.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Technitium: 2FA code",
-      "key": "TECHNITIUM_TOTP",
-      "value": "",
-      "description": "Only if the console account has 2FA enabled. Not needed with an API token.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "Technitium: query log app",
-      "key": "TECHNITIUM_QUERY_LOG_APP",
-      "value": "Query Logs (Sqlite)",
-      "description": "Installed name of the Technitium query-log app. Change only if you renamed it.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Technitium: query log class",
-      "key": "TECHNITIUM_QUERY_LOG_CLASS",
-      "value": "QueryLogsSqlite.App",
-      "description": "Class path of the Technitium query-log app. Change only if you renamed it.",
-      "required": false,
-      "mask": false
     },
     {
       "name": "Default background",
@@ -174,154 +110,210 @@
       "mask": false
     },
     {
-      "name": "Pi-hole: verify SSL",
-      "key": "PIHOLE_VERIFY_SSL",
+      "name": "View-only mode",
+      "key": "READ_ONLY",
+      "value": "false",
+      "description": "Set to true for a wall display or a page others can open: the server refuses the blocking toggle, filter updates, and 2-player mode changes, and the HUD leaves those controls inert. Stats stay visible.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "How much goes in the container log. info: the startup report and real events. debug: extra detail for troubleshooting. warning: problems only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hide client names",
+      "key": "HIDE_CLIENT",
+      "value": "false",
+      "description": "Set to true to drop the client name or IP from every query before it reaches the browser. The in-app CLIENT toggle is hidden.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hide domains",
+      "key": "HIDE_DOMAIN",
+      "value": "false",
+      "description": "Set to true to replace every domain with an opaque token before it reaches the browser (new random key at each start). Repeat queries still group; domain labels and the DOMAIN toggle are left out.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ad-blocker type",
+      "key": "BLOCKER_TYPE",
+      "value": "",
+      "description": "Leave blank to detect it. Or pin it: pihole, adguard, technitium, or blocky.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Verify SSL",
+      "key": "BLOCKER_VERIFY_SSL",
       "value": "true",
-      "description": "Set to false if Pi-hole uses HTTPS with a self-signed certificate.",
+      "description": "Set to false if your ad-blocker uses HTTPS with a self-signed certificate.",
       "required": false,
       "mask": false
     },
     {
-      "name": "AdGuard Home: verify SSL",
-      "key": "ADGUARD_VERIFY_SSL",
-      "value": "true",
-      "description": "Set to false if AdGuard Home uses HTTPS with a self-signed certificate.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Technitium: verify SSL",
-      "key": "TECHNITIUM_VERIFY_SSL",
-      "value": "true",
-      "description": "Set to false if Technitium uses HTTPS with a self-signed certificate.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "Pi-hole: ignored domains",
-      "key": "PIHOLE_IGNORE_DOMAINS",
+      "name": "Dashboard link",
+      "key": "BLOCKER_DASHBOARD",
       "value": "",
-      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "description": "Link for the settings menu. Leave blank for the server's own web interface.",
       "required": false,
       "mask": false
     },
     {
-      "name": "AdGuard Home: ignored domains",
-      "key": "ADGUARD_IGNORE_DOMAINS",
+      "name": "Ignore domains",
+      "key": "IGNORE_DOMAINS",
       "value": "",
-      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "description": "Comma-separated regex patterns. Matching domains spawn no ships, on both sides.",
       "required": false,
       "mask": false
     },
     {
-      "name": "Technitium: ignored domains",
-      "key": "TECHNITIUM_IGNORE_DOMAINS",
+      "name": "Ignore clients",
+      "key": "IGNORE_CLIENTS",
       "value": "",
-      "description": "Comma-separated regex patterns; matching domains spawn no ships. Example: .*\\.local$,.*\\.internal$",
+      "description": "Comma-separated regex patterns, matched against client name and IP. Matching clients spawn no ships, on both sides.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second Pi-hole URL",
-      "key": "PIHOLE2_URL",
+      "name": "Ignore domains, player 1 only",
+      "key": "BLOCKER_IGNORE_DOMAINS",
       "value": "",
-      "description": "Second Pi-hole v6 API URL for split-screen 2-player mode. Leave blank to disable.",
+      "description": "Like Ignore domains, for player 1's side only.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second Pi-hole password",
-      "key": "PIHOLE2_PASSWORD",
+      "name": "Ignore clients, player 1 only",
+      "key": "BLOCKER_IGNORE_CLIENTS",
       "value": "",
-      "description": "App password for the second Pi-hole, if it has one.",
+      "description": "Like Ignore clients, for player 1's side only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: TOTP code",
+      "key": "TECHNITIUM_TOTP",
+      "value": "",
+      "description": "Only if your Technitium account uses two-factor codes.",
       "required": false,
       "mask": true
     },
     {
-      "name": "2-player: second Pi-hole verify SSL",
-      "key": "PIHOLE2_VERIFY_SSL",
+      "name": "Technitium: query log app",
+      "key": "TECHNITIUM_QUERY_LOG_APP",
+      "value": "Query Logs (Sqlite)",
+      "description": "Installed name of the Technitium query-log app. Change only if you renamed it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Technitium: query log class",
+      "key": "TECHNITIUM_QUERY_LOG_CLASS",
+      "value": "QueryLogsSqlite.App",
+      "description": "Class path of the Technitium query-log app. Change only if you renamed it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Blocky: log folder in the container",
+      "key": "BLOCKY_LOG_DIR",
+      "value": "",
+      "description": "Where the Blocky query log folder is mapped inside the container. Blank means /blocky-logs, the folder mapped above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: ad-blocker address",
+      "key": "BLOCKER2_URL",
+      "value": "",
+      "description": "A second ad-blocker of any kind for split-screen 2-player mode. Same format as the first.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: password",
+      "key": "BLOCKER2_PASSWORD",
+      "value": "",
+      "description": "Password for the second ad-blocker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: username",
+      "key": "BLOCKER2_USERNAME",
+      "value": "",
+      "description": "Username for the second ad-blocker (AdGuard Home or Technitium).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: Technitium API token",
+      "key": "BLOCKER2_TOKEN",
+      "value": "",
+      "description": "Technitium API token for the second ad-blocker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "2-player: ad-blocker type",
+      "key": "BLOCKER2_TYPE",
+      "value": "",
+      "description": "Leave blank to detect it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "2-player: verify SSL",
+      "key": "BLOCKER2_VERIFY_SSL",
       "value": "true",
-      "description": "Set to false if the second Pi-hole uses HTTPS with a self-signed certificate.",
+      "description": "Set to false for HTTPS with a self-signed certificate.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second AdGuard URL",
-      "key": "ADGUARD2_URL",
+      "name": "2-player: dashboard link",
+      "key": "BLOCKER2_DASHBOARD",
       "value": "",
-      "description": "Second AdGuard Home control URL for split-screen 2-player mode. Leave blank to disable.",
+      "description": "Link for the settings menu for the second side.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second AdGuard username",
-      "key": "ADGUARD2_USERNAME",
+      "name": "2-player: ignore domains",
+      "key": "BLOCKER2_IGNORE_DOMAINS",
       "value": "",
-      "description": "Username for the second AdGuard Home.",
+      "description": "Like Ignore domains, for player 2's side only.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second AdGuard password",
-      "key": "ADGUARD2_PASSWORD",
+      "name": "2-player: ignore clients",
+      "key": "BLOCKER2_IGNORE_CLIENTS",
       "value": "",
-      "description": "Password for the second AdGuard Home.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "2-player: second AdGuard verify SSL",
-      "key": "ADGUARD2_VERIFY_SSL",
-      "value": "true",
-      "description": "Set to false if the second AdGuard Home uses HTTPS with a self-signed certificate.",
+      "description": "Like Ignore clients, for player 2's side only.",
       "required": false,
       "mask": false
     },
     {
-      "name": "2-player: second Technitium URL",
-      "key": "TECHNITIUM2_URL",
-      "value": "",
-      "description": "Second Technitium console URL for split-screen 2-player mode. Leave blank to disable.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "2-player: second Technitium token",
-      "key": "TECHNITIUM2_TOKEN",
-      "value": "",
-      "description": "API token for the second Technitium server (recommended).",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "2-player: second Technitium username",
-      "key": "TECHNITIUM2_USER",
-      "value": "",
-      "description": "Console username for the second Technitium server, only if you are not using an API token.",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "2-player: second Technitium password",
-      "key": "TECHNITIUM2_PASSWORD",
-      "value": "",
-      "description": "Console password for the second Technitium server, only if you are not using an API token.",
-      "required": false,
-      "mask": true
-    },
-    {
-      "name": "2-player: second Technitium 2FA code",
+      "name": "2-player: Technitium TOTP code",
       "key": "TECHNITIUM2_TOTP",
       "value": "",
-      "description": "Only if the second server's console account has 2FA enabled. Not needed with an API token.",
+      "description": "Only if the second Technitium account uses two-factor codes.",
       "required": false,
       "mask": true
     },
     {
-      "name": "2-player: second Technitium verify SSL",
-      "key": "TECHNITIUM2_VERIFY_SSL",
-      "value": "true",
-      "description": "Set to false if the second Technitium server uses HTTPS with a self-signed certificate.",
+      "name": "2-player: Blocky log folder in the container",
+      "key": "BLOCKY2_LOG_DIR",
+      "value": "",
+      "description": "Where the second Blocky's query log folder is mapped inside the container. Blank means /blocky2-logs.",
       "required": false,
       "mask": false
     }

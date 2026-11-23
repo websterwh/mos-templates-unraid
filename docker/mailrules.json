@@ -1,0 +1,227 @@
+{
+  "name": "mailrules",
+  "repo": "ghcr.io/turtlebyte-in/mailrules:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/TurtleByte-IN/mailrules/pkgs/container/mailrules",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/TurtleByte-IN/mailrules/main/web/public/icon-512.png",
+  "project": "https://mailrules.app/",
+  "description": "Sorts incoming email over IMAP, in real time, using rules you write in plain English or as structured conditions - a self-hosted mail filter with an AI model deciding which rule an email matches. Works with any IMAP mailbox that signs in with a password or app password (iCloud, Gmail, Fastmail, Yahoo, Zoho, your own server). Outlook.com and Microsoft 365 are not supported by the self-hosted build. Choose the model that decides: a local Ollama server on your LAN (nothing leaves your network), any OpenAI-compatible endpoint, Anthropic, or the hosted Jev/Clef models. Rules made only of conditions, and sender rules, need no model at all. It starts safe: dry-run is on, so it records what it would do and changes no mailbox until you switch dry-run off. It never deletes mail, and every action can be undone for 30 days. Runs as nobody:users (99:100), like other Unraid appdata, with a read-only root filesystem and all capabilities dropped. Back up the whole appdata folder: it holds master.key, without which every stored mailbox password and API key is unrecoverable.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/mailrules",
+      "container": "/data",
+      "mode": "rw",
+      "description": "SQLite database and master.key. Must be writable by nobody:users (99:100). Back up the whole folder: losing master.key loses every stored mailbox password and API key.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the web UI and API (plain HTTP). Don't forward it to the internet - put a TLS reverse proxy in front for access from other devices.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Secure Cookie",
+      "key": "MAILRULES_COOKIE_SECURE",
+      "value": "false",
+      "description": "Mark the login cookie HTTPS-only (true/false/auto). Leave 'false' to sign in over plain HTTP at http:// :PORT on your LAN. Set 'true' once you reach MailRules only through an HTTPS reverse proxy - signing in over plain HTTP then stops working. 'auto' means true inside Docker.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Ollama URL",
+      "key": "OLLAMA_URL",
+      "value": "",
+      "description": "Optional. URL of your Ollama server, e.g. http://192.168.1.10:11434 - use the LAN IP or container name, not localhost (that is this container). Ollama must listen on more than loopback (OLLAMA_HOST=0.0.0.0). Then choose Ollama and a model in MailRules' Settings, or set Decision Model below.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "MAILRULES_PUBLIC_URL",
+      "value": "",
+      "description": "Where you open MailRules, e.g. https://mailrules.home.arpa. Links in the summary email start with it. Empty uses http://127.0.0.1:8080.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "MAILRULES_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Behind a reverse proxy: the proxy's IP or CIDR range (comma-separated), e.g. 172.17.0.0/16 for a proxy on Docker's default bridge, so failed sign-in limits count each visitor rather than the proxy. Empty trusts no proxy. Never list a range your LAN clients can reach MailRules from directly.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dry Run",
+      "key": "MAILRULES_DRY_RUN",
+      "value": "",
+      "description": "Initial dry-run state (true/false). Empty means true: decisions are recorded but no mailbox is changed. Once you switch dry-run in the web UI, that choice wins over this.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Decision Model",
+      "key": "MAILRULES_DECIDER",
+      "value": "",
+      "description": "The model that picks which rule an email matches: jev, clef, anthropic, openai or ollama. Empty means jev. Easier to set in Settings in the web UI, which wins over this.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Decision Model Name",
+      "key": "MAILRULES_DECIDER_MODEL",
+      "value": "",
+      "description": "Model name for the decision model, e.g. llama3.2 for Ollama. Required for openai and ollama; empty uses the provider's default for the others.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Rule Composer Model",
+      "key": "MAILRULES_COMPOSER_MODEL",
+      "value": "",
+      "description": "Model that writes rules from your words: a Claude model name, openai:MODEL or ollama:MODEL (e.g. ollama:llama3.2). Empty means claude-haiku-4-5, which needs an Anthropic API key.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Fallback Model",
+      "key": "MAILRULES_FALLBACK_MODEL",
+      "value": "",
+      "description": "Claude model asked for a second opinion when the decision model is unsure. Empty means claude-haiku-4-5. Only active when an Anthropic API key is set; to turn it off, clear it in Settings in the web UI.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenRouter API Key",
+      "key": "OPENROUTER_API_KEY",
+      "value": "",
+      "description": "For the Jev decision model. Keys can instead be entered in Settings in the web UI, where they are stored encrypted (recommended - variables here are visible in docker inspect).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Anthropic API Key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "For the fallback model, the Claude rule composer and the anthropic decision model. Can instead be entered in the web UI.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenAI-compatible Base URL",
+      "key": "OPENAI_BASE_URL",
+      "value": "",
+      "description": "Base URL of an OpenAI-compatible endpoint (e.g. LiteLLM, vLLM, LM Studio). Empty means OpenAI itself.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenAI-compatible API Key",
+      "key": "OPENAI_API_KEY",
+      "value": "",
+      "description": "API key for the OpenAI-compatible endpoint. Can instead be entered in the web UI.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Cloudflare Account ID",
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "value": "",
+      "description": "For the Clef decision model (Cloudflare Workers AI).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare API Token",
+      "key": "CLOUDFLARE_API_TOKEN",
+      "value": "",
+      "description": "For the Clef decision model. Can instead be entered in the web UI.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SMTP Host",
+      "key": "MAILRULES_SMTP_HOST",
+      "value": "",
+      "description": "Optional. Outgoing mail server for the summary email, e.g. smtp.fastmail.com (no scheme or port). Empty disables the summary email.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Port",
+      "key": "MAILRULES_SMTP_PORT",
+      "value": "",
+      "description": "Empty uses the usual port for SMTP TLS: 587 for starttls, 465 for implicit, 25 for none.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP TLS",
+      "key": "MAILRULES_SMTP_TLS",
+      "value": "",
+      "description": "starttls, implicit or none. Empty means starttls.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP User",
+      "key": "MAILRULES_SMTP_USER",
+      "value": "",
+      "description": "User name for the mail server. Empty sends without signing in.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP Password",
+      "key": "MAILRULES_SMTP_PASSWORD",
+      "value": "",
+      "description": "Password for the mail server; an app password where the provider has them.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SMTP From",
+      "key": "MAILRULES_SMTP_FROM",
+      "value": "",
+      "description": "The summary's From address, e.g. MailRules me@example.com. Most servers want one of your own addresses.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "",
+      "description": "debug, info, warn or error. Empty means info. Logs never contain passwords, keys or email text.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Redact Addresses in Log",
+      "key": "LOG_REDACT_ADDRESSES",
+      "value": "",
+      "description": "true replaces every email address in the log with a stable tag such as email:3f9a2c1b. Empty keeps addresses (self-hosted default).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

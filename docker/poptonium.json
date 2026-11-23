@@ -23,15 +23,23 @@
       "mode": "rw",
       "description": "Persistent data: SQLite cache DB and custom sections.",
       "required": true
+    },
+    {
+      "name": "Media (read-only)",
+      "host": "/mnt/cache/media",
+      "container": "/media",
+      "mode": "ro",
+      "description": "Optional, for fast subtitles on the Poptonium Cast receiver: your media, read-only. Set the Container Path to the path Plex itself uses for this folder (copy it from your Plex container's own path mappings; add one mapping per Plex media path), or keep /media and set SUBTITLE_PATH_MAP. The dashboard shows whether every Plex library folder is visible. Without it, subtitles still work through Plex, just slower.",
+      "required": false
     }
   ],
   "ports": [
     {
       "name": "WebUI / API Port",
-      "host": "8085",
+      "host": "3654",
       "container": "8085",
       "protocol": "tcp",
-      "description": "Container port for the web admin UI and API. Keep the host port at 8085: the app falls back to the Plex host on a hardcoded 8085 when no reverse proxy is in front of it.",
+      "description": "Host port for the web admin UI and API. Keep it at 3654: without a reverse proxy the app probes http://[Plex host]:3654.",
       "required": true,
       "mask": false
     }
@@ -106,6 +114,14 @@
       "key": "PUBLIC_URL",
       "value": "",
       "description": "Optional. This server's internet address through your reverse proxy (e.g. https://plex.example.com/poptonium). Enables share links; blank keeps sharing off. Editable later in the admin under Share links.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SUBTITLE_PATH_MAP",
+      "key": "SUBTITLE_PATH_MAP",
+      "value": "",
+      "description": "Optional. Only if the media is mounted at a different path than Plex uses: Plex path=container path, separated by ';' (e.g. /data/movies=/media/Movies;/data/tv=/media/TV Shows). Blank when the paths match.",
       "required": false,
       "mask": false
     },

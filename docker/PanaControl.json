@@ -15,7 +15,16 @@
   "icon": "https://raw.githubusercontent.com/Tom-Joad/unraid-templates/main/icons/panacontrol.png",
   "project": "https://github.com/Tom-Joad/PanaControl",
   "description": "Remote control for LUMIX cameras over the cam.cgi protocol: live view in the browser, autofocus, start and stop video recording, ISO, and the current aperture as a reading. Developed against a DC-GH6 with firmware 3.01. Give the container its own address on the LAN (network br0, fixed IP). The camera sends the live view by UDP to exactly the address the request came from, so camera and container must be in the same subnet: with a router or a separate VLAN in between, the control works but no picture arrives. Don't use bridge with port mapping: a frame of about 23 KB travels as one UDP datagram in 17 IP fragments, and Docker's NAT drops whole frames when one fragment is lost. Host networking works too. If your server has no br0, Unraid shows the network as \"none\" and the container has no network: pick your main interface's network by hand, with a fixed IP in the camera's subnet. The web interface is on port 8080 of the container's address. It has no login: whoever reaches it controls the camera. For access from outside, put a reverse proxy with authentication in front. Stopping: --stop-timeout 30 gives the app time to release the camera's remote session. A hard kill locks the camera out until it is switched off and on again. Based on linuxserver.io's Alpine image. The app writes no files and runs as PUID:PGID, never as root. Upgrading from 1.x: remove --read-only, --cap-drop ALL and the --cap-add options from Extra Parameters, or the container won't start.",
-  "paths": [],
+  "paths": [
+    {
+      "name": "Downloads",
+      "host": "/mnt/cache/media/panacontrol",
+      "container": "/downloads",
+      "mode": "rw",
+      "description": "Folder for the files downloaded from the camera's cards. Without it the download is switched off.",
+      "required": false
+    }
+  ],
   "ports": [],
   "variables": [
     {
@@ -46,7 +55,7 @@
       "name": "UMASK",
       "key": "UMASK",
       "value": "002",
-      "description": "File mode mask. The app writes no files; kept for consistency with other linuxserver.io images.",
+      "description": "File mode mask for the downloaded files.",
       "required": false,
       "mask": false
     },
@@ -63,6 +72,14 @@
       "key": "LUMIX_STREAM_PORT",
       "value": "49199",
       "description": "UDP port for the live view, on the container's own address",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LUMIX_EVENT_PORT",
+      "key": "LUMIX_EVENT_PORT",
+      "value": "49198",
+      "description": "TCP port the camera reports its events to (recording started or ended, and why), on the container's own address. 0 switches them off.",
       "required": false,
       "mask": false
     },

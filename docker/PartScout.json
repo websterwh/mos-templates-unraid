@@ -1,0 +1,75 @@
+{
+  "name": "PartScout",
+  "repo": "devzwf/partscout:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://hub.docker.com/r/devzwf/partscout",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --restart=unless-stopped --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/devzwf/unraid-docker-templates/main/images/partscout-logo.png",
+  "project": "https://github.com/devzwf/partscout",
+  "description": "PartScout searches several electronic component suppliers at once from a web interface: prices, stock, photos and BOMs, with multiple users and a French or English interface. You need your own API keys from each supplier. Derived from Win-PartsFinder by Ian Johnston; personal and non-commercial use only (see LICENSE and NOTICE.md in the project). Generate the Master Key and the Setup Token in the Unraid terminal with: openssl rand -base64 32 Keep the Master Key somewhere safe, outside appdata: if you lose it, you will have to enter your API keys again. The image has no shell, so the Console button does not work.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/partscout/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, settings and daily backups. Unraid creates this folder. If you choose an existing one, it must belong to nobody:users (99:100).",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI Port",
+      "host": "5070",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Web interface. Avoid 5060 and 5061, which browsers block.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Master Key",
+      "key": "PARTSCOUT_MASTER_KEY",
+      "value": "",
+      "description": "Encrypts your supplier API keys. Generate it with: openssl rand -base64 32. If you lose it, you will have to enter your API keys again.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Setup Token",
+      "key": "PARTSCOUT_SETUP_TOKEN",
+      "value": "",
+      "description": "Asked for once, when the password is created. Generate it with: openssl rand -base64 32",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Trusted Proxy IP",
+      "key": "PARTSCOUT_TRUSTED_PROXY",
+      "value": "",
+      "description": "Behind a reverse proxy: its IP address, the only source trusted for X-Forwarded-* headers. Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure Cookie",
+      "key": "PARTSCOUT_COOKIE_SECURE",
+      "value": "auto",
+      "description": "always: the session cookie is only ever sent over HTTPS. Set it when PartScout is reached through HTTPS (reverse proxy). auto: Secure only when the request is HTTPS, so plain HTTP keeps working on your LAN.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

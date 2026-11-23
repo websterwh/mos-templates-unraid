@@ -9,20 +9,20 @@
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "--add-host=host.docker.internal:host-gateway",
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:8000]",
-  "icon": "https://github.com/ds-sebastian/pricecious/blob/main/frontend/public/apple-touch-icon.png?raw=true",
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/pricecious.png",
   "project": "https://github.com/ds-sebastian/pricecious",
-  "description": "Pricecious is a vibe-coded, self-hosted, AI-powered price tracking application. It uses GenAI Vision Models (OpenAI, Anthropic, Ollama, etc.) to visually analyze product pages, detect prices, and monitor stock status. Features: - AI-Powered Analysis: \"Sees\" price and stock status, bypassing complex HTML. - Visual History: Keeps a screenshot history of every check. - Smart Scrolling: Handles lazy-loaded content. - Notifications: Supports Discord, Telegram, Email, etc. via Apprise. **Prerequisites:** 1. A PostgreSQL Database. 2. A Browserless (headless chrome) container (accessible via WebSocket). 3. An API key for an AI Provider (OpenAI/Anthropic) OR a local Ollama instance.",
+  "description": "Pricecious is a self-hosted, AI-powered price tracker. It opens each product page in a headless browser (Browserless), takes a screenshot and asks a vision model (Ollama, OpenAI, Anthropic, Gemini or OpenRouter) for the price and stock status, so it keeps working on pages where CSS selectors break. **Features** - Price and stock history with a screenshot of every check - Lowest-price and sale badges, target prices and a \"Deals\" filter - Tag-based compare charts and optional Prophet price forecasts - Bookmarklet to add the product page you are looking at - Notifications through Apprise (Discord, Telegram, ntfy, email, Pushover and many more) when prices drop, hit your target or items come back in stock **Before you install** 1. A PostgreSQL database (any recent version, e.g. the official postgres container). Create an empty database such as `pricewatch`. 2. A Browserless container, e.g. `ghcr.io/browserless/chromium` (or the older `browserless/chrome`), reachable from this container on port 3000. 3. A vision model: a local Ollama model, or an API key for a hosted provider. **Setup** 1. Fill in the Database URL and Browserless URL below and start the container. Database migrations run automatically on start. 2. Open the WebUI, go to **Settings** and pick your AI provider, model and API key. AI, scraper, schedule and notification settings live in the Settings page, not in environment variables. 3. Add products on the **Items** page. **Security:** Pricecious has no user authentication. Anyone who can reach it can change settings and trigger AI-backed checks. Keep it on your LAN or VPN, or put it behind a reverse proxy with authentication, and never port-forward it to the internet. Ideally run Browserless behind an egress firewall that blocks private addresses.",
   "paths": [
     {
-      "name": "Screenshots Path",
+      "name": "Screenshots",
       "host": "/mnt/cache/appdata/pricecious/screenshots",
       "container": "/app/screenshots",
       "mode": "rw",
-      "description": "Persistent storage for captured screenshots.",
-      "required": false
+      "description": "Screenshot history for every price check.",
+      "required": true
     }
   ],
   "ports": [
@@ -31,7 +31,7 @@
       "host": "8000",
       "container": "8000",
       "protocol": "tcp",
-      "description": "Container Port: 8000",
+      "description": "Port for the Pricecious web interface and API.",
       "required": true,
       "mask": false
     }
@@ -41,23 +41,79 @@
       "name": "Database URL",
       "key": "DATABASE_URL",
       "value": "",
-      "description": "Format: postgresql://user:password@host:5432/pricewatch",
+      "description": "Required. PostgreSQL connection string, e.g. postgresql://pricecious:PASSWORD@192.168.1.10:5432/pricewatch",
       "required": true,
       "mask": true
     },
     {
       "name": "Browserless URL",
       "key": "BROWSERLESS_URL",
-      "value": "",
-      "description": "WebSocket URL for the Browserless instance (e.g., ws://192.168.1.10:3000)",
+      "value": "ws://192.168.1.10:3000",
+      "description": "Required. WebSocket URL of your Browserless container, or of any Chrome with remote debugging enabled. Replace the example IP with your server's IP.",
       "required": true,
+      "mask": false
+    },
+    {
+      "name": "Browserless Token",
+      "key": "BROWSERLESS_TOKEN",
+      "value": "",
+      "description": "The TOKEN set on your Browserless container, if any.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Browserless Stealth Mode",
+      "key": "BROWSERLESS_STEALTH",
+      "value": "false",
+      "description": "Ask Browserless to use stealth mode, which helps on sites that block headless browsers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Browserless Block Ads",
+      "key": "BROWSERLESS_BLOCK_ADS",
+      "value": "false",
+      "description": "Ask Browserless to block ads while loading pages.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Browserless Headless Mode",
+      "key": "BROWSERLESS_HEADLESS",
+      "value": "",
+      "description": "Headless mode passed to Browserless, e.g. new, true or false. Leave empty for the Browserless default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Viewport Width",
+      "key": "BROWSERLESS_VIEWPORT_WIDTH",
+      "value": "",
+      "description": "Browser viewport width in pixels, e.g. 1920. Leave empty for the default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Viewport Height",
+      "key": "BROWSERLESS_VIEWPORT_HEIGHT",
+      "value": "",
+      "description": "Browser viewport height in pixels, e.g. 1080. Leave empty for the default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CORS Origins",
+      "key": "CORS_ORIGINS",
+      "value": "",
+      "description": "Extra trusted browser origins, comma separated, e.g. https://pricecious.example.com. Same-origin requests need no entry.",
+      "required": false,
       "mask": false
     },
     {
       "name": "Log Level",
       "key": "LOG_LEVEL",
       "value": "INFO",
-      "description": "Application logging level (DEBUG, INFO, WARN, ERROR).",
+      "description": "Application log level.",
       "required": false,
       "mask": false
     },
@@ -65,7 +121,7 @@
       "name": "SQL Echo",
       "key": "SQL_ECHO",
       "value": "false",
-      "description": "Log all SQL queries to console (true/false).",
+      "description": "Log every SQL query (debugging only).",
       "required": false,
       "mask": false
     }

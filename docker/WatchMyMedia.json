@@ -1,0 +1,123 @@
+{
+  "name": "WatchMyMedia",
+  "repo": "ghcr.io/watchmymedia/watchmymedia:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/WatchMyMedia/watchmymedia/pkgs/container/watchmymedia",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:27587]",
+  "icon": "https://raw.githubusercontent.com/WatchMyMedia/unraid-templates/main/images/watchmymedia.png",
+  "project": "https://watchmy.media",
+  "description": "Your movies and TV shows, with live TV and recording from an HDHomeRun tuner, on every screen in the house. One container holds the server and the web app; there are apps for Android, Android TV, iPhone, iPad and Apple TV, and you can cast to Chromecast and Google TV. Converts video on your Intel, AMD or NVIDIA GPU.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/watchmymedia",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Database, settings, artwork, seek thumbnails and backups. Keep it on a cache pool.",
+      "required": true
+    },
+    {
+      "name": "Movies",
+      "host": "/mnt/cache/Movies",
+      "container": "/movies",
+      "mode": "ro",
+      "description": "Your movies folder, read-only. Becomes a library on first start if it holds anything; more folders are added in Settings.",
+      "required": true
+    },
+    {
+      "name": "TV Shows",
+      "host": "/mnt/cache/TV",
+      "container": "/tv",
+      "mode": "ro",
+      "description": "Your TV folder, read-only. Point it at an empty folder if you have no TV shows.",
+      "required": true
+    },
+    {
+      "name": "Recordings",
+      "host": "/mnt/cache/Recordings",
+      "container": "/recordings",
+      "mode": "rw",
+      "description": "Where Live TV recordings go, chosen in Settings, Live TV, Recordings. Remove it if you have no tuner.",
+      "required": false
+    },
+    {
+      "name": "Transcode",
+      "host": "/mnt/cache/appdata/watchmymedia/transcode",
+      "container": "/transcode",
+      "mode": "rw",
+      "description": "Converted video while it plays. To use RAM instead, remove this and add --mount type=tmpfs,destination=/transcode,tmpfs-size=4g to Extra Parameters.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "27587",
+      "container": "27587",
+      "protocol": "tcp",
+      "description": "The web app and API. With Host networking this is the port the server listens on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user the server runs as (99 is nobody).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Its group (100 is users).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "022",
+      "description": "Permissions of files the server writes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA_VISIBLE_DEVICES",
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "",
+      "description": "NVIDIA only: the GPU's UUID from Plugins, Nvidia Driver, or all. Also add --runtime=nvidia to Extra Parameters.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA_DRIVER_CAPABILITIES",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "all",
+      "description": "NVIDIA only.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [
+    {
+      "name": "Intel or AMD GPU",
+      "host": "/dev/dri",
+      "container": "",
+      "description": "Hardware video conversion with an Intel or AMD GPU. Remove this if the server has no /dev/dri.",
+      "required": false
+    }
+  ],
+  "labels": []
+}

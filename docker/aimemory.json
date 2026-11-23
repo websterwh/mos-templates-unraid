@@ -1,0 +1,131 @@
+{
+  "name": "ai-memory",
+  "repo": "akitaonrails/ai-memory:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/akitaonrails/ai-memory",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user=99:100",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:49374]",
+  "icon": "https://raw.githubusercontent.com/akitaonrails/ai-memory/v3.4.7/companions/ai-memory-desktop/icons/icon.png",
+  "project": "https://github.com/akitaonrails/ai-memory",
+  "description": "ai-memory is persistent, shared memory for AI coding agents (Claude Code, Codex, Cursor, OpenCode and other MCP clients). It records sessions, builds a searchable wiki of what your agents learned, and hands context from one agent or session to the next. It runs as one container with a SQLite database and needs no API keys; an LLM provider is optional and improves summaries. Connect clients to http://[server IP]:49374/mcp with the Auth token as a Bearer token. On a client machine with the ai-memory CLI, run: ai-memory install-mcp --client claude-code --auth-token YOUR_TOKEN Allowed hosts must list every hostname or IP that clients use to reach this server; other Host headers are refused. The web console (/web) needs HTTPS: put a reverse proxy in front, then set Secure cookie to true, a Root username and an Initial root password. Do not set a root password without HTTPS, because ai-memory then refuses to start on plain HTTP. Template maintained by repires; ai-memory is developed by Fabio Akita (MIT).",
+  "paths": [
+    {
+      "name": "AppData",
+      "host": "/mnt/cache/appdata/ai-memory",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, wiki, logs and settings. The container runs as nobody:users (99:100), like other Unraid apps.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Port",
+      "host": "49374",
+      "container": "49374",
+      "protocol": "tcp",
+      "description": "Host port for MCP clients, hooks and the API (http://[server IP]:PORT/mcp).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Auth token",
+      "key": "AI_MEMORY_AUTH_TOKEN",
+      "value": "",
+      "description": "Required. Every MCP, hook and API request must send it as Authorization: Bearer. Generate one with: openssl rand -hex 32",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Allowed hosts",
+      "key": "AI_MEMORY_ALLOWED_HOSTS",
+      "value": "localhost,127.0.0.1",
+      "description": "Comma-separated hostnames and IPs clients use to reach this server. Add your server's LAN IP and name, for example: localhost,127.0.0.1,192.168.1.10,tower.local",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "LLM provider",
+      "key": "AI_MEMORY_LLM_PROVIDER",
+      "value": "",
+      "description": "Optional. anthropic, openai, gemini, openai-compat (Ollama, OpenRouter, LM Studio...) or opencode. Empty uses rule-based summaries with no API cost.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM base URL",
+      "key": "AI_MEMORY_LLM_BASE_URL",
+      "value": "",
+      "description": "For openai-compat, for example http://192.168.1.10:11434/v1 (Ollama) or https://openrouter.ai/api/v1.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM model",
+      "key": "AI_MEMORY_LLM_MODEL",
+      "value": "",
+      "description": "Optional model name for the chosen provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "LLM API key",
+      "key": "LLM_API_KEY",
+      "value": "",
+      "description": "API key for the LLM provider (for anthropic, openai or gemini you can instead add ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY as a new variable).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Embedding provider",
+      "key": "AI_MEMORY_EMBEDDING_PROVIDER",
+      "value": "",
+      "description": "Optional: openai or voyage, for hybrid (semantic + full-text) search. Empty uses full-text search only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Embedding API key",
+      "key": "EMBEDDING_API_KEY",
+      "value": "",
+      "description": "API key for the embedding provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Secure cookie",
+      "key": "AI_MEMORY_AUTH__SECURE_COOKIE",
+      "value": "false",
+      "description": "Set to true only when the web console is served over HTTPS by a reverse proxy. Required for web login.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Root username",
+      "key": "AI_MEMORY_AUTH__ROOT_USERNAME",
+      "value": "",
+      "description": "Username for web console login (HTTPS only), for example admin.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Initial root password",
+      "key": "AI_MEMORY_AUTH__INITIAL_ROOT_PASSWORD",
+      "value": "",
+      "description": "HTTPS only: set Secure cookie to true first, or ai-memory will refuse to start. Used once on first start to create the web login (12+ characters); clear it afterwards.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

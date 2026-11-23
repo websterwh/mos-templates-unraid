@@ -1,6 +1,6 @@
 {
   "name": "zumbyte-remote",
-  "repo": "ghcr.io/zumbyte-appsolution/zumbyte-remote-server:0.3.0-alpha.1",
+  "repo": "ghcr.io/zumbyte-appsolution/zumbyte-remote-server:alpha",
   "category": [
     "Network"
   ],
@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8787]/",
   "icon": "https://raw.githubusercontent.com/ZUMBYTE-AppSolution/zumbyte-remote-release/main/assets/app-icon.png",
   "project": "https://github.com/ZUMBYTE-AppSolution/zumbyte-remote-release",
-  "description": "Dein eigener Server f\u00fcr Zumbyte Remote: zentrale Anmeldung, feste Ger\u00e4teliste und Fernzugriff auf eingerichtete Computer. Die Apps verbinden sich \u00fcber deine HTTPS-Adresse. Konten und Ger\u00e4te bleiben im Appdata-Ordner erhalten. Signierte Anwendungsupdates ben\u00f6tigen weder GitHub-API noch GitHub-Token. Alpha-Version. Vor dem Start eine eigene HTTPS-Domain mit Reverse Proxy und WebSocket-Unterst\u00fctzung einrichten; interner Zielport ist HTTP 8787.",
+  "description": "Optionaler eigener Server f\u00fcr zRemote: zentrale Anmeldung, feste Ger\u00e4teliste und Fernzugriff auf eingerichtete Computer. Die Apps verbinden sich \u00fcber deine HTTPS-Adresse. Konten und Ger\u00e4te bleiben im Appdata-Ordner erhalten. Signierte Anwendungsupdates ben\u00f6tigen weder GitHub-API noch GitHub-Token. Alpha-Version. Vor dem Start eine eigene HTTPS-Domain mit Reverse Proxy und WebSocket-Unterst\u00fctzung einrichten; interner Zielport ist HTTP 8787. F\u00fcr direkte Internetverbindungen zus\u00e4tzlich UDP 3478 an den Container weiterleiten. Bild, Eingaben und Dateien werden direkt zwischen den Ger\u00e4ten \u00fcbertragen.",
   "paths": [
     {
       "name": "Appdata",
@@ -34,9 +34,26 @@
       "description": "HTTP hinter deinem HTTPS-Reverse-Proxy",
       "required": true,
       "mask": false
+    },
+    {
+      "name": "Verbindungsaufbau (UDP)",
+      "host": "3478",
+      "container": "3478",
+      "protocol": "udp",
+      "description": "Eigener STUN-Zugang f\u00fcr direkte Ger\u00e4teverbindungen. F\u00fcr Internetzugriff UDP 3478 am Router direkt an diesen Container weiterleiten.",
+      "required": true,
+      "mask": false
     }
   ],
   "variables": [
+    {
+      "name": "STUN-Adressen",
+      "key": "STUN_URLS",
+      "value": "",
+      "description": "Leer lassen: die eigene Serverdomain und UDP 3478 verwenden. Optional eigene stun:host:port-Adressen durch Kommas trennen. Es werden keine Sitzungsdaten weitergeleitet.",
+      "required": false,
+      "mask": false
+    },
     {
       "name": "\u00d6ffentliche Adresse",
       "key": "PUBLIC_URL",
@@ -54,28 +71,12 @@
       "mask": false
     },
     {
-      "name": "Automatische Anwendungsupdates",
+      "name": "Zus\u00e4tzliche automatische Serverupdates",
       "key": "AUTO_UPDATE",
-      "value": "true",
-      "description": "Signierte Releases ohne GitHub-API pr\u00fcfen und die Serveranwendung im Datenordner aktualisieren",
+      "value": "false",
+      "description": "false: das vollst\u00e4ndige Image \u00fcber Unraids Dockerverwaltung aktualisieren. true: zus\u00e4tzlich signierte Serverupdates in Appdata \u00fcbernehmen, ohne GitHub-API oder GitHub-Anmeldung. Vorhandene Einstellungen bleiben erhalten.",
       "required": false,
       "mask": false
-    },
-    {
-      "name": "TURN-Adressen",
-      "key": "TURN_URLS",
-      "value": "",
-      "description": "Optional, z.B. turn:turn.example.de:3478?transport=udp,turn:turn.example.de:3478?transport=tcp",
-      "required": false,
-      "mask": false
-    },
-    {
-      "name": "TURN-Schl\u00fcssel",
-      "key": "TURN_SECRET",
-      "value": "",
-      "description": "Gemeinsamer Schl\u00fcssel deines coturn-Servers f\u00fcr zeitlich begrenzte Zugangsdaten",
-      "required": false,
-      "mask": true
     },
     {
       "name": "Zeitzone",

@@ -1,0 +1,59 @@
+{
+  "name": "SeaweedFS-Mnema",
+  "repo": "chrislusf/seaweedfs:4.54",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/chrislusf/seaweedfs",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--security-opt=no-new-privileges:true --cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETGID --cap-add=SETUID --health-cmd=wget -qO /dev/null http://127.0.0.1:8333/healthz --health-interval=10s --health-timeout=5s --health-retries=6 --health-start-period=15s",
+  "post_parameters": "server -ip=127.0.0.1 -ip.bind=127.0.0.1 -s3 -s3.port=8333 -s3.ip.bind=0.0.0.0 -s3.port.iceberg=0 -s3.port.lance=0",
+  "web_ui_url": "http://[IP]:[PORT:8333]",
+  "icon": "https://raw.githubusercontent.com/mnema-xyz/unraid-templates/main/icon-seaweedfs.png",
+  "project": "https://github.com/seaweedfs/seaweedfs",
+  "description": "The media store for Mnema Talk: the official SeaweedFS image, set up as a private S3 storage that only answers requests signed with your own access key. Uploads, avatars and attachments of your Talk server live here. Only the S3 port is published; the internal SeaweedFS services listen inside the container only, and requests without your key are refused. Install this before Mnema Talk and use the same access key and secret key in both. Guide: https://github.com/mnema-xyz/talk/blob/main/doc/platform-notes.md#install-on-Unraid-via-community-apps",
+  "paths": [
+    {
+      "name": "Appdata path",
+      "host": "/mnt/cache/appdata/seaweedfs-mnema",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Where the media files are stored. Include it in your backups together with the database.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "S3 port",
+      "host": "8333",
+      "container": "8333",
+      "protocol": "tcp",
+      "description": "S3 endpoint for Mnema Talk, which uses http://YOUR-UNRAID-IP:8333 as its media storage address. Keep it inside your network; never forward it on your router.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Access key",
+      "key": "AWS_ACCESS_KEY_ID",
+      "value": "mnema",
+      "description": "Name of the S3 key, for example mnema. Required: without a key and a secret the store would accept anonymous requests. Use the same value in the Mnema Talk template.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Secret key",
+      "key": "AWS_SECRET_ACCESS_KEY",
+      "value": "",
+      "description": "Required: paste the output of openssl rand -hex 32. Use the same value in the Mnema Talk template.",
+      "required": true,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

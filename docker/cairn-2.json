@@ -1,0 +1,90 @@
+{
+  "name": "cairn",
+  "repo": "ghcr.io/itsmemac/agentcairn:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/itsmemac/AgentCairn/pkgs/container/agentcairn",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--hostname=cairn",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]/ui/",
+  "icon": "https://raw.githubusercontent.com/itsmemac/unraid-template/main/icons/cairn.png",
+  "project": "https://github.com/itsmemac/AgentCairn",
+  "description": "Shared, persistent project memory for AI coding agents. Agents such as Claude Code record what they learn about a project (conventions, traps, decisions, handoffs) in your own Neo4j, and any agent on any machine starts from a compact briefing instead of re-reading the repository. Serves an MCP endpoint at /mcp and a dashboard at /ui/ (live request feed, memory graph, projects, access control). The server calls no LLM and needs no API key. On first start the container log prints a one-time setup code: open the WebUI, enter it and create the admin account. Create one access token per computer in the dashboard (Access). Requires a Neo4j 5 database that the container can reach; there is no appdata, all memory lives in Neo4j. Use plain http:// on your LAN, or put a TLS reverse proxy or VPN in front before exposing it further.",
+  "paths": [],
+  "ports": [
+    {
+      "name": "Dashboard and MCP port",
+      "host": "8787",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "Dashboard at /ui/, MCP endpoint at /mcp.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Neo4j URI",
+      "key": "NEO4J_URI",
+      "value": "bolt://192.168.1.10:7687",
+      "description": "Bolt address of your Neo4j, for example bolt://SERVER-IP:7687. Inside a container localhost is the container itself, so use an address it can reach.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Neo4j user",
+      "key": "NEO4J_USER",
+      "value": "neo4j",
+      "description": "Neo4j user name.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Neo4j password",
+      "key": "NEO4J_PASSWORD",
+      "value": "",
+      "description": "Neo4j password. Change Neo4j's default password; the dashboard's System page warns while it is still the default.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Static token (optional)",
+      "key": "CAIRN_TOKEN",
+      "value": "",
+      "description": "Normally leave empty and create tokens in the dashboard (Access).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Capture mode",
+      "key": "CAIRN_CAPTURE",
+      "value": "full",
+      "description": "full keeps request and response payloads in memory for the dashboard's Live view; meta keeps only a summary. Nothing is written to disk.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Behind a reverse proxy",
+      "key": "CAIRN_TRUST_PROXY",
+      "value": "",
+      "description": "Set to 1 only if a proxy you control sets X-Forwarded-For.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secure cookies (HTTPS)",
+      "key": "CAIRN_COOKIE_SECURE",
+      "value": "",
+      "description": "Set to 1 when the dashboard is served over HTTPS (behind a TLS proxy). Leave empty for plain http://.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

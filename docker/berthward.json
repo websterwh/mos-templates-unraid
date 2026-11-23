@@ -1,0 +1,259 @@
+{
+  "name": "berthward",
+  "repo": "ghcr.io/thecode/berthward:beta",
+  "category": [
+    "Misc"
+  ],
+  "registry": "https://github.com/thecode/berthward/pkgs/container/berthward",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--hostname berthward",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7682]/",
+  "icon": "https://raw.githubusercontent.com/thecode/berthward/main/icon.png",
+  "project": "https://github.com/thecode/berthward",
+  "description": "**Run your Unraid server from Discord, and let it watch itself.** **Chat on Discord.** Message your own private bot: \"why won't Plex start?\", \"what is filling the cache?\", \"set up a container for X\". Claude knows your pools, shares, containers and VMs and does the digging. Before it changes anything, the exact command arrives on your phone with Allow and Deny buttons. **Tasks that keep watch.** Tell it \"check every 15 minutes that all pools are healthy\" or \"send me a summary every morning\". Claude writes the check, you approve it once, and it runs on schedule. It only speaks up on Discord when something needs you. **Also** - **Nothing changes without your tap.** Looking around is free. Everything else waits for Allow, and disk formatting and wipes are blocked outright. - **Reach it other ways too.** A web terminal in your browser, or the Claude app on your phone. - **It knows your server.** Every start it maps storage (ZFS, btrfs, array), containers, VMs, plugins and User Scripts. - **Your secrets stay out of reach.** Key and password files are refused, and container settings are shown with their secrets hidden. **For experienced Unraid users.** The container holds the Docker socket, which is root-equivalent access to your server. The guard rails reduce accidents; they are not a security boundary. If you would not do the same work yourself on the command line, do not install this. Read every request before you approve it, and keep backups. **You need** - An Anthropic account: a claude.ai subscription or a Console API key. - For Discord: your own bot, free and a few minutes to create. The guide walks you through it. **Setup** 1. Apply this template, with your bot token, your Discord user ID and a channel ID. 2. Turn Autostart on. 3. Send /login to your bot and follow the link. 4. Say hello, and approve the example tasks when it asks. Full guide: https://github.com/thecode/berthward/blob/main/docs/getting-started.md Beta: tried on two Unraid 7.4 servers. It is an AI agent, so its rules shape what it does and do not guarantee it. Independent project based on claude-Unraid-manager by mygrexit; not affiliated with or endorsed by Anthropic.",
+  "paths": [
+    {
+      "name": "Data (login, settings, history)",
+      "host": "/mnt/cache/appdata/berthward/home",
+      "container": "/root",
+      "mode": "rw",
+      "description": "Persisted home directory. Holds .claude/ (settings, history) and .claude.json (login). Must survive container rebuilds. Tip: a cache-only (exclusive) appdata share avoids FUSE overhead for the many small history writes.",
+      "required": true
+    },
+    {
+      "name": "Workspace",
+      "host": "/mnt/cache/appdata/berthward/workspace",
+      "container": "/workspace",
+      "mode": "rw",
+      "description": "Working directory. CLAUDE.md is auto-generated here on every start.",
+      "required": true
+    },
+    {
+      "name": "Docker Socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Required for container management and host command execution. Without it Claude cannot manage containers or run host commands.",
+      "required": true
+    },
+    {
+      "name": "Unraid Boot Config",
+      "host": "/boot",
+      "container": "/host/boot",
+      "mode": "ro",
+      "description": "Read-only: view plugins, templates, share configs, startup script. The flash drive is then read-only for Claude everywhere, host commands included. Change to rw to let Claude modify Unraid configuration; commands touching the flash drive should then ask first.",
+      "required": false
+    },
+    {
+      "name": "Container App Data (optional)",
+      "host": "",
+      "container": "/appdata",
+      "mode": "ro",
+      "description": "Optional. Set to your appdata share (e.g. /mnt/user/appdata) so Claude can read other containers' configs and logs. Leave empty if not needed. Read-only recommended.",
+      "required": false
+    },
+    {
+      "name": "Example: a share for Claude (optional)",
+      "host": "",
+      "container": "/media",
+      "mode": "ro",
+      "description": "Just an example, leave it empty if you don't need it. Set it to one share Claude may look at, e.g. /mnt/user/Media. Claude only sees shares that are mounted; it will tell you how to add one when it matters. For more shares use 'Add another Path' with any container path you like (outside /root). Read-only unless Claude should change files.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web Terminal Port",
+      "host": "7682",
+      "container": "7682",
+      "protocol": "tcp",
+      "description": "Host port for the web terminal, e.g. 7682. Empty = not published.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "UTC",
+      "description": "Your timezone (e.g. America/New_York, Europe/Berlin).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Language",
+      "key": "CLAUDE_LANG",
+      "value": "",
+      "description": "Response language (e.g. de, fr, es, nl). Empty = English.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Remote Control Name",
+      "key": "REMOTE_CONTROL_NAME",
+      "value": "",
+      "description": "Session name shown in the Claude app for phone/tablet access. Empty = container hostname, 'off' = disabled.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Anthropic API Key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "",
+      "description": "Optional. Leave empty to log in with a claude.ai subscription (send /login to the bot on Discord, or use the terminal; required for Remote Control). Set it to bill usage to a Claude Console API key instead.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Discord Bot Token",
+      "key": "DISCORD_BOT_TOKEN",
+      "value": "",
+      "description": "Optional. Token of your own Discord bot (Developer Portal \u2192 Bot \u2192 Reset Token; enable Message Content Intent). Turns on the Discord bridge: message Claude from Discord and approve or deny its permission prompts with buttons. Use one bot per server. Empty = Discord off.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Discord Allowed Users",
+      "key": "DISCORD_ALLOWED_USERS",
+      "value": "",
+      "description": "Required with a bot token. Your Discord user ID (digits; Developer Mode \u2192 right-click your avatar \u2192 Copy User ID). Several IDs: comma-separated. Only these users can talk to Claude and answer its permission prompts; everyone else is ignored. Use two-factor authentication on these Discord accounts: whoever controls one can approve what Claude does.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Channels",
+      "key": "DISCORD_CHANNELS",
+      "value": "",
+      "description": "Optional. Channel IDs (digits, comma-separated) of server channels Claude listens in, for the allowed users only. Empty = direct messages only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Require Mention",
+      "key": "DISCORD_REQUIRE_MENTION",
+      "value": "false",
+      "description": "In server channels: false = Claude reads every message from the allowed users, true = only when @mentioned.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Alert Channel",
+      "key": "DISCORD_ALERT_CHANNEL",
+      "value": "",
+      "description": "Optional. Channel ID where monitoring tasks post alerts, reports and approval requests. Empty = the first channel in Discord Channels, or a direct message to the first allowed user.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Approval Timeout",
+      "key": "BRIDGE_APPROVAL_TIMEOUT",
+      "value": "600",
+      "description": "Seconds a permission prompt waits on Discord before it counts as denied.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Job Time Limit (minutes)",
+      "key": "BRIDGE_RUN_TIMEOUT",
+      "value": "60",
+      "description": "The longest one job started from Discord may run before it is stopped and you are told. 0 = no limit. /stop ends a job at any time.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord Model",
+      "key": "BRIDGE_MODEL",
+      "value": "",
+      "description": "Optional. Model for Discord conversations (alias such as sonnet or opus, or a full model name). Empty = your Claude Code default.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Terminal",
+      "key": "WEB_TERMINAL",
+      "value": "false",
+      "description": "true = serve the interactive Claude session as a terminal in the browser (links and paste work). Also set the Web Terminal Port below. With the Discord bridge, every sign-in is approved by you on Discord. Without it, set a Web Terminal Password of 12 characters or more; that password is then the only protection. Plain HTTP, like Unraid's own web UI by default: use it on a trusted LAN or behind a TLS reverse proxy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Terminal Password",
+      "key": "WEB_PASSWORD",
+      "value": "",
+      "description": "With the Discord bridge: optional, asked before the sign-in request is sent to Discord. Without the Discord bridge: required, at least 12 characters, and the only protection of the web terminal; five wrong tries lock an address out for 15 minutes.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Web Terminal Stay Signed In (hours)",
+      "key": "WEB_SESSION_HOURS",
+      "value": "12",
+      "description": "How long a browser stays signed in to the web terminal after you approve it on Discord. 0 = never stay signed in: the sign-in ends about two minutes after the page is closed, and every new visit needs a new approval. Any other number is hours (decimals allowed), at most 168 (one week). A container restart always signs everyone out.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Terminal Behind Proxy",
+      "key": "WEB_TRUST_PROXY",
+      "value": "false",
+      "description": "true = a reverse proxy is in front of the web terminal: the browser's address, host name and https are taken from the proxy's X-Forwarded headers. Only set this when nothing but the proxy can reach the port, because any client can send those headers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Terminal Host Names",
+      "key": "WEB_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Optional. The host names you open the web terminal under, separated by commas, e.g. claude.example.com. With a list, the page answers only under these names and under plain IP addresses; a request under any other name is refused. Empty = any name is served, and a sign-in request that arrives under a public name is marked on Discord. Set it when the page is reachable under a public domain.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Terminal Location Lookup",
+      "key": "WEB_GEO_LOOKUP",
+      "value": "false",
+      "description": "true = the sign-in request on Discord also shows an approximate location for public addresses. The address is sent to an outside service (ipapi.co) for this on each sign-in attempt; addresses on your own network are never sent.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Interactive Session",
+      "key": "INTERACTIVE_SESSION",
+      "value": "true",
+      "description": "true = keep the interactive Claude session running (Console button, Remote Control from the Claude app, web terminal). false = Discord bridge only; log in with /login on Discord.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Resume Conversation",
+      "key": "CONTINUE",
+      "value": "true",
+      "description": "Resume the last conversation on start. Set to false to always start fresh.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "tmux Session Name",
+      "key": "TMUX_SESSION",
+      "value": "main",
+      "description": "Name of the persistent tmux session.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Host Helper Image",
+      "key": "HOST_HELPER_IMAGE",
+      "value": "alpine:3.21",
+      "description": "Image used for the short-lived helper container that runs host commands. Only change this if you mirror images locally.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

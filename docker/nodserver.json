@@ -1,0 +1,131 @@
+{
+  "name": "nod-server",
+  "repo": "ghcr.io/repires/nod-server:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/repires/unraid-templates/pkgs/container/nod-server",
+  "network": "nod",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --init --read-only --cap-drop=ALL --cap-add=CHOWN --cap-add=SETUID --cap-add=SETGID --security-opt=no-new-privileges:true --pids-limit=512 --memory=2g --tmpfs=/tmp:uid=1000,gid=1000,mode=1777,size=256m",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:4310]",
+  "icon": "https://raw.githubusercontent.com/n8n-io/nod/nod-v0.8.4/public/nod-logo.png",
+  "project": "https://nod.n8n.io/docs/deploy/self-host/",
+  "description": "Nod (6 of 6): Nod is a self-hosted personal AI assistant from the n8n team. This container is the app and API server. Unofficial community packaging, not affiliated with n8n GmbH. Install this last: nod-postgres, nod-runtime, nod-browser-Unraid, nod-workspace-network and nod-workspace-Unraid must already be running. HTTPS is required. Nod only accepts the exact origin set in Public URL, and plain HTTP is allowed only on localhost. Put Nod behind a reverse proxy (for example SWAG, Nginx Proxy Manager or Traefik) pointing at this container's port 4310, or use Tailscale Serve, and enter that HTTPS address as Public URL. Opening http://[server IP]:4310 directly returns 403. On first start Nod generates NOD_AUTH_TOKEN and NOD_VAULT_KEY in [AppData]/secrets.env. Sign in with NOD_AUTH_TOKEN from that file. Back up NOD_VAULT_KEY: without it, saved credentials cannot be decrypted. Connect an AI model after signing in, under Models.",
+  "paths": [
+    {
+      "name": "AppData",
+      "host": "/mnt/cache/appdata/nod/server",
+      "container": "/var/lib/nod",
+      "mode": "rw",
+      "description": "Sessions, settings, encrypted credentials and the generated secrets.env. Ownership is set to uid 1000 on first start.",
+      "required": true
+    },
+    {
+      "name": "Workspaces",
+      "host": "/mnt/cache/appdata/nod/workspaces",
+      "container": "/var/lib/nod/workspaces",
+      "mode": "rw",
+      "description": "Session workspaces. Must be the same host folder as Workspaces in nod-workspace-unraid.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web port",
+      "host": "4310",
+      "container": "4310",
+      "protocol": "tcp",
+      "description": "Host port your HTTPS reverse proxy (or Tailscale Serve) forwards to. Direct browser access to this port is refused, because Nod requires HTTPS.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Public URL",
+      "key": "NOD_PUBLIC_URL",
+      "value": "",
+      "description": "The exact HTTPS origin you open Nod at, for example https://nod.example.com (no path or trailing slash).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database password",
+      "key": "NOD_POSTGRES_PASSWORD",
+      "value": "",
+      "description": "Same value as Database password in nod-postgres.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Auth token",
+      "key": "NOD_AUTH_TOKEN",
+      "value": "",
+      "description": "Optional. Leave empty to use the token generated in [AppData]/secrets.env. If set: at least 43 letters, digits, - or _.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Vault key",
+      "key": "NOD_VAULT_KEY",
+      "value": "",
+      "description": "Optional. Leave empty to use the key generated in [AppData]/secrets.env. If set: 32 random bytes, base64 encoded (openssl rand -base64 32). Never change it once credentials are saved.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Database host",
+      "key": "NOD_POSTGRES_HOST",
+      "value": "nod-postgres",
+      "description": "Container name of the Nod database.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Docker gateway",
+      "key": "DOCKER_HOST",
+      "value": "tcp://nod-runtime:2375",
+      "description": "Address of nod-runtime.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Workspace container",
+      "key": "WORKSPACE_CONTAINER",
+      "value": "nod-workspace-unraid",
+      "description": "Name of the workspace container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Browser container",
+      "key": "BROWSER_CONTAINER",
+      "value": "nod-browser-unraid",
+      "description": "Name of the browser container.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Analytics",
+      "key": "NOD_ANALYTICS_ENABLED",
+      "value": "false",
+      "description": "Send usage analytics to the Nod team.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Feedback",
+      "key": "NOD_FEEDBACK_ENABLED",
+      "value": "false",
+      "description": "Enable in-app feedback sent to the Nod team.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:80]/",
   "icon": "https://raw.githubusercontent.com/0x1917/unraid-templates/master/assets/opengym/icon.png",
   "project": "https://github.com/DuarteSantos8/openGym",
-  "description": "Self-hosted workout & body-weight tracker: plan routines, log workouts (supersets, warm-ups, cardio), see which muscles are trained or detrained, import from FitNotes/Strong/Hevy, sign in with passkeys. Your data, your server.",
+  "description": "Self-hosted workout & body-weight tracker: plan routines, log workouts (supersets, warm-ups, cardio), see which muscles are trained or detrained, and import from FitNotes, Strong, or Hevy. Sign in with passkeys, a password, or your own identity provider (OIDC). Optional extras: trainers and gyms, a community library, webhooks and Strava, and an MCP server. The API, web app, and MCP server all run in this one container. Your data, your server.",
   "paths": [
     {
       "name": "App Data",
@@ -31,7 +31,7 @@
       "host": "8310",
       "container": "80",
       "protocol": "tcp",
-      "description": "Published HTTP port.",
+      "description": "The published HTTP port.",
       "required": true,
       "mask": false
     }
@@ -41,20 +41,28 @@
       "name": "Origin",
       "key": "ORIGIN",
       "value": "",
-      "description": "The full address, scheme and port included, e.g. https://gym.example.com or http://192.168.1.1:8310. Must match the browser URL exactly otherwise sign-ups and sign-ins are refused due to origin-mismatch.",
+      "description": "The full address, scheme and port included, e.g. https://gym.example.com or http://192.168.1.1:8310. Must match the URL in the browser exactly, otherwise registrations and logins are refused due to origin mismatch.",
       "required": true,
+      "mask": false
+    },
+    {
+      "name": "Hostname",
+      "key": "RP_ID",
+      "value": "",
+      "description": "The application's hostname, e.g. gym.example.com (no scheme, no port). Required for passkey logins.",
+      "required": false,
       "mask": false
     },
     {
       "name": "Password Login",
       "key": "PASSWORD_LOGIN",
       "value": "true",
-      "description": "Enable user password logins. Passkeys remain the default login mechanism.",
+      "description": "Enable user password logins. If this is disabled, ensure you configure an alternative sign-in mechanism.",
       "required": false,
       "mask": false
     },
     {
-      "name": "First User Admin",
+      "name": "First User Is Admin",
       "key": "FIRST_USER_ADMIN",
       "value": "true",
       "description": "The first profile created on an empty instance becomes its admin. Acts only while no profile exists.",
@@ -70,14 +78,6 @@
       "mask": false
     },
     {
-      "name": "Trust Proxy",
-      "key": "TRUST_PROXY",
-      "value": "true",
-      "description": "Tell the app to trust the X-Forwarded-For / X-Real-IP request headers that a proxy adds on a visitor's behalf.",
-      "required": false,
-      "mask": false
-    },
-    {
       "name": "Invite Only",
       "key": "INVITE_ONLY",
       "value": "false",
@@ -86,10 +86,18 @@
       "mask": false
     },
     {
-      "name": "Hostname",
-      "key": "RP_ID",
-      "value": "",
-      "description": "The application's hostname, e.g. gym.example.com (no scheme, no port). Required for WebAuthn/passkey logins.",
+      "name": "Trainers",
+      "key": "TRAINERS",
+      "value": "false",
+      "description": "Allow members to share their training with designated human coaches on the same server. Members can choose what a trainer may see or change.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Community Library",
+      "key": "LIBRARY",
+      "value": "false",
+      "description": "Let members share exercises, plans, sounds, and more with everyone on the server.",
       "required": false,
       "mask": false
     },
@@ -110,10 +118,82 @@
       "mask": false
     },
     {
-      "name": "CF Connecting IP",
-      "key": "CF_CONNECTING_IP",
+      "name": "OIDC Issuer",
+      "key": "OIDC_ISSUER",
       "value": "",
-      "description": "Leave empty unless Cloudflare is really in front. Cloudflare users set $http_cf_connecting_ip (with the dollar sign). Empty drops the header so a direct client cannot forge the recorded address.",
+      "description": "Single sign-on through Authentik, Authelia, Keycloak, Pocket ID or any OpenID Connect provider. Issuer URL, e.g. https://auth.example.com/application/o/opengym/. Sign-in with the provider turns on once this and OIDC Client ID are set. Register ORIGIN/api/oidc/callback as the redirect URI at the provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Client ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": "Client ID registered at the OIDC provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Client Secret",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "Client secret from the OIDC provider. Leave empty for a public client (PKCE only).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OIDC Label",
+      "key": "OIDC_LABEL",
+      "value": "",
+      "description": "Name on the sign-in button, e.g. Authentik shows 'Sign in with Authentik.'",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Allowed Groups",
+      "key": "OIDC_ALLOWED_GROUPS",
+      "value": "",
+      "description": "Comma-separated provider groups allowed to sign in, e.g. opengym. Leave empty and anyone the provider authenticates can create a profile.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OIDC Only",
+      "key": "OIDC_ONLY",
+      "value": "false",
+      "description": "Make the OIDC provider the only way to sign in. Admins keep their passkeys.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API Tokens",
+      "key": "API_TOKENS",
+      "value": "true",
+      "description": "Let each profile create scoped API tokens (Settings, API tokens) for assistants and scripts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP Enabled",
+      "key": "MCP",
+      "value": "true",
+      "description": "Run the bundled MCP server at ORIGIN/mcp, allowing AI assistants to read and change OpenGym data with a scoped API token. It also makes OpenGym the OAuth sign-in for Claude and ChatGPT connectors, which need ORIGIN to be a public HTTPS address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Integrations",
+      "key": "INTEGRATIONS",
+      "value": "",
+      "description": "Comma-separated server-side integrations to enable: webhook (signed messages to Home Assistant, n8n, ntfy and similar when a workout is finished, a record falls, or a weigh-in is logged) and/or strava (needs STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET from your own Strava API app). Leave empty to keep them off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow LAN",
+      "key": "INTEGRATIONS_ALLOW_LAN",
+      "value": "false",
+      "description": "Let webhooks reach private network addresses (e.g. Home Assistant at http://192.168.1.20:8123). Every signed-in user can then make this server send requests into your network, so enable only if you trust everyone with an account.",
       "required": false,
       "mask": false
     }

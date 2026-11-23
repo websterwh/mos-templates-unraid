@@ -1,0 +1,196 @@
+{
+  "name": "Awesonix-Mail",
+  "repo": "ghcr.io/awesonix-com/awesonix-mail:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://ghcr.io/awesonix-com/awesonix-mail",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart unless-stopped --read-only --security-opt=no-new-privileges:true --cap-drop=ALL --cap-add=CHOWN --cap-add=SETGID --cap-add=SETUID --memory=2g --cpus=2 --pids-limit=512 --stop-timeout=120",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8180]/",
+  "icon": "https://awesonix.com/.misc/awesonix-mail-icon-ax-256.png",
+  "project": "https://github.com/awesonix-com/awesonix-mail",
+  "description": "Awesonix Mail is a self-hosted, multi-user webmail that brings all your mailboxes into one fast browser interface. It keeps a complete local copy of every message, body and attachment, so your mail stays readable and searchable even when a provider is down. \u2022 Several IMAP/SMTP mailboxes for every user, each synchronised on its own, so one broken account never stops the others. \u2022 Fast search, rules that sort incoming mail, and Auto-bin that clears old mail for you. \u2022 My Day: one page with today's mail, meetings and tasks. \u2022 Calendar with meeting invitations, contacts, and shared task workspaces. \u2022 Notes with private notes and public links, and mail saved as a note. \u2022 Notifications that survive a restart, and an optional AI assistant for briefings and analysis. \u2022 Several users with an administrator, optional authenticator-app sign-in, and your own themes and layout. \u2022 13 languages: English, Hungarian, German, Dutch, French, Spanish, Italian, Polish, Ukrainian, Russian, Japanese, Korean and Simplified Chinese. One container; the data lives in a MariaDB service that you run yourself.",
+  "paths": [
+    {
+      "name": "Mail Storage Path",
+      "host": "/mnt/cache/appdata/awesonix-mail/mail",
+      "container": "/srv/mail",
+      "mode": "rw",
+      "description": "Raw mail objects and search index",
+      "required": true
+    },
+    {
+      "name": "Secrets Path",
+      "host": "/mnt/cache/appdata/awesonix-mail/secrets",
+      "container": "/srv/secrets",
+      "mode": "rw",
+      "description": "Master key and protected runtime configuration",
+      "required": true
+    },
+    {
+      "name": "Logs Path",
+      "host": "/mnt/cache/appdata/awesonix-mail/logs",
+      "container": "/srv/logs",
+      "mode": "rw",
+      "description": "Bounded persistent application debug history",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "HTTP Port",
+      "host": "8180",
+      "container": "8180",
+      "protocol": "tcp",
+      "description": "Web interface and API port",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Debug Log Port",
+      "host": "8182",
+      "container": "8182",
+      "protocol": "tcp",
+      "description": "Optional token-gated diagnostics/MCP host port; leave empty while the diagnostics listener is off",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Database Server Address",
+      "key": "AWESONIX_MAIL_DATABASE_HOST",
+      "value": "",
+      "description": "Hostname or IP address of the database server, without a protocol or port (leave empty to enter it in the set-up wizard)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database Server Port",
+      "key": "AWESONIX_MAIL_DATABASE_PORT",
+      "value": "3306",
+      "description": "TCP port exposed by the database server. Keep the default unless your database uses another value",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database Name",
+      "key": "AWESONIX_MAIL_DATABASE_NAME",
+      "value": "awesonix_mail",
+      "description": "Existing database reserved for Awesonix Mail. Keep the default unless your database uses another value",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database Username",
+      "key": "AWESONIX_MAIL_DATABASE_USER",
+      "value": "awesonix",
+      "description": "Database account with full access to the selected database. Keep the default unless your database uses another value",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database Password",
+      "key": "AWESONIX_MAIL_DATABASE_PASSWORD",
+      "value": "",
+      "description": "Password for the database account (leave empty to enter it in the set-up wizard)",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Attachment Limit (MiB)",
+      "key": "AWESONIX_MAIL_ATTACHMENT_LIMIT_MIB",
+      "value": "20",
+      "description": "Maximum attachment size per draft (1-100)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup Token Minutes",
+      "key": "AWESONIX_MAIL_SETUP_TOKEN_MINUTES",
+      "value": "30",
+      "description": "First-run setup token expiry in minutes",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Durable AI Analysis",
+      "key": "AWESONIX_MAIL_AI_DURABLE_ANALYSIS",
+      "value": "true",
+      "description": "Keep enabled for automatic analysis and re-analysis jobs",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Durable AI Briefings",
+      "key": "AWESONIX_MAIL_AI_DURABLE_BRIEFINGS",
+      "value": "true",
+      "description": "Keep enabled for scheduled Vigil briefings",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "AI Completion Notifications",
+      "key": "AWESONIX_MAIL_AI_COMPLETION_NOTIFICATIONS",
+      "value": "true",
+      "description": "Send a notification when a Vigil briefing is ready; users control Assistant alerts in notification settings",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "AWESONIX_MAIL_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Reverse proxies whose X-Forwarded-For entries count: comma-separated IP addresses or CIDR networks, or none. Empty means the default 127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7,169.254.0.0/16,fe80::/10",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Runtime Environment",
+      "key": "AWESONIX_MAIL_ENV",
+      "value": "production",
+      "description": "Keep production for every normal Unraid deployment",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Diagnostics Listener",
+      "key": "AWESONIX_MAIL_DEBUG_LOG_ADDRESS",
+      "value": "off",
+      "description": "Use off by default; set to 0.0.0.0:8182 only with a protected diagnostics port",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Debug Token Minutes",
+      "key": "AWESONIX_MAIL_DEBUG_TOKEN_MINUTES",
+      "value": "60",
+      "description": "Diagnostic bearer-token lifetime in minutes (1-1440) when diagnostics are enabled",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tokenless Local Diagnostics",
+      "key": "AWESONIX_MAIL_LOCAL_DIAGNOSTICS",
+      "value": "off",
+      "description": "Keep off in production; observe/control are accepted only in isolated test mode",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Tokenless Diagnostics Owner",
+      "key": "AWESONIX_MAIL_LOCAL_DIAGNOSTICS_OWNER",
+      "value": "",
+      "description": "Keep empty when tokenless diagnostics are off; test-only owner email principal",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

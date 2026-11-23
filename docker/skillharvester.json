@@ -1,0 +1,100 @@
+{
+  "name": "skill-harvester",
+  "repo": "allornothing/skill-harvester:latest",
+  "category": [
+    "Downloader"
+  ],
+  "registry": "https://hub.docker.com/r/allornothing/skill-harvester",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--health-start-period=20s",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:18765]/",
+  "icon": "https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Skill-Harvester/icon.png",
+  "project": "https://github.com/aon082910/AoN-Unraid-Apps",
+  "description": "Finds Claude skills (catalog plus the same creators' other GitHub repos), saves each whole skill folder, keeps the copies current, and scans them. Runs the service and its web window headless; open the WebUI. There is no login: keep the port on your LAN only. Optional: an MCP endpoint (port 18766, token) lets Claude on another PC search the live library.",
+  "paths": [
+    {
+      "name": "Skills library",
+      "host": "/mnt/cache/appdata/skill-harvester/skills",
+      "container": "/skills",
+      "mode": "rw",
+      "description": "Where the downloaded skills, repos and backups (_backups) go. Big: use a share with room.",
+      "required": true
+    },
+    {
+      "name": "Working files",
+      "host": "/mnt/cache/appdata/skill-harvester/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "library.db, the job queue, logs, lists.json and settings.json. Keep this on cache/SSD.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "18765",
+      "container": "18765",
+      "protocol": "tcp",
+      "description": "Port of the window and the API (no login: LAN only).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "MCP port",
+      "host": "18766",
+      "container": "18766",
+      "protocol": "tcp",
+      "description": "Port of the MCP endpoint (http://IP:18766/mcp) that lets Claude on another PC search the library. Set a token below.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "GitHub token",
+      "key": "HARVEST_GITHUB_TOKEN",
+      "value": "",
+      "description": "A GitHub personal access token (public repo read access is enough). Raises the API allowance; without it downloads are slow.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Allowed hosts",
+      "key": "HARVEST_ALLOWED_HOSTS",
+      "value": "*",
+      "description": "Host names the window may be opened under besides localhost, comma separated (for example tower,192.168.1.10), or * for any.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP port setting",
+      "key": "HARVEST_MCP_PORT",
+      "value": "18766",
+      "description": "Turns the MCP endpoint on (empty = off). Keep it equal to the MCP port above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MCP token",
+      "key": "HARVEST_MCP_TOKEN",
+      "value": "",
+      "description": "Secret that Claude must send as Authorization: Bearer TOKEN. Type one here yourself; without it anyone on the network can read the library through MCP.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Model server",
+      "key": "ABOUT_LLM_URL",
+      "value": "",
+      "description": "Optional: URL of a llama.cpp llama-server (for example http://192.168.1.21:18888) that writes the model summaries of the About job. Text is sent to it, so use a machine you own.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

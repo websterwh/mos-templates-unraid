@@ -11,17 +11,17 @@
   "privileged": false,
   "extra_parameters": "--device-cgroup-rule=c 166:* rmw --device-cgroup-rule=c 188:* rmw",
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:7180]/",
+  "web_ui_url": "https://[IP]:[PORT:7180]/",
   "icon": "https://catapultcase.com/wp-content/uploads/2025/07/JunctionRelay-1.png",
   "project": "https://github.com/catapultcase/JunctionRelay",
-  "description": "Unified data orchestration and IoT device management. Create Junctions to collect data from sources like Unraid, Home Assistant, and APIs, then stream it to local display panels and devices. NOTE: USB displays work without privileged mode: the device rules allow USB serial (ttyACM, ttyUSB) only, so the container cannot open disks or the TPM. Leave Privileged off.",
+  "description": "Unified data orchestration and IoT device management. Create Junctions to collect data from sources like Unraid, Home Assistant, and APIs, then stream it to local display panels and devices. NOTE: USB displays work without privileged mode: the device rules allow USB serial (ttyACM, ttyUSB) only, so the container cannot open disks or the TPM. Leave Privileged off. The server runs as an unprivileged user. At start the container prepares itself as root, then drops root: it joins the group that owns this host's serial devices and takes ownership of its data folder, so there is nothing to chown and no group to add. HTTPS only, on 7180, with a certificate the server makes itself: the connection is encrypted, but the browser says Not secure until you accept it once. For a padlock, sign in to JunctionRelay Cloud and turn on the trusted certificate in Settings -> HTTPS (optional; everything works without it).",
   "paths": [
     {
       "name": "Access Local Devices",
       "host": "/dev",
       "container": "/dev",
       "mode": "rw",
-      "description": null,
+      "description": "Required. Keep this as /dev. It is how the server sees USB displays, and how the container reads which group owns the host's serial devices so the unprivileged server can open them. Nothing else to set for serial devices.",
       "required": false
     },
     {
@@ -29,15 +29,7 @@
       "host": "/mnt/cache/appdata/junctionrelay",
       "container": "/app/data",
       "mode": "rw",
-      "description": null,
-      "required": false
-    },
-    {
-      "name": "Serving SSH key",
-      "host": "",
-      "container": "/keys/serving_key",
-      "mode": "ro",
-      "description": "Optional. A private key for the serving boxes the Models page can swap. Mount it read-only - the server only runs the box's own swap script with it. Leave empty to leave serving off.",
+      "description": "The database, keys and uploaded content. The container takes ownership of this folder for its unprivileged user at start (uid and gid 10001 unless you add PUID and PGID variables, for example 99 and 100), so do not chown it yourself.",
       "required": false
     },
     {
@@ -70,14 +62,6 @@
   ],
   "variables": [
     {
-      "name": "Serving SSH key path",
-      "key": "JR_SERVING_SSH_KEY",
-      "value": "/keys/serving_key",
-      "description": "Where the key lands inside the container. Unset means serving is off.",
-      "required": false,
-      "mask": false
-    },
-    {
       "name": "Invoice read roots",
       "key": "LAB_ATTACHMENT_ROOTS",
       "value": "/invoices",
@@ -97,7 +81,7 @@
       "name": "Public URL",
       "key": "LAB_PUBLIC_URL",
       "value": "",
-      "description": "Optional. How this server is reached on your network, e.g. http://10.0.0.5:7180. Used to print a working upload command when an invoice file is not readable from the server.",
+      "description": "Optional. How this server is reached on your network, e.g. https://10.0.0.5:7180. Used to print a working upload command when an invoice file is not readable from the server.",
       "required": false,
       "mask": false
     }

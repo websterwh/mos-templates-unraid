@@ -1,0 +1,91 @@
+{
+  "name": "openviking",
+  "repo": "ghcr.io/volcengine/openviking:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/volcengine/OpenViking/pkgs/container/openviking",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:1933]/studio",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/ov-logo.png",
+  "project": "https://github.com/volcengine/OpenViking",
+  "description": "OpenViking is an open-source context database for AI agents by Volcengine. It stores memories, resources and skills in a file-system-like hierarchy (viking:// URIs) with tiered loading, semantic retrieval and automatic session memory. It is used by agents such as OpenClaw, Claude Code and Codex through its HTTP API, CLI, MCP server and SDKs. **What runs in the container** - The OpenViking HTTP API on port 1933, which also serves the **Web Studio** UI at `/studio` - The bundled VikingBot gateway (disable with Enable VikingBot = false) - Health check: `http://YOUR-SERVER-IP:1933/health` - Optional OpenViking LLM Gateway under `/gateway`: enable it in Studio (OpenViking Gateway page) or add a variable `OPENVIKING_GATEWAY_ENABLED=true` **First run: create ov.conf** All state lives in one folder mapped to `/app/.openviking`: `ov.conf`, `ovcli.conf` and the workspace (`./data` resolves to `/app/.openviking/data`). If `ov.conf` is missing, the container waits and answers every request with a 503 explaining what to do. Pick one: 1. Run the wizard: `docker exec -it openviking openviking-server init`. The server starts by itself once the file exists. 2. Or create `/mnt/user/appdata/openviking/ov.conf` yourself before starting. Minimal example: `{` ` \"server\": { \"root_api_key\": \"CHANGE-ME-long-random-string\" },` ` \"storage\": { \"workspace\": \"./data\" },` ` \"embedding\": { \"dense\": { \"provider\": \"openai\", \"api_base\": \"https://api.openai.com/v1\", \"api_key\": \"sk-...\", \"model\": \"text-embedding-3-large\", \"dimension\": 3072 } },` ` \"vlm\": { \"provider\": \"openai\", \"api_base\": \"https://api.openai.com/v1\", \"api_key\": \"sk-...\", \"model\": \"gpt-4o-mini\" }` `}` Because the server listens on 0.0.0.0 inside Docker, `server.root_api_key` (or another auth mode) is **required**, otherwise OpenViking refuses to start. The root key is an admin credential; create user keys for agents and for VikingBot (`bot.ov_server.api_key`). Providers such as Ollama, vLLM, Gemini, Volcengine and LiteLLM are supported; see the configuration guide. **Upgrading from an older template** (config at /app/ov.conf, data at /app/data): stop the container, move `ov.conf` into the new config folder, and move the old data folder to `/mnt/user/appdata/openviking/data` (keeping workspace `./data`), or keep an absolute workspace path and map it with an extra Path. The old port 8020 console was replaced by Web Studio at `/studio` on port 1933. Docs: https://github.com/volcengine/OpenViking/tree/main/docs/en",
+  "paths": [
+    {
+      "name": "Config and Data",
+      "host": "/mnt/cache/appdata/openviking",
+      "container": "/app/.openviking",
+      "mode": "rw",
+      "description": "Holds ov.conf, ovcli.conf and the default workspace (data/). Create ov.conf here or run openviking-server init.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "API / Web Studio Port",
+      "host": "1933",
+      "container": "1933",
+      "protocol": "tcp",
+      "description": "OpenViking HTTP API, MCP and Web Studio (/studio). Must match Server Port if you change it.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Enable VikingBot",
+      "key": "OPENVIKING_WITH_BOT",
+      "value": "1",
+      "description": "1 starts the bundled VikingBot gateway with the server. Set 0 for a server-only deployment. VikingBot needs a user/admin key in bot.ov_server.api_key.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ov.conf Content (first run)",
+      "key": "OPENVIKING_CONF_CONTENT",
+      "value": "",
+      "description": "Optional. Full ov.conf JSON on one line. Written to /app/.openviking/ov.conf only if that file does not exist yet. You can clear it after the first start.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Server Host",
+      "key": "OPENVIKING_SERVER_HOST",
+      "value": "0.0.0.0",
+      "description": "Bind address inside the container. Keep 0.0.0.0 for Docker port mapping.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Server Port",
+      "key": "OPENVIKING_SERVER_PORT",
+      "value": "1933",
+      "description": "Port inside the container. Overrides server.port in ov.conf; change the port mapping too if you change this.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Public Base URL",
+      "key": "OPENVIKING_PUBLIC_BASE_URL",
+      "value": "",
+      "description": "Public HTTPS URL when exposed through a reverse proxy, e.g. https://ov.example.com (needed for OAuth and internet MCP clients).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Startup Health Attempts",
+      "key": "OPENVIKING_HEALTH_MAX_ATTEMPTS",
+      "value": "120",
+      "description": "Seconds the entrypoint waits for the server to become healthy before giving up.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

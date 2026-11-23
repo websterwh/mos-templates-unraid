@@ -1,6 +1,6 @@
 {
   "name": "Audiobind",
-  "repo": "ghcr.io/stinger303/audiobind:0.20.0",
+  "repo": "ghcr.io/stinger303/audiobind:latest",
   "category": [
     "Media"
   ],
@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8080]",
   "icon": "https://raw.githubusercontent.com/stinger303/audiobind/main/images/audiobind-icon.png",
   "project": "https://github.com/stinger303/audiobind",
-  "description": "Finds audiobooks that are split into many files, checks each one against the Audible catalog, merges the parts into a single tagged m4b with real chapter marks and cover art, and files it as Author/Book/Book.m4b (or Author/Series/3 - Title/). Runs on a timer and only converts books it is confident about.",
+  "description": "Finds audiobooks that are split into many files, checks each one against the Audible catalog, merges the parts into a single tagged m4b with real chapter marks and cover art, and files it as Author/Book/Book.m4b (or Author/Series/3 - Title/). Runs on a timer and only converts books it is confident about. Optional: a wishlist that searches your private tracker and hands finds to qBittorrent, Deluge, Transmission or rTorrent, then converts what lands.",
   "paths": [
     {
       "name": "Library path",
@@ -52,20 +52,28 @@
   "ports": [
     {
       "name": "WebUI port",
-      "host": "8080",
+      "host": "8686",
       "container": "8080",
       "protocol": "tcp",
-      "description": "Status page and JSON API.",
+      "description": "Status page and JSON API. Change it if another container already uses this port.",
       "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
+      "name": "Web port (inside the container)",
+      "key": "WEB_PORT",
+      "value": "8080",
+      "description": "Leave at 8080. Change it only if Audiobind runs inside a VPN container's network and another app there (often qBittorrent) already uses 8080: pick another port such as 8686 and publish that port on the VPN container. On the normal bridge network, changing it breaks the WebUI port mapping above.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "Allowed hosts",
       "key": "ALLOWED_HOSTS",
-      "value": "localhost,127.0.0.1",
-      "description": "Comma-separated names/IPs you open the web UI with, e.g. 192.168.1.10,tower,tower.local. Any other address is refused (protects against DNS-rebinding attacks). Add your server's LAN IP here or the UI is only reachable from the server itself.",
+      "value": "",
+      "description": "Optional. When this variable is not set at all, the UI answers on this machine and on private LAN addresses (like 192.168.1.10), but not on hostnames. Any value here restricts it: set a comma-separated list of the names/IPs you open the web UI with, e.g. 192.168.1.10,tower,tower.local: then only exactly those are answered (protects against DNS-rebinding attacks).",
       "required": false,
       "mask": false
     },
@@ -73,7 +81,7 @@
       "name": "Access token",
       "key": "AUTH_TOKEN",
       "value": "",
-      "description": "Only for upgrading: an install that still signs in with a token keeps working while this is set. On a new install leave it empty and create your account on the setup page that opens on the first visit - until you do, anyone who can reach this port can claim it, so finish setup right after the first start. Scripts send it as 'Authorization: Bearer TOKEN'.",
+      "description": "Only for upgrading: an install that still signs in with a token keeps working while this is set. On a new install leave it empty and create your account on the setup page that opens on the first visit. It asks for the one-time setup code printed in the container log on the first start (look for 'setup code'). Scripts send it as 'Authorization: Bearer TOKEN'.",
       "required": false,
       "mask": true
     },
@@ -97,7 +105,7 @@
       "name": "Auto convert",
       "key": "AUTO_CONVERT",
       "value": "high",
-      "description": "Which confidence tiers convert without asking: high, medium or off.",
+      "description": "Which confidence tiers convert without asking: high, medium or off. high converts the books it is sure of on the first scan, which starts as soon as the container does. Choose off to review every match first, then switch to high under Settings.",
       "required": false,
       "mask": false
     },
@@ -126,14 +134,6 @@
       "mask": false
     },
     {
-      "name": "Parallel jobs",
-      "key": "JOBS",
-      "value": "1",
-      "description": "Books converted at once. Raise if your CPU is idle.",
-      "required": false,
-      "mask": false
-    },
-    {
       "name": "Nice level",
       "key": "NICE",
       "value": "10",
@@ -144,8 +144,8 @@
     {
       "name": "Max runtime delta",
       "key": "MAX_RUNTIME_DELTA",
-      "value": "0.25",
-      "description": "Hold a book when its runtime differs from the catalog by more than this fraction (0.25 = 25%).",
+      "value": "0.15",
+      "description": "Hold a book when its runtime differs from the catalog by more than this fraction (0.15 = 15%).",
       "required": false,
       "mask": false
     },
@@ -153,7 +153,7 @@
       "name": "Region",
       "key": "REGION",
       "value": "us",
-      "description": "Audible region for metadata: us, ca, uk, au, fr, de, it, es, jp, in.",
+      "description": "Audible region for metadata: us, uk, ca, au, de.",
       "required": false,
       "mask": false
     },
@@ -193,7 +193,7 @@
       "name": "Tracker URL",
       "key": "TRACKER_URL",
       "value": "",
-      "description": "Optional. Base URL of your private tracker, e.g. https://tracker.example (no path). The wishlist watcher is off until this, both paths, the cookie name and the session are set (plus the qBittorrent login below).",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. Base URL of your private tracker, e.g. https://tracker.example (no path). A path here (e.g. a pasted bookmark) stops the container from starting. The wishlist watcher is off until this, both paths, the search body, the cookie name and the session are set (plus the qBittorrent address and login below).",
       "required": false,
       "mask": false
     },
@@ -201,7 +201,7 @@
       "name": "Tracker search path",
       "key": "TRACKER_SEARCH_PATH",
       "value": "",
-      "description": "Optional. Path of the tracker's JSON search endpoint.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. Path of the tracker's JSON search endpoint.",
       "required": false,
       "mask": false
     },
@@ -209,7 +209,7 @@
       "name": "Tracker search method",
       "key": "TRACKER_SEARCH_METHOD",
       "value": "",
-      "description": "Optional. POST (default) or GET.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. POST (default) or GET.",
       "required": false,
       "mask": false
     },
@@ -217,7 +217,7 @@
       "name": "Tracker search category",
       "key": "TRACKER_SEARCH_CATEGORY",
       "value": "",
-      "description": "Optional. The category value to send with a search, if the site needs one. Empty = none is sent.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. The category value to send with a search, if the site needs one. Empty = none is sent.",
       "required": false,
       "mask": false
     },
@@ -225,7 +225,7 @@
       "name": "Tracker search encoding",
       "key": "TRACKER_SEARCH_ENCODING",
       "value": "",
-      "description": "Optional. How a POST sends the search body: json (default) or form (application/x-www-form-urlencoded key=value pairs).",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. How a POST sends the search body: json (default) or form (application/x-www-form-urlencoded key=value pairs).",
       "required": false,
       "mask": false
     },
@@ -233,7 +233,7 @@
       "name": "Tracker search body",
       "key": "TRACKER_SEARCH_BODY",
       "value": "",
-      "description": "Required for the watcher. The search request as a JSON object with {{title}}, {{author}} and {{category}} placeholders, e.g. {&quot;q&quot;: &quot;{{title}} {{author}}&quot;}. A member that is only placeholders and comes out empty is left out.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. The search request as a JSON object with {{title}}, {{author}} and {{category}} placeholders, e.g. {&quot;q&quot;: &quot;{{title}} {{author}}&quot;}. A member that is only placeholders and comes out empty is left out. A value here that is not a JSON object stops the container from starting.",
       "required": false,
       "mask": false
     },
@@ -241,7 +241,7 @@
       "name": "Tracker download path",
       "key": "TRACKER_DOWNLOAD_PATH",
       "value": "",
-      "description": "Optional. Path of the tracker's torrent download endpoint.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. Path of the tracker's torrent download endpoint.",
       "required": false,
       "mask": false
     },
@@ -249,7 +249,7 @@
       "name": "Tracker download id field",
       "key": "TRACKER_DOWNLOAD_PARAM",
       "value": "",
-      "description": "Optional. Query parameter carrying the torrent id (default tid).",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. Query parameter carrying the torrent id (default tid).",
       "required": false,
       "mask": false
     },
@@ -257,7 +257,7 @@
       "name": "Tracker freeleech field",
       "key": "TRACKER_FREELEECH_PARAM",
       "value": "",
-      "description": "Optional. Query parameter that spends a freeleech credit, e.g. fl. Empty = never sent.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. Query parameter that spends a freeleech credit, e.g. fl. Empty = never sent.",
       "required": false,
       "mask": false
     },
@@ -265,7 +265,7 @@
       "name": "Tracker cookie name",
       "key": "TRACKER_COOKIE_NAME",
       "value": "",
-      "description": "Optional. The name of the tracker's session cookie.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. The name of the tracker's session cookie.",
       "required": false,
       "mask": false
     },
@@ -273,7 +273,7 @@
       "name": "Tracker session (secret)",
       "key": "TRACKER_SESSION",
       "value": "",
-      "description": "Optional. The value of the tracker's session cookie. Create the session for the IP the container reaches the tracker from. A secret.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Needed for the wishlist. The value of the tracker's session cookie. Create the session for the IP the container reaches the tracker from. A secret.",
       "required": false,
       "mask": true
     },
@@ -281,7 +281,7 @@
       "name": "Tracker proxy",
       "key": "TRACKER_PROXY",
       "value": "",
-      "description": "Optional. http://host:port (or https://) proxy for every tracker request, e.g. a VPN container's HTTP proxy. Empty = direct. Fail-closed: a dead proxy means no tracker request, never a direct one. Prefer running Audiobind in the VPN container's network (see the README, Running the watcher through a VPN).",
+      "description": "Optional. http://host:port (or https://) proxy for every tracker request, e.g. a VPN container's HTTP proxy. Empty = direct. Fail-closed: a dead proxy means no tracker request, never a direct one. This covers Audiobind's own visits to the tracker (searches and .torrent files). The download itself is qBittorrent's; route qBittorrent through your VPN separately. Prefer running Audiobind in the VPN container's network (see Running the watcher through a VPN: https://github.com/stinger303/audiobind/blob/main/docs/acquisition.md#running-the-watcher-through-a-vpn).",
       "required": false,
       "mask": false
     },
@@ -289,15 +289,15 @@
       "name": "Tracker user agent",
       "key": "TRACKER_USER_AGENT",
       "value": "",
-      "description": "Optional. Text to send as the User-Agent to the tracker. Empty = audiobind/version. Set to none to send no User-Agent (some trackers refuse that with HTTP 400).",
+      "description": "Easier: leave empty and fill this in under Settings Watcher in the web UI (checked there, no restart). Optional. Text to send as the User-Agent to the tracker. Empty = audiobind/version. Set to none to send no User-Agent (some trackers refuse that with HTTP 400).",
       "required": false,
       "mask": false
     },
     {
-      "name": "Tracker premium member",
+      "name": "Tracker VIP / Premium member",
       "key": "TRACKER_VIP",
       "value": "false",
-      "description": "Set to true if your account holds the tracker's top membership tier. When false, torrents restricted to that tier are skipped instead of attempted. Can also be changed in Settings > Watcher without a restart.",
+      "description": "Easier: fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Set to true if your account holds the tracker's top membership tier (some trackers call it VIP, others Premium). When false, torrents restricted to that tier are skipped instead of attempted.",
       "required": false,
       "mask": false
     },
@@ -305,7 +305,7 @@
       "name": "Expected egress IP (guard)",
       "key": "TRACKER_EXPECTED_EGRESS_IP",
       "value": "",
-      "description": "Optional. Your VPN's exit address. When set, the watcher checks which IP the tracker would see before every cycle and refuses to contact it unless it is exactly this one. Leave empty to skip this check. Can also be changed in Settings > Watcher without a restart.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). Optional. Your VPN's exit address. When set, the watcher checks which IP the tracker would see before every cycle and refuses to contact it unless it is exactly this one. Leave empty to skip this check.",
       "required": false,
       "mask": false
     },
@@ -352,8 +352,8 @@
     {
       "name": "qBittorrent URL",
       "key": "QBIT_URL",
-      "value": "http://localhost:8083",
-      "description": "qBittorrent WebUI the watcher hands torrents to. If qBittorrent shares a VPN container's network with Audiobind, use http://127.0.0.1:8083 (the LAN address times out).",
+      "value": "",
+      "description": "Easier: leave empty and fill this in under Settings Watcher in the web UI (checked there, no restart). The address you open qBittorrent's WebUI with, e.g. http://192.168.1.10:8080. Only if Audiobind shares a VPN container's network with qBittorrent: http://127.0.0.1:its port.",
       "required": false,
       "mask": false
     },
@@ -361,7 +361,7 @@
       "name": "qBittorrent category",
       "key": "QBIT_CATEGORY",
       "value": "audiobooks",
-      "description": "The qBittorrent category torrents are added to (its save path is your ingest folder).",
+      "description": "Easier: fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). The qBittorrent category torrents are added to. One folder, three names. Example: host folder /mnt/user/downloads/audiobooks \u2192 Audiobind's Ingest path (Audiobind calls it /ingest) \u2192 in qBittorrent, the category's save path is whatever qBittorrent's own Docker page maps that host folder to (often /downloads/audiobooks or /data/audiobooks). Never type /ingest into qBittorrent.",
       "required": false,
       "mask": false
     },
@@ -369,7 +369,7 @@
       "name": "qBittorrent user",
       "key": "QBIT_USER",
       "value": "",
-      "description": "qBittorrent WebUI username. The watcher stays disabled without a login.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). qBittorrent WebUI username. The watcher stays disabled without a login.",
       "required": false,
       "mask": false
     },
@@ -377,7 +377,7 @@
       "name": "qBittorrent password",
       "key": "QBIT_PASS",
       "value": "",
-      "description": "qBittorrent WebUI password.",
+      "description": "Easier: leave empty and fill this in under Settings &gt; Watcher in the web UI (checked there, no restart). qBittorrent WebUI password.",
       "required": false,
       "mask": true
     },

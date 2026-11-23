@@ -2,70 +2,126 @@
   "name": "Kokoro-FastAPI-GPU",
   "repo": "ghcr.io/remsky/kokoro-fastapi-gpu:latest",
   "category": [
-    "System"
+    "Home Automation"
   ],
   "registry": "https://github.com/remsky/Kokoro-FastAPI/pkgs/container/kokoro-fastapi-gpu",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
-  "extra_parameters": "--gpus all --restart=unless-stopped",
+  "extra_parameters": "--runtime=nvidia --restart=unless-stopped",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:8880]/web",
-  "icon": "https://github.com/ds-sebastian/unraid-templates/blob/main/icons/kokoro-icon.png?raw=true",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/kokoro-icon.png",
   "project": "https://github.com/remsky/Kokoro-FastAPI",
-  "description": "Kokoro-FastAPI is a Dockerized FastAPI wrapper for the Kokoro-82M text-to-speech model, optimized for speed and quality. Features: - High-quality Japanese and English text-to-speech. - Accelerated inference using NVIDIA GPUs. - OpenAI-compatible speech endpoint. Home Assistant Integration: This container is fully compatible with the OpenAI TTS integration in Home Assistant. You can generate local, OpenAI-level quality voice audio using your own GPU. 1. Install the OpenAI TTS integration (via HACS). 2. Set the \"API Key\" to any random text (e.g., \"123\"). 3. Set the \"Target URL\" to: http:// :8880/v1 Requirements: - Requires the Nvidia Driver plugin. - This container runs as internal user 1001 . Ensure your \"Temp Files\" output directory is writable by this user. - The WebUI is located at /web .",
+  "description": "Kokoro-FastAPI serves the Kokoro-82M text-to-speech model behind an OpenAI-compatible speech API (/v1/audio/speech), accelerated on an NVIDIA GPU. It is fast and natural sounding, supports English, Japanese, Chinese, Spanish, French, Hindi, Italian and Portuguese voices, voice mixing, streaming, timestamps and SSML, and includes a web player at /web. Models are baked into the image. **Requirements** - The **Nvidia Driver** plugin. Pick your GPU with NVIDIA_VISIBLE_DEVICES (all, or a GPU UUID from the plugin page). - GTX 900-series through RTX 40-series: use the default `:latest` tag. **RTX 50-series (Blackwell):** change the repository to `ghcr.io/remsky/kokoro-fastapi-gpu:latest-cu128`. Upstream recommends pinning a release tag (e.g. `:v0.10.0`; RTX 50-series `:v0.10.0-cu128`) for stable use. No NVIDIA GPU: use `ghcr.io/remsky/kokoro-fastapi-cpu:latest` instead. **Home Assistant** Install the **OpenAI TTS** integration from HACS (https://github.com/sfortis/openai_tts), choose the **Kokoro-FastAPI** preset and set the URL to `http://YOUR-SERVER-IP:8880/v1/audio/speech` (the preset fills in localhost). The voice list is read from the server. Wyoming users can use wyoming_openai instead. Open WebUI, SillyTavern and other OpenAI-compatible clients work with base URL `http://YOUR-SERVER-IP:8880/v1`. **Notes** - The API has no authentication by default. Set API Keys (a JSON list) if the port is reachable beyond your LAN; the built-in web player still loads but sends no key, so it can no longer generate audio. - The container runs as UID 1001. The optional download-links folder must be writable by it: `mkdir -p /mnt/user/appdata/kokoro-tts/temp` then `chown 1001:1001 /mnt/user/appdata/kokoro-tts/temp`. - All variables: https://github.com/remsky/Kokoro-FastAPI/blob/master/docs/configuration.md",
   "paths": [
     {
-      "name": "Temp Files (Audio Output)",
+      "name": "Download Links Folder",
       "host": "/mnt/cache/appdata/kokoro-tts/temp",
       "container": "/app/api/temp_files",
       "mode": "rw",
-      "description": "Directory where generated audio files are saved. MUST be writable by UID 1001.",
+      "description": "Optional. Audio files created with return_download_link. Must be writable by UID 1001 (see Overview).",
       "required": false
     }
   ],
   "ports": [
     {
-      "name": "WebUI Port",
+      "name": "WebUI / API Port",
       "host": "8880",
       "container": "8880",
       "protocol": "tcp",
-      "description": "Port for the FastAPI server.",
+      "description": "Web player at /web, API at /v1, docs at /docs.",
       "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "NVIDIA_VISIBLE_DEVICES",
+      "name": "NVIDIA Visible Devices",
       "key": "NVIDIA_VISIBLE_DEVICES",
       "value": "all",
-      "description": "GPU UUID to pass to the container (or 'all').",
+      "description": "GPU UUID to use (from the Nvidia Driver plugin page) or all.",
       "required": true,
       "mask": false
     },
     {
-      "name": "NVIDIA_DRIVER_CAPABILITIES",
+      "name": "NVIDIA Driver Capabilities",
       "key": "NVIDIA_DRIVER_CAPABILITIES",
-      "value": "all",
-      "description": "Nvidia driver capabilities.",
+      "value": "compute,utility",
+      "description": "Driver features exposed to the container. compute,utility is enough for inference.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Default Voice",
+      "key": "DEFAULT_VOICE",
+      "value": "af_heart",
+      "description": "Voice used when a request names none; also preselected in the web player. Mixes like af_bella+af_sky work.",
       "required": false,
       "mask": false
+    },
+    {
+      "name": "API Keys",
+      "key": "API_KEYS",
+      "value": "[]",
+      "description": "JSON list of accepted keys, e.g. [\"key-one\",\"key-two\"]. [] = no authentication. When set, API and websocket routes need Authorization: Bearer KEY; /health and the docs stay open. Never leave it empty, which stops the server.",
+      "required": false,
+      "mask": true
     },
     {
       "name": "Use GPU",
       "key": "USE_GPU",
       "value": "true",
-      "description": "Explicitly enable GPU usage.",
+      "description": "Use the GPU when one is available.",
       "required": false,
       "mask": false
     },
     {
       "name": "Device Type",
-      "key": "DEVICE",
-      "value": "gpu",
-      "description": "Set inference device (gpu or cpu).",
+      "key": "DEVICE_TYPE",
+      "value": "",
+      "description": "Force the device: cuda or cpu. Leave empty to auto-detect.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Idle Unload (seconds)",
+      "key": "MODEL_AUTO_UNLOAD_TIMEOUT_SECONDS",
+      "value": "0",
+      "description": "Unload the model from VRAM after this many idle seconds; 0 keeps it loaded.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Web Player",
+      "key": "ENABLE_WEB_PLAYER",
+      "value": "true",
+      "description": "Serve the browser UI at /web.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CORS Origins",
+      "key": "CORS_ORIGINS",
+      "value": "[\"*\"]",
+      "description": "JSON list of allowed browser origins. Narrow it if the port is reachable beyond your LAN.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Workers",
+      "key": "WEB_CONCURRENCY",
+      "value": "1",
+      "description": "uvicorn worker processes. Each loads its own model copy into VRAM.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "API_LOG_LEVEL",
+      "value": "INFO",
+      "description": "Log level.",
       "required": false,
       "mask": false
     }

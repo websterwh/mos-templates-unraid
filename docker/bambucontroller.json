@@ -1,0 +1,113 @@
+{
+  "name": "bambu-controller",
+  "repo": "ghcr.io/mrquentin/bambu-controller:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/mrquentin/bambu-controller/pkgs/container/bambu-controller",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user 99:100 --read-only --tmpfs /tmp:size=64m --cap-drop=ALL --security-opt no-new-privileges:true --pids-limit 256 --memory 1g",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/mrquentin/bambu-controller/main/web/public/icon-512.png",
+  "project": "https://github.com/mrquentin/bambu-controller",
+  "description": "Self-hosted web app to monitor and control Bambu Lab 3D printers in LAN Only Mode - no cloud, no account. Live camera (A1/P1 JPEG, X1/H2/P2S RTSPS), print job control, temperatures, fans, lights, motion, AMS, HMS alerts, SD card browser with timelapse player, G-code console, multi-user login and a security audit log. Before the first start: 1. Set APP_SECRET to a long random string (e.g. openssl rand -base64 32). It encrypts the printers' access codes; keep a copy, the database can't be decrypted without it. 2. The container runs as nobody:users (99:100). If the appdata folder already exists with another owner, run: chown -R 99:100 /mnt/user/appdata/bambu-controller On each printer enable LAN Only Mode (and Developer Mode on recent firmware); on X1-series printers also enable LAN Mode Liveview. Then open the web UI, create the first account and add the printers (they are discovered automatically).",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/bambu-controller",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database (accounts, printers, audit log). Must be writable by nobody:users (99:100).",
+      "required": true
+    }
+  ],
+  "ports": [],
+  "variables": [
+    {
+      "name": "APP_SECRET",
+      "key": "APP_SECRET",
+      "value": "",
+      "description": "Required. Encrypts the printers' access codes at rest (16+ characters, e.g. the output of: openssl rand -base64 32). Keep a copy: changing or losing it makes the stored access codes unreadable (re-enter them in each printer's settings).",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Web UI port",
+      "key": "PORT",
+      "value": "8080",
+      "description": "Port the web UI listens on (host networking: change it here if 8080 is already used, then open http://[server]:[port]).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Secure cookies (HTTPS)",
+      "key": "COOKIE_SECURE",
+      "value": "false",
+      "description": "Set to true when the UI is reached over HTTPS through a reverse proxy (SWAG, Nginx Proxy Manager, Traefik...). Enables Secure cookies and HSTS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trust reverse proxy",
+      "key": "TRUST_PROXY",
+      "value": "false",
+      "description": "Set to true behind a reverse proxy so rate limiting and the audit log see the real client IPs.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Session idle timeout (hours)",
+      "key": "SESSION_IDLE_HOURS",
+      "value": "72",
+      "description": "Sign out sessions unused for this long.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Session lifetime (days)",
+      "key": "SESSION_TTL_DAYS",
+      "value": "30",
+      "description": "Maximum session lifetime.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow printers outside the LAN",
+      "key": "ALLOW_PUBLIC_PRINTER_HOSTS",
+      "value": "false",
+      "description": "Printer addresses are restricted to private/LAN ranges. Set to true only if printers are reached through public addresses (e.g. a routed VPN).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Push notification contact",
+      "key": "VAPID_SUBJECT",
+      "value": "",
+      "description": "Contact sent to browser push services with notifications: mailto:you@example.com or an https URL (default: the project URL). Notifications need HTTPS and outbound internet access.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audit log retention (days)",
+      "key": "AUDIT_RETENTION_DAYS",
+      "value": "90",
+      "description": "How long security events are kept (Settings - Security log).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "Container log verbosity.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -4,7 +4,7 @@
   "category": [
     "Media"
   ],
-  "registry": "https://github.com/SolidProgramming/FinTV/pkgs/container/fintv",
+  "registry": "https://ghcr.io/solidprogramming/fintv",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "sh",
@@ -14,14 +14,14 @@
   "web_ui_url": "http://[IP]:[PORT:8098]/health",
   "icon": "https://raw.githubusercontent.com/SolidProgramming/UnraidTemplates/main/icon.png",
   "project": "https://github.com/SolidProgramming/UnraidTemplates",
-  "description": "FinTV erzeugt virtuelle 24/7-Fernsehsender aus der Jellyfin-Mediathek und liefert sie als HLS-Stream. Dieser Container ist der FinTV-Service; er liefert zugleich das Jellyfin-Plugin aus. Einrichtung: 0. Vor dem ersten Start auf dem Unraid-Terminal ausfuehren: mkdir -p /mnt/user/appdata/fintv und chown 99:100 /mnt/user/appdata/fintv. Der Container laeuft als 99:100; sonst legt Docker das Verzeichnis als root an und der Service beendet sich mit \"Applying database migrations failed\" im Log. 1. API-Key setzen (mindestens 32 Zeichen, z. B. mit \"openssl rand -hex 32\" erzeugen) und die Medien-Freigabe unter /media einbinden. Die Pfad-Zuordnung (From = Pfad in Jellyfin, To = Pfad im Container) so einstellen, dass der Service dieselben Dateien findet wie Jellyfin. 2. Container starten und http:// :8098/health pruefen. 3. In Jellyfin unter Dashboard, Plugins, Repositories das Repository http:// :8098/plugin/manifest.json eintragen, FinTV im Katalog installieren und Jellyfin neu starten. Danach auf der Plugin-Seite Service-URL und denselben API-Key eintragen. Hinweis: Das Plugin-Repository ist ohne Anmeldung erreichbar; jeder im LAN, der den Port erreicht, kann das Plugin herunterladen (es enthaelt keine Geheimnisse). NVENC (optional, NVIDIA-GPU): Das Unraid-Plugin \"Nvidia-Driver\" muss installiert sein. Unter \"Extra Parameters\" zusaetzlich --runtime=nvidia eintragen (zu --user 99:100 hinzufuegen), die Variable FinTV__Streaming__Encoder auf h264_nvenc setzen und die Variablen NVIDIA_VISIBLE_DEVICES (GPU-UUID oder all) und NVIDIA_DRIVER_CAPABILITIES=compute,video,utility hinzufuegen. Beim Start prueft der Service den Encoder; ist er nicht nutzbar, beendet er sich mit einer Fehlermeldung im Log.",
+  "description": "FinTV creates virtual 24/7 TV channels from the Jellyfin media library and delivers them as an HLS stream. This container is the FinTV service; it also serves the Jellyfin plugin. Setup: 0. Before the first start, run these commands in the Unraid terminal: mkdir -p /mnt/user/appdata/fintv and chown 99:100 /mnt/user/appdata/fintv. The container runs as 99:100; otherwise Docker creates the directory as root and the service stops with \"Applying database migrations failed\" in the log. 1. Set the API key (at least 32 characters; generate one with \"openssl rand -hex 32\", for example) and mount the media share under /media. Set the path mapping (From = path in Jellyfin, To = path in the container) so that the service finds the same files as Jellyfin. 2. Start the container and check http:// :8098/health. 3. In Jellyfin, go to Dashboard, Plugins, Repositories, add the repository http:// :8098/plugin/manifest.json, install FinTV from the catalog and restart Jellyfin. Then enter the service URL and the same API key on the plugin page. Note: The plugin repository is reachable without a login; anyone on the LAN who can reach the port can download the plugin (it contains no secrets). NVENC (optional, NVIDIA GPU): The Unraid plugin \"Nvidia-Driver\" must be installed. Add --runtime=nvidia under \"Extra Parameters\" (in addition to --user 99:100), set the variable FinTV__Streaming__Encoder to h264_nvenc and add the variables NVIDIA_VISIBLE_DEVICES (GPU UUID or all) and NVIDIA_DRIVER_CAPABILITIES=compute,video,utility. The service checks the encoder at startup; if it cannot be used, it stops with an error message in the log.",
   "paths": [
     {
       "name": "Config",
       "host": "/mnt/cache/appdata/fintv",
       "container": "/config",
       "mode": "rw",
-      "description": "Datenverzeichnis (Datenbank, Vorschaubilder, Segmente). Muss 99:100 gehoeren.",
+      "description": "Data directory (database, thumbnails, segments). Must be owned by 99:100.",
       "required": true
     },
     {
@@ -29,7 +29,7 @@
       "host": "/mnt/cache/media",
       "container": "/media",
       "mode": "ro",
-      "description": "Medien-Freigabe, nur lesend.",
+      "description": "Media share, read-only.",
       "required": true
     }
   ],
@@ -39,33 +39,33 @@
       "host": "8098",
       "container": "8098",
       "protocol": "tcp",
-      "description": "Port des FinTV-Service (HTTP).",
+      "description": "Port of the FinTV service (HTTP).",
       "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "API-Key",
+      "name": "API key",
       "key": "FinTV__ApiKey",
       "value": "",
-      "description": "Gemeinsamer Schluessel mit dem Plugin, mindestens 32 Zeichen.",
+      "description": "Shared key with the plugin, at least 32 characters.",
       "required": true,
       "mask": true
     },
     {
-      "name": "Pfad-Mapping von (Jellyfin)",
+      "name": "Path mapping from (Jellyfin)",
       "key": "FinTV__PathMappings__0__From",
       "value": "/media",
-      "description": "Pfad, unter dem Jellyfin die Medien sieht.",
+      "description": "Path under which Jellyfin sees the media.",
       "required": false,
       "mask": false
     },
     {
-      "name": "Pfad-Mapping nach (Container)",
+      "name": "Path mapping to (container)",
       "key": "FinTV__PathMappings__0__To",
       "value": "/media",
-      "description": "Pfad, unter dem der Service die Medien sieht.",
+      "description": "Path under which the service sees the media.",
       "required": false,
       "mask": false
     },
@@ -73,23 +73,23 @@
       "name": "Encoder",
       "key": "FinTV__Streaming__Encoder",
       "value": "libx264",
-      "description": "libx264 (CPU) oder h264_nvenc (NVIDIA-GPU, siehe Beschreibung).",
+      "description": "libx264 (CPU) or h264_nvenc (NVIDIA GPU, see the description).",
       "required": false,
       "mask": false
     },
     {
-      "name": "Bevorzugte Sprache",
+      "name": "Preferred language",
       "key": "FinTV__Streaming__PreferredLanguage",
       "value": "ger",
-      "description": "Bevorzugte Audio- und Untertitelsprache (ISO 639-2).",
+      "description": "Preferred audio and subtitle language (ISO 639-2).",
       "required": false,
       "mask": false
     },
     {
-      "name": "Max. gleichzeitige Streams",
+      "name": "Max. concurrent streams",
       "key": "FinTV__Streaming__MaxConcurrentStreams",
       "value": "3",
-      "description": "Hoechstzahl gleichzeitig laufender Streams.",
+      "description": "Maximum number of streams running at the same time.",
       "required": false,
       "mask": false
     }

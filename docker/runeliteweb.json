@@ -1,0 +1,132 @@
+{
+  "name": "runelite-web",
+  "repo": "ghcr.io/grantm28/runelite-web:latest",
+  "category": [
+    "Game Server"
+  ],
+  "registry": "https://github.com/GrantM28/runelite-web/pkgs/container/runelite-web",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--security-opt seccomp=unconfined --shm-size=1g",
+  "post_parameters": null,
+  "web_ui_url": "https://[IP]:[PORT:3001]/",
+  "icon": "https://raw.githubusercontent.com/GrantM28/runelite-web/main/assets/icon.png",
+  "project": "https://github.com/GrantM28/runelite-web",
+  "description": "Play Old School RuneScape with RuneLite from any web browser. The game runs on your server and is streamed to your browser, with nothing to install on the device you play from. Log in with your Jagex Account through the bundled open-source Bolt launcher. Set a web password, and don't expose the port to the internet without a VPN or an authenticating proxy: whoever opens the page controls your account.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/runelite-web",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Bolt login, RuneLite settings and plugins, and logs",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI (HTTPS)",
+      "host": "38443",
+      "container": "3001",
+      "protocol": "tcp",
+      "description": "Port you open in your browser (self-signed HTTPS). Change it if 38443 is taken.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "WebUI (HTTP, reverse proxy only)",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "Optional plain-HTTP port for a reverse proxy or Cloudflare Tunnel that handles TLS. Leave empty if unused.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Web username",
+      "key": "CUSTOM_USER",
+      "value": "runelite",
+      "description": "Username for the web page",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Web password",
+      "key": "PASSWORD",
+      "value": "",
+      "description": "Password for the web page. Required: without it, anyone who can reach the page can play your account.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Launch mode",
+      "key": "LAUNCH_MODE",
+      "value": "bolt",
+      "description": "bolt = Jagex Account login via Bolt. runelite = start RuneLite directly (legacy accounts or credentials.properties).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Stream frame rate",
+      "key": "SELKIES_FRAMERATE",
+      "value": "30,8-60",
+      "description": "Initial fps, then the allowed range. Lower = less CPU. Use 60,8-60 on fast CPUs.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "TZ",
+      "key": "TZ",
+      "value": "Etc/UTC",
+      "description": "Time zone, e.g. America/Chicago",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Use GPU for Bolt",
+      "key": "BOLT_GPU",
+      "value": "false",
+      "description": "Only set true if you pass a working GPU (/dev/dri) into the container.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Bolt extra args",
+      "key": "BOLT_ARGS",
+      "value": "",
+      "description": "Extra command-line flags for Bolt",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "RuneLite Java options",
+      "key": "RUNELITE_JAVA_OPTS",
+      "value": "",
+      "description": "Extra JVM flags for direct RuneLite launches",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

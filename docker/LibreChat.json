@@ -4,24 +4,40 @@
   "category": [
     "Productivity"
   ],
-  "registry": "https://github.com/danny-avila/LibreChat",
+  "registry": "https://github.com/users/danny-avila/packages/container/package/librechat",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "sh",
   "privileged": false,
-  "extra_parameters": null,
+  "extra_parameters": "--add-host=host.docker.internal:host-gateway",
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:3080]/",
-  "icon": "https://raw.githubusercontent.com/danny-avila/LibreChat/main/client/public/assets/logo.png",
-  "project": "https://github.com/danny-avila/LibreChat",
-  "description": "LibreChat: Enhanced ChatGPT Clone. Features: Agents, Anthropic, AWS, OpenAI, Azure, Gemini, AI model switching, message search, langchain, DALL-E-3, Multi-User Auth, and more. PREREQUISITES: 1. You must have a MongoDB container running (e.g., the official mongo docker). 2. You must generate random hex strings for the CREDS_KEY, CREDS_IV, and JWT_SECRET below, or logins will fail. CONFIGURATION: - This template uses Environment Variables for config. - The 'librechat.yaml' file is optional and not mapped by default to prevent boot errors. If you need advanced configuration (custom endpoints), create the file on your server first, then add a Host Path mapping manually: /mnt/user/appdata/librechat/librechat.yaml -> /app/librechat.yaml",
+  "icon": "https://raw.githubusercontent.com/ds-sebastian/unraid-templates/main/icons/LibreChat.png",
+  "project": "https://www.librechat.ai",
+  "description": "LibreChat is an open-source, self-hosted ChatGPT-style interface for many AI providers: OpenAI, Anthropic, Google, Azure, AWS Bedrock, OpenRouter, Ollama and any OpenAI-compatible API. It supports agents, MCP servers, artifacts, code interpreter, file chat (RAG), web search, presets, conversation search, and multi-user login (email, OpenID/OAuth, LDAP). **Before you install** 1. Run a MongoDB container (e.g. the official mongo image) and note its address. MongoDB 5+ needs a CPU with AVX; on older CPUs use mongo:4.4.18. 2. Generate the four secrets below at https://www.librechat.ai/toolkit/creds_generator or with `openssl rand -hex 32` (CREDS_KEY, JWT secrets) and `openssl rand -hex 16` (CREDS_IV). Logins fail without them, and changing CREDS_KEY/CREDS_IV later makes saved user API keys unreadable. **Setup** 1. Set Client Domain and Server Domain to the exact URL you open LibreChat on (e.g. `http://192.168.1.10:3080` or `https://chat.example.com`). 2. Start the container and register. The first account is the admin. Then set Allow Registration to false if this is a private instance. 3. Provider keys set to `user_provided` let each user enter their own key in the UI. Put a real key in to share one key with everyone. **Optional extras** - Conversation search: run a Meilisearch container (getmeili/meilisearch), set Search to true and fill in its host and master key. - File chat (RAG): run the LibreChat RAG API (registry.librechat.ai/librechat-ai/librechat-rag-api-dev-lite) with a pgvector database and set RAG API URL. - Custom endpoints, MCP servers, model lists and interface settings live in `librechat.yaml`. Create the file in your appdata folder first (for example `/mnt/user/appdata/librechat/data/librechat.yaml`), then set Config Path to `/app/data/librechat.yaml`. Mapping a file that does not exist yet makes Docker create a folder and the app fails to start. - Every other setting from the upstream .env file can be added with \"Add another Path, Port, Variable\". `host.docker.internal` points to your Unraid server (as in the upstream compose file), so a local Ollama can be reached at `http://host.docker.internal:11434`. Docs: https://www.librechat.ai/docs",
   "paths": [
     {
-      "name": "Image Storage",
+      "name": "Images",
       "host": "/mnt/cache/appdata/librechat/images",
       "container": "/app/client/public/images",
       "mode": "rw",
-      "description": "Persist uploaded images and avatars.",
+      "description": "Generated images and avatars.",
+      "required": true
+    },
+    {
+      "name": "Uploads",
+      "host": "/mnt/cache/appdata/librechat/uploads",
+      "container": "/app/uploads",
+      "mode": "rw",
+      "description": "Files users upload to chats and agents.",
+      "required": true
+    },
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/librechat/data",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "App data and temporary credentials. A good place for librechat.yaml (see Config Path).",
       "required": true
     },
     {
@@ -29,7 +45,15 @@
       "host": "/mnt/cache/appdata/librechat/logs",
       "container": "/app/logs",
       "mode": "rw",
-      "description": "Container logs.",
+      "description": "Error and debug log files.",
+      "required": false
+    },
+    {
+      "name": "Skills",
+      "host": "/mnt/cache/appdata/librechat/skill",
+      "container": "/app/skill",
+      "mode": "rw",
+      "description": "Agent skills folder (mounted the same way in the upstream docker-compose.yml).",
       "required": false
     }
   ],
@@ -39,7 +63,7 @@
       "host": "3080",
       "container": "3080",
       "protocol": "tcp",
-      "description": "The port to access the LibreChat interface.",
+      "description": "LibreChat web interface.",
       "required": true,
       "mask": false
     }
@@ -49,47 +73,47 @@
       "name": "Host Binding",
       "key": "HOST",
       "value": "0.0.0.0",
-      "description": "Required for Docker networking.",
+      "description": "Listen address. Keep 0.0.0.0 in Docker.",
       "required": true,
       "mask": false
     },
     {
       "name": "Client Domain",
       "key": "DOMAIN_CLIENT",
-      "value": "http://[IP]:[PORT:3080]",
-      "description": "The URL used to access the app. MUST include http:// or https://.",
+      "value": "http://192.168.1.10:3080",
+      "description": "Required. The full URL you open LibreChat on, including http:// or https://. Replace the example IP.",
       "required": true,
       "mask": false
     },
     {
       "name": "Server Domain",
       "key": "DOMAIN_SERVER",
-      "value": "http://[IP]:[PORT:3080]",
-      "description": "Usually the same as Client Domain.",
+      "value": "http://192.168.1.10:3080",
+      "description": "Required. Usually the same as Client Domain.",
       "required": true,
       "mask": false
     },
     {
       "name": "MongoDB URI",
       "key": "MONGO_URI",
-      "value": "",
-      "description": "Required. Format: mongodb:// :27017/LibreChat",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Crypto Key",
-      "key": "CREDS_KEY",
-      "value": "",
-      "description": "Required. 64-character hex string. Run 'openssl rand -hex 32' to generate.",
+      "value": "mongodb://192.168.1.10:27017/LibreChat",
+      "description": "Required. MongoDB connection string, e.g. mongodb://192.168.1.10:27017/LibreChat (add user:password@ if auth is enabled).",
       "required": true,
       "mask": true
     },
     {
-      "name": "Crypto IV",
+      "name": "Credentials Key",
+      "key": "CREDS_KEY",
+      "value": "",
+      "description": "Required. 64 hex characters (openssl rand -hex 32). Encrypts stored user API keys; do not change later.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Credentials IV",
       "key": "CREDS_IV",
       "value": "",
-      "description": "Required. 32-character hex string. Run 'openssl rand -hex 16' to generate.",
+      "description": "Required. 32 hex characters (openssl rand -hex 16).",
       "required": true,
       "mask": true
     },
@@ -97,7 +121,7 @@
       "name": "JWT Secret",
       "key": "JWT_SECRET",
       "value": "",
-      "description": "Required. Long random string for signing tokens.",
+      "description": "Required. 64 hex characters (openssl rand -hex 32).",
       "required": true,
       "mask": true
     },
@@ -105,55 +129,319 @@
       "name": "JWT Refresh Secret",
       "key": "JWT_REFRESH_SECRET",
       "value": "",
-      "description": "Required. Long random string for refresh tokens.",
+      "description": "Required. 64 hex characters (openssl rand -hex 32), different from JWT Secret.",
       "required": true,
       "mask": true
+    },
+    {
+      "name": "Allow Registration",
+      "key": "ALLOW_REGISTRATION",
+      "value": "true",
+      "description": "Allow new users to sign up. Register your admin account, then set this to false for a private instance.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Email Login",
+      "key": "ALLOW_EMAIL_LOGIN",
+      "value": "true",
+      "description": "Allow email and password login. Set to false when you only use SSO.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Social Login",
+      "key": "ALLOW_SOCIAL_LOGIN",
+      "value": "false",
+      "description": "Enable OpenID/OAuth login buttons.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Social Registration",
+      "key": "ALLOW_SOCIAL_REGISTRATION",
+      "value": "false",
+      "description": "Create accounts automatically on first OpenID/OAuth login.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Password Reset",
+      "key": "ALLOW_PASSWORD_RESET",
+      "value": "false",
+      "description": "Enable password reset. Needs the email settings below.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Allow Unverified Email Login",
+      "key": "ALLOW_UNVERIFIED_EMAIL_LOGIN",
+      "value": "true",
+      "description": "Allow login before the email address is verified. Keep true unless email is configured.",
+      "required": false,
+      "mask": false
     },
     {
       "name": "OpenAI API Key",
       "key": "OPENAI_API_KEY",
       "value": "user_provided",
-      "description": "Optional. If set to 'user_provided', users can enter their own key in the UI.",
+      "description": "A shared key, user_provided (each user enters their own), or empty to hide the endpoint.",
       "required": false,
       "mask": true
     },
     {
-      "name": "Install MeiliSearch",
+      "name": "Anthropic API Key",
+      "key": "ANTHROPIC_API_KEY",
+      "value": "user_provided",
+      "description": "A shared key, user_provided, or empty to hide the endpoint.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Google API Key",
+      "key": "GOOGLE_KEY",
+      "value": "user_provided",
+      "description": "Gemini API key, user_provided, or empty to hide the endpoint.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Assistants API Key",
+      "key": "ASSISTANTS_API_KEY",
+      "value": "",
+      "description": "OpenAI Assistants endpoint key, user_provided, or empty to hide it.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenRouter API Key",
+      "key": "OPENROUTER_KEY",
+      "value": "",
+      "description": "Used by an OpenRouter custom endpoint in librechat.yaml.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Enabled Endpoints",
+      "key": "ENDPOINTS",
+      "value": "",
+      "description": "Optional comma-separated list and order of endpoints, e.g. openAI,anthropic,google,agents,custom. Empty shows every configured endpoint.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Config Path",
+      "key": "CONFIG_PATH",
+      "value": "",
+      "description": "Path or URL of librechat.yaml, e.g. /app/data/librechat.yaml after you create it in the Data folder. Empty uses /app/librechat.yaml (not present in the image).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Search (Meilisearch)",
       "key": "SEARCH",
       "value": "false",
-      "description": "Set to 'true' only if you have a separate MeiliSearch container running for chat history search.",
+      "description": "Enable conversation search. Needs a Meilisearch container.",
       "required": false,
       "mask": false
     },
     {
-      "name": "MeiliSearch Host",
+      "name": "Meilisearch Host",
       "key": "MEILI_HOST",
       "value": "",
-      "description": "http:// :7700",
+      "description": "e.g. http://192.168.1.10:7700",
       "required": false,
       "mask": false
     },
     {
-      "name": "MeiliSearch Key",
+      "name": "Meilisearch Master Key",
       "key": "MEILI_MASTER_KEY",
       "value": "",
-      "description": "The master key from your MeiliSearch container.",
+      "description": "The MEILI_MASTER_KEY of your Meilisearch container.",
       "required": false,
       "mask": true
     },
     {
-      "name": "UID",
-      "key": "UID",
-      "value": "500",
-      "description": "Unraid Default User ID",
+      "name": "Meilisearch No Analytics",
+      "key": "MEILI_NO_ANALYTICS",
+      "value": "true",
+      "description": "Disable Meilisearch telemetry.",
       "required": false,
       "mask": false
     },
     {
-      "name": "GID",
-      "key": "GID",
-      "value": "500",
-      "description": "Unraid Default Group ID",
+      "name": "RAG API URL",
+      "key": "RAG_API_URL",
+      "value": "",
+      "description": "URL of the LibreChat RAG API for file chat, e.g. http://192.168.1.10:8000",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Issuer",
+      "key": "OPENID_ISSUER",
+      "value": "",
+      "description": "SSO: issuer URL of your OpenID Connect provider (Authentik, Authelia, Kanidm, Keycloak...). Also set Allow Social Login to true.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Client ID",
+      "key": "OPENID_CLIENT_ID",
+      "value": "",
+      "description": "SSO client ID.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Client Secret",
+      "key": "OPENID_CLIENT_SECRET",
+      "value": "",
+      "description": "SSO client secret.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenID Session Secret",
+      "key": "OPENID_SESSION_SECRET",
+      "value": "",
+      "description": "Random string for the SSO session (openssl rand -hex 32).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenID Scope",
+      "key": "OPENID_SCOPE",
+      "value": "openid profile email",
+      "description": "Scopes requested from the provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Callback URL",
+      "key": "OPENID_CALLBACK_URL",
+      "value": "/oauth/openid/callback",
+      "description": "Callback path. Register DOMAIN_SERVER + this path as the redirect URI at your provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Button Label",
+      "key": "OPENID_BUTTON_LABEL",
+      "value": "",
+      "description": "Text on the SSO login button.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "OpenID Auto Redirect",
+      "key": "OPENID_AUTO_REDIRECT",
+      "value": "false",
+      "description": "Skip the login page and go straight to the SSO provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email Host",
+      "key": "EMAIL_HOST",
+      "value": "",
+      "description": "SMTP server for password reset and verification emails.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email Port",
+      "key": "EMAIL_PORT",
+      "value": "25",
+      "description": "SMTP port, e.g. 587 or 465.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email Encryption",
+      "key": "EMAIL_ENCRYPTION",
+      "value": "",
+      "description": "Empty, starttls or tls.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email Username",
+      "key": "EMAIL_USERNAME",
+      "value": "",
+      "description": "SMTP username.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email Password",
+      "key": "EMAIL_PASSWORD",
+      "value": "",
+      "description": "SMTP password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Email From",
+      "key": "EMAIL_FROM",
+      "value": "",
+      "description": "Sender address, e.g. noreply@example.com",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Email From Name",
+      "key": "EMAIL_FROM_NAME",
+      "value": "LibreChat",
+      "description": "Sender name.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trust Proxy",
+      "key": "TRUST_PROXY",
+      "value": "1",
+      "description": "Number of reverse proxies in front of LibreChat (for correct client IPs and rate limits).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "No Index",
+      "key": "NO_INDEX",
+      "value": "true",
+      "description": "Ask search engines not to index the site.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "App Title",
+      "key": "APP_TITLE",
+      "value": "LibreChat",
+      "description": "Name shown in the browser tab and UI.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Debug Logging",
+      "key": "DEBUG_LOGGING",
+      "value": "false",
+      "description": "Write debug log files to the Logs folder.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Console JSON",
+      "key": "CONSOLE_JSON",
+      "value": "false",
+      "description": "Log to the console as JSON.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Temp Credentials Path",
+      "key": "LIBRECHAT_TEMP_CREDENTIALS_PATH",
+      "value": "/app/data/.env.temp",
+      "description": "Where LibreChat keeps temporary credentials (same as the upstream compose file).",
       "required": false,
       "mask": false
     }

@@ -1,0 +1,59 @@
+{
+  "name": "OpenViking",
+  "repo": "ghcr.io/volcengine/openviking:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/volcengine/OpenViking/pkgs/container/openviking",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:1933]/studio/",
+  "icon": "https://raw.githubusercontent.com/williamkunz/unraid-templates/main/images/openviking.png",
+  "project": "https://github.com/volcengine/OpenViking",
+  "description": "OpenViking is a context database for AI agents: one filesystem for what an agent knows (documents and code you import, memories from its conversations, and skills), with search over it. Agents reach it over an HTTP API, an MCP server, the ov command line, or Python, TypeScript and Go SDKs. It includes a web interface, OpenViking Studio, for browsing and searching that content. Requirements: an account with a model provider that offers an embedding model and a vision-language model (VLM): OpenAI, Volcengine, Kimi, GLM and others, or Ollama for local models. No GPU is needed in this container. First start: the container waits for its settings file, ov.conf. Until it exists, every request returns a message saying so. Open the container's Console from the Docker tab and run: openviking-server init In the wizard: - Choose your provider and models for the embedding model and the VLM. - At \"Bind server host to\", choose Remote (0.0.0.0). The container listens on all addresses, and OpenViking will not start that way without a root API key. - Keep the port at 1933; change the host port in this template instead. - At \"Root API key\", choose Generate one for me and save the key it shows. It is also stored in ov.conf. OpenViking starts on its own once the wizard saves ov.conf. Watch the log. Ollama in another container: the wizard writes http://localhost:11434 for Ollama, which inside this container points to the container itself. After the wizard, edit ov.conf in the AppData folder, change each localhost:11434 to your server's IP (http://192.168.1.10:11434), and restart the container. Studio: open the WebUI, choose Open source, and enter http://SERVER-IP:1933. Enter the root API key as the Root/Admin key, create an account and user on the Users page, and use that user's key to connect. Agents and the ov command line use user keys too; the root key is for administration. VikingBot: the bundled chat agent is off in this template. To use it, put a user key in bot.ov_server.api_key in ov.conf, set VikingBot to 1 and restart. See the VikingBot guide in OpenViking's documentation. Changing settings: run openviking-server init again in the Console (Enter keeps a current value), or edit ov.conf, then restart the container. Your data stays in the data folder under AppData. Do not open port 1933 to the internet without reading OpenViking's public access guide first. Template and Unraid problems: the Support link. OpenViking itself: the Project link.",
+  "paths": [
+    {
+      "name": "AppData",
+      "host": "/mnt/cache/appdata/openviking",
+      "container": "/app/.openviking",
+      "mode": "rw",
+      "description": "Holds ov.conf (settings, model keys and the root API key), ovcli.conf, and all of OpenViking's data in the data folder: imported resources, memories and the vector index.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI / API port",
+      "host": "1933",
+      "container": "1933",
+      "protocol": "tcp",
+      "description": "The API (/api/v1), the MCP server (/mcp) and Studio (/studio/). Keep the port in ov.conf at 1933; change the host port here instead.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "VikingBot",
+      "key": "OPENVIKING_WITH_BOT",
+      "value": "0",
+      "description": "1 also starts VikingBot, the bundled chat agent. It needs a user key in bot.ov_server.api_key in ov.conf first (see the Overview).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Public base URL",
+      "key": "OPENVIKING_PUBLIC_BASE_URL",
+      "value": "",
+      "description": "Only when OpenViking is reached through a reverse proxy over HTTPS (for OAuth or MCP clients on the internet): the public address, such as https://ov.example.com. Leave empty otherwise.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

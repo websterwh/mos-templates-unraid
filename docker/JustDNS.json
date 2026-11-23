@@ -1,0 +1,121 @@
+{
+  "name": "JustDNS",
+  "repo": "ghcr.io/bonderaustriaat/justdns:latest",
+  "category": [
+    "Network"
+  ],
+  "registry": "https://ghcr.io/bonderaustriaat/justdns",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/bonderaustriaAT/unraid-templates/main/icon.svg",
+  "project": "https://github.com/bonderaustriaAT/JustDNS",
+  "description": "JustDNS is a self-hosted filtering DNS resolver for your whole network. It blocks ads, trackers and malware, and its privacy dashboard shows which companies your devices contact, with a per-device breakdown and a world map of where answers resolve. It ships encrypted upstreams (DNS-over-TLS) by default, per-device and per-group policies, DNSSEC validation, user accounts with roles and TOTP, and optional multi-node high availability. Point your router's or devices' DNS at this server's IP, then open the dashboard on port 8080 and finish setup in the first-run wizard. Notes for Unraid: - The /keys volume holds the at-rest encryption key. Back it up separately from /data; losing it makes the sealed account and config files unreadable. - Ports 80 and 443 are only needed for the optional custom block page and clash with Unraid's own web UI. They are off by default here; map them to free host ports (or give the container its own IP) only if you enable the block page. - Ports 853 and 8443 are only needed if you let clients talk to JustDNS over encrypted DNS (DoT/DoH). - On Unraid, update JustDNS from the Docker tab. The upstream project's one-click in-app updater is not used in this template.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/justdns",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent data: query log, lists, devices, settings.",
+      "required": true
+    },
+    {
+      "name": "Keys",
+      "host": "/mnt/cache/appdata/justdns-keys",
+      "container": "/keys",
+      "mode": "rw",
+      "description": "At-rest encryption key, kept separate from Data on purpose. Back this up.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "HTTP port for the JustDNS dashboard.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "DNS (UDP)",
+      "host": "53",
+      "container": "53",
+      "protocol": "udp",
+      "description": "DNS service, UDP. Point your clients here.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "DNS (TCP)",
+      "host": "53",
+      "container": "53",
+      "protocol": "tcp",
+      "description": "DNS service, TCP.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "DNS-over-TLS (DoT)",
+      "host": "853",
+      "container": "853",
+      "protocol": "tcp",
+      "description": "Optional: encrypted client DNS over TLS. Enable in the dashboard first.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DNS-over-HTTPS (DoH)",
+      "host": "8443",
+      "container": "8443",
+      "protocol": "tcp",
+      "description": "Optional: encrypted client DNS over HTTPS. Enable in the dashboard first.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Block page (HTTP)",
+      "host": "80",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Optional: custom block page over HTTP. Clashes with Unraid's web UI on port 80; map to a free host port or give the container its own IP.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Block page (HTTPS)",
+      "host": "443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "Optional: custom block page over HTTPS. Clashes with Unraid's web UI on port 443; map to a free host port or give the container its own IP.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "DNSSEC",
+      "key": "JUSTDNS_DNSSEC",
+      "value": "true",
+      "description": "Validate DNSSEC on upstream answers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Metrics token (Prometheus)",
+      "key": "JUSTDNS_METRICS_TOKEN",
+      "value": "",
+      "description": "Optional: set a token to enable the GET /metrics endpoint. Leave blank to keep it off.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

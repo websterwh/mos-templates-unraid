@@ -14,14 +14,14 @@
   "web_ui_url": "http://[IP]:[PORT:8000]",
   "icon": "https://raw.githubusercontent.com/helmerzNL/unraid-community-apps/main/icons/mealieshopper.png",
   "project": "https://github.com/helmerzNL/MealieShopper",
-  "description": "English: MealieShopper turns your week menu from Mealie into a basket at Albert Heijn, Picnic, Jumbo or Crisp, and shows the offers of Lidl and Aldi too (without an account). Everything below is optional: on the first start the app guides you through security and the links with Mealie and your supermarkets. Use a reverse proxy with https for access from outside; do not expose the port directly to the internet. Nederlands: MealieShopper zet je weekmenu uit Mealie om in een boodschappenmandje bij Albert Heijn, Picnic, Jumbo of Crisp, en toont ook de aanbiedingen van Lidl en Aldi (zonder account). Alles hieronder is optioneel: bij de eerste start loopt de app je door de beveiliging en de koppelingen met Mealie en je supermarkten. Gebruik een reverse proxy met https om van buitenaf erbij te kunnen; zet de poort niet rechtstreeks op internet.",
+  "description": "English: MealieShopper turns your week menu from Mealie into a basket at Albert Heijn, Picnic, Jumbo or Crisp, and shows the offers of Lidl and Aldi too (without an account). Everything below is optional: on the first start the app guides you through security and the links with Mealie and your supermarkets. Put the app data on the cache pool or on an array disk, not on /mnt/user: the database is SQLite and does not belong on that FUSE share. Use a reverse proxy with https for access from outside; do not expose the port directly to the internet. Nederlands: MealieShopper zet je weekmenu uit Mealie om in een boodschappenmandje bij Albert Heijn, Picnic, Jumbo of Crisp, en toont ook de aanbiedingen van Lidl en Aldi (zonder account). Alles hieronder is optioneel: bij de eerste start loopt de app je door de beveiliging en de koppelingen met Mealie en je supermarkten. Zet de data-map op de cachepool of op een schijf van de array, niet op /mnt/user: de database is SQLite en hoort niet op die FUSE-share. Gebruik een reverse proxy met https om van buitenaf erbij te kunnen; zet de poort niet rechtstreeks op internet.",
   "paths": [
     {
       "name": "App data",
       "host": "/mnt/cache/appdata/mealieshopper",
       "container": "/data",
       "mode": "rw",
-      "description": "Database and secret.key. Include the whole folder in your backups. / Database en secret.key. Neem de hele map mee in je back-ups.",
+      "description": "The SQLite database and secret.key. Use the cache pool or an array disk (/mnt/cache/... or /mnt/diskN/...), NOT /mnt/user/...: SQLite can lose data on that FUSE share. Back up the whole folder while the app is stopped. / De SQLite-database en secret.key. Gebruik de cachepool of een array-schijf, NIET /mnt/user.",
       "required": true
     }
   ],
@@ -134,6 +134,46 @@
       "mask": false
     },
     {
+      "name": "AH price index",
+      "key": "MEALIESHOPPER_PRICE_INDEX",
+      "value": "true",
+      "description": "The daily task fetches the regular weekly price from ahprijsindex.nl for the Albert Heijn products you bought, one product every ten seconds, so their offers are judged against a fresh price. false switches it off. / De dagelijkse taak haalt de gewone weekprijs op bij ahprijsindex.nl voor de AH-producten die je kocht; false zet dit uit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Fetch product photos ahead",
+      "key": "MEALIESHOPPER_IMAGE_PREFETCH",
+      "value": "true",
+      "description": "The nightly task and every order sync put the stores' product photos in the images folder of the app data ahead of time. false switches that off; a photo you open is still fetched and kept. / Haal productfoto's alvast op in de map images; false zet dat uit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Recipes from the offers",
+      "key": "MEALIESHOPPER_OFFERS_RECIPES",
+      "value": "false",
+      "description": "true shows the Recipes subtab under Offers (recipe suggestions from the offers). Off by default: the matches between ingredients and products are not good enough yet. / true toont het subtabblad Recepten onder Aanbiedingen; standaard uit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SQLite WAL",
+      "key": "MEALIESHOPPER_SQLITE_WAL",
+      "value": "true",
+      "description": "The database runs in WAL (reading and writing side by side, since 4.26.0). Keep it on with the app data on the cache pool or an array disk; false only when the data folder is on a network share. / De database draait in WAL; alleen false als de data-map op een netwerkschijf staat.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SQLite mmap (MB)",
+      "key": "MEALIESHOPPER_SQLITE_MMAP_MB",
+      "value": "1024",
+      "description": "How many megabytes of the database SQLite reads through mmap instead of one read per page (from version 4.32.0). Helps most on ZFS; the memory counts as page cache. 0 switches it off. / Hoeveel MB van de database SQLite via mmap leest (vanaf 4.32.0); 0 zet het uit.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "MCP server for AI assistants",
       "key": "MEALIESHOPPER_MCP",
       "value": "true",
@@ -158,10 +198,50 @@
       "mask": false
     },
     {
+      "name": "Audit log: requests and answers",
+      "key": "MEALIESHOPPER_AUDIT_BODIES",
+      "value": "true",
+      "description": "Store the requests and answers themselves in the audit log. false stores only who, what, when and the outcome. / Bewaar de verzoeken en antwoorden zelf; false bewaart alleen wie, wat, wanneer en de uitkomst.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audit log: characters per entry",
+      "key": "MEALIESHOPPER_AUDIT_BODY_CHARS",
+      "value": "4000",
+      "description": "How many characters of each request and answer the audit log keeps; longer texts are cut. / Hoeveel tekens per verzoek of antwoord het auditlogboek bewaart.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "Audit log retention (days)",
       "key": "MEALIESHOPPER_AUDIT_RETENTION_DAYS",
       "value": "30",
       "description": "After how many days entries are deleted; 0 never deletes. / Na hoeveel dagen regels worden gewist; 0 = nooit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Stay logged in (days)",
+      "key": "MEALIESHOPPER_SESSION_DAYS",
+      "value": "90",
+      "description": "How many days you stay logged in. Every use after a day extends the session by this much. / Hoeveel dagen je ingelogd blijft; elk gebruik na een dag verlengt de sessie.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Telemetry",
+      "key": "MEALIESHOPPER_TELEMETRY",
+      "value": "false",
+      "description": "true measures where each request spends its time: a Server-Timing header, a log line per slow request or stall, and /api/telemetry for the administrator. Off by default. / true meet waar een aanvraag zijn tijd laat; standaard uit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Telemetry: slow from (ms)",
+      "key": "MEALIESHOPPER_TELEMETRY_SLOW_MS",
+      "value": "500",
+      "description": "From how many milliseconds a request is logged as slow, with Telemetry on; 0 logs every request. / Vanaf hoeveel milliseconden een aanvraag traag is; 0 logt elke aanvraag.",
       "required": false,
       "mask": false
     },

@@ -1,0 +1,91 @@
+{
+  "name": "pellu-home",
+  "repo": "ghcr.io/yonikrispil/pellu-home:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/yonikrispil/pellu-home/pkgs/container/pellu-home",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8484]/admin",
+  "icon": "https://raw.githubusercontent.com/yonikrispil/pellu-home/main/icon.png",
+  "project": "https://pellu.co/home-server/linux",
+  "description": "Pellu Home Server shares the videos (and their subtitles) in the folders you choose with the Pellu apps on your phones, tablets and TV at home. Files play as they are: nothing is transcoded, and nothing is uploaded. Choose the WebUI's password here, then open the WebUI (http://your-server:8484/admin) and sign in with it. (Left empty, the WebUI asks for the setup code from the container's log, a line like \"enter the setup code ABCD-EFGH\", and then for a password.) Then pick your folders from /media and link the server to your free Pellu account. Host networking lets the Pellu apps find the server by themselves (Bonjour) and puts its real address in your account. Media is mounted read-only.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/pellu-home",
+      "container": "/config",
+      "mode": "rw",
+      "description": "The server's settings, kept between updates.",
+      "required": true
+    },
+    {
+      "name": "Media",
+      "host": "",
+      "container": "/media/Media",
+      "mode": "ro",
+      "description": "A media share, such as /mnt/user/media. More folders: add a path for each, inside /media (for example /media/Shows), read-only.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8484",
+      "container": "8484",
+      "protocol": "tcp",
+      "description": "The settings page and the Pellu apps. Used only on a bridge network; with host networking the server listens on 8484.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "WebUI password",
+      "key": "PELLU_ADMIN_PASSWORD",
+      "value": "",
+      "description": "The password for the WebUI, at least 8 characters. Used on the first start only: change it later in the WebUI. Empty: the WebUI asks for the setup code from the container's log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Server name",
+      "key": "PELLU_NAME",
+      "value": "",
+      "description": "Optional: the name the Pellu apps show. Empty: the server's own name, which can then be changed in the WebUI (a name set here can't be).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user the server runs as; it needs to read the media (99 is nobody).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group the server runs as (100 is users).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Address for the apps",
+      "key": "PELLU_ADVERTISE_ADDRESS",
+      "value": "",
+      "description": "Only on a bridge network: the server's address at home with the port, such as 192.168.1.50:8484, so the Pellu apps can reach it. Leave it empty with host networking.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

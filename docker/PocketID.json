@@ -1,37 +1,37 @@
 {
   "name": "Pocket-ID",
-  "repo": "pocketid/pocket-id:latest",
+  "repo": "pocketid/pocket-id:v2",
   "category": [
     "Network"
   ],
-  "registry": "https://hub.docker.com/r/pocket-id/pocket-id",
+  "registry": "https://hub.docker.com/r/pocketid/pocket-id",
   "network": "bridge",
   "custom_ip": null,
-  "default_shell": "bash",
+  "default_shell": "sh",
   "privileged": false,
   "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:1411]/",
-  "icon": "https://raw.githubusercontent.com/nwithan8/unraid_templates/master/images/pocket-id-icon.png",
-  "project": "https://github.com/stonith404/pocket-id",
-  "description": "A simple OIDC provider that allows users to authenticate with their passkeys to your services.",
+  "icon": "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/pocket-id/icon.png",
+  "project": "https://pocket-id.org",
+  "description": "A small OpenID Connect provider that signs people in with passkeys instead of passwords. Put it in front of the apps on your server that support OIDC login, from the photo library to the dashboards, and all of them share one login: a fingerprint, a face or a security key. Nobody has a password left to reuse or leak. Users, groups and the apps allowed to sign in are managed in the web interface. Data lives in SQLite in the appdata folder unless you point it at PostgreSQL. Browsers only create passkeys over HTTPS, so Pocket ID belongs behind a reverse proxy with a real domain. After the first start, open https://your-domain/setup and create the admin account with your passkey. Detailed README (reverse proxy, first admin, connecting an app): https://github.com/junkerderprovinz/Unraid-apps/blob/main/pocket-id/README.md",
   "paths": [
     {
-      "name": "Data Path",
-      "host": "/mnt/cache/appdata/pocket-id/data",
+      "name": "Data",
+      "host": "/mnt/cache/appdata/pocket-id",
       "container": "/app/data",
       "mode": "rw",
-      "description": "Data directory",
+      "description": "The SQLite database, uploaded logos and the GeoLite database. Back this folder up together with the encryption key.",
       "required": true
     }
   ],
   "ports": [
     {
-      "name": "WebUI Port",
+      "name": "WebUI",
       "host": "1411",
       "container": "1411",
       "protocol": "tcp",
-      "description": "Port to access WebUI",
+      "description": "The web interface and the OIDC endpoints. Point your reverse proxy here. Opened directly over http://tower-ip:1411 the pages load, but passkeys fail.",
       "required": true,
       "mask": false
     }
@@ -40,16 +40,8 @@
     {
       "name": "App URL",
       "key": "APP_URL",
-      "value": "http://localhost",
-      "description": "The URL where you will access the app. Recommended to change from default.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Behind Proxy",
-      "key": "TRUST_PROXY",
-      "value": "false|true",
-      "description": "Whether the app is behind a reverse proxy.",
+      "value": "https://id.example.com",
+      "description": "The public address Pocket ID is reached at, with https:// and without a path. Passkeys are bound to this domain, so pick it before the first user signs up. Replace the example with your own domain.",
       "required": true,
       "mask": false
     },
@@ -57,107 +49,140 @@
       "name": "Encryption Key",
       "key": "ENCRYPTION_KEY",
       "value": "",
-      "description": "A secure random key used for encrypting sensitive data. Generate with `openssl rand -base64 32`",
+      "description": "Encrypts the token signing keys and other secrets in the database. At least 16 characters; generate one with: openssl rand -base64 32. Losing it makes the existing data unreadable. To change it later, use the built-in encryption-key-rotate command rather than editing this field.",
       "required": true,
       "mask": true
     },
     {
-      "name": "Maxmind License Key",
-      "key": "MAXMIND_LICENSE_KEY",
+      "name": "Trust Proxy",
+      "key": "TRUST_PROXY",
+      "value": "false",
+      "description": "Set to true behind a reverse proxy so the audit log and rate limits see the visitor's address instead of the proxy's. Instead of true you can list the proxy addresses, separated by commas, for example 192.168.1.20.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Database Connection String",
+      "key": "DB_CONNECTION_STRING",
       "value": "",
-      "description": "License Key for the GeoLite2 Database. If the key is not provided, IP locations will be marked as unknown in audit logs.",
+      "description": "Leave empty for SQLite in the Data folder, which is plenty for a home server. For PostgreSQL: postgres://USER:PASSWORD@HOST:5432/DBNAME. Create the database and the user first.",
       "required": false,
       "mask": true
     },
     {
-      "name": "Disable UI Configuration",
-      "key": "UI_CONFIG_DISABLED",
-      "value": "false|true",
-      "description": "Disable the ability to configure the app via the UI. If enabled, you must set all required environment variables. See documentation: https://pocket-id.org/docs/configuration/environment-variables/#overriding-the-ui-configuration",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Database - Provider",
-      "key": "DB_PROVIDER",
-      "value": "sqlite|postgres",
-      "description": "The database provider to use.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Database - Connection String",
-      "key": "DB_CONNECTION_STRING",
-      "value": "file:data/pocket-id.db?_pragma=journal_mode(WAL)&amp;_pragma=busy_timeout(2500)&amp;_txlock=immediate",
-      "description": "The connection string for the database. If using SQLite, this should be left as is.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Upload Path",
-      "key": "UPLOAD_PATH",
-      "value": "data/uploads",
-      "description": "Path inside the container where uploaded files are stored",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Keys Path",
-      "key": "KEYS_PATH",
-      "value": "data/keys",
-      "description": "Path inside the container where keys are stored",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "GeoLite2 Database Path",
-      "key": "GEOLITE_DB_PATH",
-      "value": "data/GeoLite2-City.mmdb",
-      "description": "Path to the GeoLite2 database file.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "GeoLite2 Download Link",
-      "key": "GEOLITE_DB_URL",
-      "value": "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&amp;license_key=%s&amp;suffix=tar.gz",
-      "description": "The URL to download the GeoLite2 database.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Internal Port",
-      "key": "PORT",
-      "value": "1411",
-      "description": "The port inside the container on which the server should listen. Not recommended to change.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "Internal Host",
-      "key": "HOST",
-      "value": "0.0.0.0",
-      "description": "The host inside the container on which the server should listen. Not recommended to change.",
-      "required": true,
-      "mask": false
+      "name": "MaxMind License Key",
+      "key": "MAXMIND_LICENSE_KEY",
+      "value": "",
+      "description": "Optional. With a free GeoLite2 key from maxmind.com, the audit log shows the city and country of each sign-in. Without it, only the IP address is shown.",
+      "required": false,
+      "mask": true
     },
     {
       "name": "PUID",
       "key": "PUID",
       "value": "500",
-      "description": null,
-      "required": true,
+      "description": "User the app runs as. 99 is nobody on Unraid, which owns the appdata share.",
+      "required": false,
       "mask": false
     },
     {
       "name": "PGID",
       "key": "PGID",
       "value": "500",
-      "description": null,
-      "required": true,
+      "description": "Group the app runs as. 100 is users on Unraid.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare Location Headers",
+      "key": "CLOUDFLARE_LOCATION_HEADERS",
+      "value": "false",
+      "description": "Take the sign-in location from the headers Cloudflare adds instead of GeoLite. Only switch it on when every request reaches Pocket ID through Cloudflare, since anyone else could set those headers themselves.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Audit Log Retention Days",
+      "key": "AUDIT_LOG_RETENTION_DAYS",
+      "value": "90",
+      "description": "How many days the audit log keeps sign-in events.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Disable UI Configuration",
+      "key": "UI_CONFIG_DISABLED",
+      "value": "false",
+      "description": "When true, application settings such as SMTP come from environment variables only and the settings page is read-only. Leave false to configure everything in the web interface.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Disable Analytics",
+      "key": "ANALYTICS_DISABLED",
+      "value": "false",
+      "description": "Pocket ID sends a daily heartbeat with its version and a random instance ID to analytics.pocket-id.org, so the developers can count installs. Set to true to switch it off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Disable Version Check",
+      "key": "VERSION_CHECK_DISABLED",
+      "value": "false",
+      "description": "Set to true to stop asking GitHub for the latest release, which the admin page uses to announce updates.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log Level",
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "description": "How much the container log shows.",
+      "required": false,
       "mask": false
     }
   ],
   "devices": [],
-  "labels": []
+  "labels": [
+    {
+      "name": "Dashboard Link",
+      "value": "",
+      "description": "The address you open Pocket ID at in your browser, for example http://192.168.1.10:1411/. Dashboards that read container labels link to it."
+    },
+    {
+      "name": "Dashboard Group",
+      "value": "Security",
+      "description": "The section dashboards that read container labels list Pocket ID under."
+    },
+    {
+      "name": "Dashboard Name",
+      "value": "Pocket ID",
+      "description": "The name dashboards that read container labels show."
+    },
+    {
+      "name": "Dashboard Icon",
+      "value": "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/pocket-id/icon.png",
+      "description": "The logo dashboards that read container labels show."
+    },
+    {
+      "name": "Dashboard Description",
+      "value": "Passkey login for your apps",
+      "description": "The short line dashboards that read container labels show under the name."
+    },
+    {
+      "name": "Alt Dashboard Name",
+      "value": "Pocket ID",
+      "description": "The same name under the glance.* keys, which other dashboards read."
+    },
+    {
+      "name": "Alt Dashboard Icon",
+      "value": "https://raw.githubusercontent.com/junkerderprovinz/unraid-apps/main/pocket-id/icon.png",
+      "description": "The same logo under the glance.* keys."
+    },
+    {
+      "name": "Alt Dashboard Description",
+      "value": "Passkey login for your apps",
+      "description": "The same short line under the glance.* keys."
+    }
+  ]
 }
