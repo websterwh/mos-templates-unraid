@@ -1,0 +1,163 @@
+{
+  "name": "Sonneck",
+  "repo": "ghcr.io/jpcranford/sonneck:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/jpcranford/sonneck/pkgs/container/sonneck",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/jpcranford/sonneck/main/frontend/public/icon-512.png",
+  "project": "https://github.com/jpcranford/sonneck",
+  "description": "An intuitive sheet music organizer, made by a musician for musicians. Import, tag, search and download pieces and whole books of sheet music (a built-in book splitter turns one PDF into its pieces), practice and perform from a full-screen sheet viewer with annotations, a metronome and a Practice List, and plan setlists with one combined PDF. Important: Sonneck first starts with no password. Open the web UI right away and choose a sign-in method on the setup screen (or set Sign-in method below) before exposing it to your network.",
+  "paths": [
+    {
+      "name": "Library",
+      "host": "/mnt/cache/appdata/sonneck",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Everything Sonneck keeps: the database, your PDFs and covers, backups and logs. To use an existing Sonneck library, point this at it.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Port for the web UI.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "User ID (PUID)",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user Sonneck runs as. The library folder is created for, and owned by, this user.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Group ID (PGID)",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group Sonneck runs as. The library folder is created for, and owned by, this group.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Sign-in method",
+      "key": "AUTH_METHOD",
+      "value": "|none|singlepass|oidc",
+      "description": "Optional: none, singlepass (one password) or oidc (sign in with SSO). Leave on the blank choice to pick on the first-launch setup screen; any other choice locks it. See the README's Security options.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Copyright region",
+      "key": "COPYRIGHT_REGION",
+      "value": "|en-US|eu-generic|en-GB|ca",
+      "description": "Optional: which public-domain rule the Likely Public Domain badge uses (en-US when blank). The blank choice leaves it editable in Admin Settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Backup schedule",
+      "key": "BACKUP_CRON",
+      "value": "",
+      "description": "Optional. A cron expression for the daily database backup (0 3 * * * when blank: 3am in Unraid's time zone). Blank leaves it editable in Admin Settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Backup retention (days)",
+      "key": "BACKUP_RETENTION_DAYS",
+      "value": "",
+      "description": "Optional. Backups and logs older than this are deleted (30 when blank). Blank leaves it editable in Admin Settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Log level",
+      "key": "LOG_LEVEL",
+      "value": "|debug|info|warn|error",
+      "description": "Optional: how much Sonneck logs (info when blank). The blank choice leaves it editable in Admin Settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Behind an HTTPS proxy",
+      "key": "TRUST_PROXY_HTTPS",
+      "value": "false",
+      "description": "true only if a reverse proxy in front of Sonneck terminates HTTPS; marks sign-in cookies Secure.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO issuer URL",
+      "key": "OIDC_ISSUER_URL",
+      "value": "",
+      "description": "For Sign-in method oidc: your identity provider's base URL. See docs/oidc-setup.md.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO client ID",
+      "key": "OIDC_CLIENT_ID",
+      "value": "",
+      "description": "For Sign-in method oidc: this app's client ID at your identity provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO client secret",
+      "key": "OIDC_CLIENT_SECRET",
+      "value": "",
+      "description": "For Sign-in method oidc: this app's client secret at your identity provider.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SSO redirect URI",
+      "key": "OIDC_REDIRECT_URI",
+      "value": "",
+      "description": "For Sign-in method oidc: the full callback URL, e.g. https://sonneck.example.com/api/auth/oidc/callback, exactly as registered with your provider.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO button name",
+      "key": "EXTERNAL_PROVIDER",
+      "value": "",
+      "description": "Optional, for oidc: the name on the Sign in with... button (your identity provider when blank).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO allow registration",
+      "key": "OIDC_ALLOW_REGISTRATION",
+      "value": "true",
+      "description": "For oidc: true gives first-time sign-ins an account; false rejects them until an admin links them.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SSO default permissions",
+      "key": "OIDC_DEFAULT_PERMISSIONS",
+      "value": "",
+      "description": "Optional, for oidc: comma-separated permissions for new accounts (read when blank): read, download, practice, edit, upload, create, delete, admin.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

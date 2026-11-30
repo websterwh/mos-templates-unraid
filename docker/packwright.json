@@ -1,0 +1,131 @@
+{
+  "name": "packwright",
+  "repo": "ghcr.io/itsmemac/packwright:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/itsmemac/Packwright/pkgs/container/packwright",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--hostname=packwright",
+  "post_parameters": null,
+  "web_ui_url": "https://[IP]:[PORT:5800]/",
+  "icon": "https://raw.githubusercontent.com/itsmemac/unraid-template/main/icons/packwright.png",
+  "project": "https://github.com/itsmemac/Packwright",
+  "description": "Manage PS5 dump, image and package collections from your browser. Packwright has a library with search, convert between folder, exFAT, FFPKG, FFPFSC, ZArchive and debug package, verify, extract, repair, merge packages downloaded in parts, and send to a console. This is the Packwright desktop app running on the server and shown in the browser (noVNC), so it works on your games at the server's own disk speed instead of over a network share. Sign-in is always on: set a username and password below before the first start. The page is served over HTTPS with a self-signed certificate, so the browser asks you to accept it once. More accounts: docker exec -it packwright webauth-user add NAME.",
+  "paths": [
+    {
+      "name": "Games",
+      "host": "/mnt/cache/",
+      "container": "/games",
+      "mode": "rw",
+      "description": "The share or folder that holds your games. Packwright scans it as its library and writes results there.",
+      "required": true
+    },
+    {
+      "name": "Work files",
+      "host": "/mnt/cache/appdata/packwright/temp",
+      "container": "/temp",
+      "mode": "rw",
+      "description": "Where conversions unpack a game while they work. It needs as much free space as your largest game; a cache pool is fastest.",
+      "required": true
+    },
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/packwright",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Settings, library cache, logs, the HTTPS certificate and the sign-in file.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "5800",
+      "container": "5800",
+      "protocol": "tcp",
+      "description": "Open Packwright at https://SERVER-IP:5800.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Username",
+      "key": "WEB_AUTHENTICATION_USERNAME",
+      "value": "",
+      "description": "The name you sign in with.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Password",
+      "key": "WEB_AUTHENTICATION_PASSWORD",
+      "value": "",
+      "description": "The password you sign in with.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "User ID",
+      "key": "USER_ID",
+      "value": "500",
+      "description": "Files are written as this user (99 is nobody, Unraid's default).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Group ID",
+      "key": "GROUP_ID",
+      "value": "500",
+      "description": "Files are written with this group (100 is users).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Umask",
+      "key": "UMASK",
+      "value": "0000",
+      "description": "Permissions for new files. 0000 matches Unraid shares.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Screen width",
+      "key": "DISPLAY_WIDTH",
+      "value": "1920",
+      "description": "Width of the screen shown in the browser.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Screen height",
+      "key": "DISPLAY_HEIGHT",
+      "value": "1080",
+      "description": "Height of the screen shown in the browser.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dark mode",
+      "key": "DARK_MODE",
+      "value": "1",
+      "description": "1 for dark window frames and dialogs, 0 for light.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Use HTTPS",
+      "key": "SECURE_CONNECTION",
+      "value": "1",
+      "description": "1 serves the page over HTTPS, which sign-in needs. Set 0 only behind your own HTTPS reverse proxy, and then also set WEB_AUTHENTICATION_ALLOW_INSECURE to 1.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

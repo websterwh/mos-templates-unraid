@@ -1,65 +1,65 @@
 {
-  "name": "MediaManager",
-  "repo": "ghcr.io/maxdorninger/mediamanager/mediamanager:latest",
+  "name": "Media-Manager",
+  "repo": "ghcr.io/dotumzane/media-manager:latest",
   "category": [
     "Media"
   ],
-  "registry": "https://registry.hub.docker.com/r/ghcr.io/maxdorninger/mediamanager/mediamanager",
+  "registry": "https://ghcr.io/dotumzane/media-manager",
   "network": "bridge",
   "custom_ip": null,
   "default_shell": "bash",
   "privileged": false,
   "extra_parameters": null,
   "post_parameters": null,
-  "web_ui_url": "http://[IP]:[PORT:8000]/",
-  "icon": "https://raw.githubusercontent.com/maxdorninger/MediaManager/refs/heads/master/Writerside/images/logo.svg",
-  "project": null,
-  "description": "Manage your TV and movie library. Designed to be a replacement for Sonarr, Radarr, Overseer, and Jellyseer. It supports TVDB and TMDB for metadata, supports OIDC and OAuth 2.0 for authentication and supports Prowlarr and Jackett. It also provides an API to interact with the software programmatically, allowing for automation and integration with other services.",
+  "web_ui_url": "http://[IP]:[PORT:8080]",
+  "icon": "https://raw.githubusercontent.com/DotumZane/media-manager/main/icon.png",
+  "project": "https://github.com/DotumZane/media-manager",
+  "description": "Checks every finished download before it reaches your library. Media Manager watches your completed Movies and TV folders, scans each file with ClamAV, confirms videos are real with ffprobe, and blocks downloads that contain risky files such as .exe, .scr or archives. Clean media is staged in a quarantine folder and handed to Radarr or Sonarr to import; rejected downloads get a report explaining why. A guided web page sets up folders, ClamAV, Radarr and Sonarr and tests each connection, and an activity log shows everything it has checked. Optional VPN Guard checks that a download client such as qBittorrent is still behind its VPN and stops the containers you choose if it is not.",
   "paths": [
     {
-      "name": "Data Path",
-      "host": "/mnt/cache/appdata/media_manager/data",
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/media-manager",
+      "container": "/state",
+      "mode": "rw",
+      "description": "Persistent settings and validator history. Keep this mapping during updates.",
+      "required": true
+    },
+    {
+      "name": "Docker socket (VPN Guard, optional)",
+      "host": "",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Leave blank unless you use VPN Guard. Set to /var/run/docker.sock to let VPN Guard list containers and stop the ones you select. This gives Media Manager root-level control of the host.",
+      "required": false
+    },
+    {
+      "name": "Media Data Root",
+      "host": "/mnt/cache/data",
       "container": "/data",
       "mode": "rw",
-      "description": "Path to the data directory",
-      "required": true
-    },
-    {
-      "name": "Images Path",
-      "host": "/mnt/cache/appdata/media_manager/data/images",
-      "container": "/data/images",
-      "mode": "rw",
-      "description": "Path to the images directory",
-      "required": true
-    },
-    {
-      "name": "Config Path",
-      "host": "/mnt/cache/appdata/media_manager/config",
-      "container": "/app/config",
-      "mode": "rw",
-      "description": "Path to the config directory",
+      "description": "Your data share, for example /mnt/user/data. It must contain Downloads/Complete/Movies and Downloads/Complete/TV; Quarantine is created next to Downloads. Keep both on this one share so hardlinks work.",
       "required": true
     }
   ],
   "ports": [
     {
-      "name": "Web UI Port",
-      "host": "8000",
-      "container": "8000",
+      "name": "Setup UI Port",
+      "host": "18473",
+      "container": "8080",
       "protocol": "tcp",
-      "description": "Container Port: 8000",
+      "description": "Unraid host port for the setup page.",
       "required": true,
       "mask": false
     }
   ],
   "variables": [
     {
-      "name": "Internal Config File Path",
-      "key": "CONFIG_DIR",
-      "value": "/app/config",
-      "description": "Internal path to the config directory. Not recommended to change.",
+      "name": "Web UI Password",
+      "key": "WEB_PASSWORD",
+      "value": "",
+      "description": "Required password for the setup page. Username is admin.",
       "required": true,
-      "mask": false
+      "mask": true
     }
   ],
   "devices": [],

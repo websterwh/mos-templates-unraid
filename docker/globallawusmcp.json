@@ -1,0 +1,91 @@
+{
+  "name": "global-law-us-mcp",
+  "repo": "ghcr.io/catduckgnaf/global-law-us-mcp:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/catduckgnaf/global-law-us-mcp/pkgs/container/global-law-us-mcp",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8096]",
+  "icon": "https://raw.githubusercontent.com/catduckgnaf/catduck-unraid-templates/main/templates/img/global-law-us-mcp.png",
+  "project": "https://github.com/catduckgnaf/global-law-us-mcp",
+  "description": "A self-hosted MCP server for United States and Puerto Rico law, built on Lexifina's open global-law corpus and server. Point an AI assistant or agent that supports MCP at it to search and read federal and state statutes, regulations and, if you add them, court decisions, with provision history by date. Lexifina's corpus covers many countries. This container checks out and serves only the jurisdictions you choose (U.S. federal and state law plus Puerto Rico by default), and updates itself from upstream on a schedule. Research queries are answered from the local copy and never leave your network; only the updater talks to GitHub. Clients connect over Streamable HTTP at http:// :8096/mcp (SSE at /sse). Set Allowed hosts to the address and port clients use. The first start downloads several GB into the data path; case law adds much more and is only added when named in Extra corpora. There is no web interface. Not affiliated with Lexifina.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/global-law-us-mcp",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Holds the law checkout (several GB; tens of GB with case law). A share on the array is fine.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "MCP port",
+      "host": "8096",
+      "container": "8096",
+      "protocol": "tcp",
+      "description": "Host port for MCP clients (Streamable HTTP at /mcp, SSE at /sse)",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Allowed hosts",
+      "key": "ALLOWED_HOSTS",
+      "value": "",
+      "description": "Space-separated host:port values clients use to reach this server, for example 192.168.1.10:8096 tower:8096. Required for access from other machines.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Jurisdictions",
+      "key": "JURISDICTIONS",
+      "value": "united-states puerto-rico",
+      "description": "Jurisdictions to check out and serve: country folders, levels such as united-states/federal, or corpus paths. Only these are served.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Extra corpora",
+      "key": "EXTRA_CORPORA",
+      "value": "",
+      "description": "Optional extra corpora, usually case law, for example united-states/connecticut/caselaw united-states/supreme-court/caselaw. Case law is only added when named and can be very large.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update interval (hours)",
+      "key": "UPDATE_INTERVAL_HOURS",
+      "value": "24",
+      "description": "How often the checkout follows upstream; the server restarts after an update that changed anything. 0 disables updates.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "History-only corpora",
+      "key": "NO_FILES_CORPORA",
+      "value": "",
+      "description": "Corpora to add as history only (no files written), much faster for very large case law sets.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Auth token",
+      "key": "MCP_PROXY_AUTH_TOKEN",
+      "value": "",
+      "description": "Optional shared bearer token. When set, clients must send Authorization: Bearer with this token.",
+      "required": false,
+      "mask": true
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

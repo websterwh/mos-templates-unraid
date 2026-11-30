@@ -1,0 +1,176 @@
+{
+  "name": "CrushFTP",
+  "repo": "markusmcnugen/crushftp:2",
+  "category": [
+    "Backup"
+  ],
+  "registry": "https://hub.docker.com/r/markusmcnugen/crushftp/",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--stop-timeout=120",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/MarkusMcNugen/docker-templates/master/crushftp10/crushftp.png",
+  "project": "https://github.com/MarkusMcNugen/docker-CrushFTP",
+  "description": "CrushFTP 10 and 11 or CrushMFT 27, for FTP, FTPS, SFTP, HTTPS and WebDAV, in one container. On first start it downloads the version you choose into the Config folder, CrushMFT 27 unless CrushFTP version says 10 or 11, checks the download, and runs it as nobody:users. Each later start moves it to the vendor's newest build of that version; a newer major version only comes with CrushFTP upgrade. The first administrator, crushadmin, gets a random password in admin-password.txt in the Config folder: open the web UI, sign in, change it, and delete the file. Each version needs its own license from the vendor; CrushMFT 27 has a free one. Coming from the old CrushFTP 10 image: it kept resetting the administrator's password to a value anyone could know. The first start gives that administrator a new random password in admin-password.txt, once, and keeps your CrushFTP 10.",
+  "paths": [
+    {
+      "name": "Config",
+      "host": "/mnt/cache/appdata/crushftp",
+      "container": "/config",
+      "mode": "rw",
+      "description": "The CrushFTP folder: the program, settings, users, jobs, keys and logs, and admin-password.txt.",
+      "required": true
+    },
+    {
+      "name": "Files",
+      "host": "",
+      "container": "/mnt/FTP/Shared",
+      "mode": "rw",
+      "description": "A share to give users, such as /mnt/user/files. Give it to users in the admin pages as /mnt/FTP/Shared.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "HTTP port",
+      "host": "8080",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "The web UI and the admin pages, over HTTP.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "HTTPS port",
+      "host": "443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "The web UI and the admin pages, over HTTPS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SFTP port",
+      "host": "2222",
+      "container": "2222",
+      "protocol": "tcp",
+      "description": "SFTP. Unraid's own SSH server already listens on 22.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FTP port",
+      "host": "21",
+      "container": "21",
+      "protocol": "tcp",
+      "description": "FTP and explicit FTPS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "FTP passive ports",
+      "host": "2000-2100",
+      "container": "2000-2100",
+      "protocol": "tcp",
+      "description": "FTP's passive data connections.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Second HTTP port",
+      "host": "9090",
+      "container": "9090",
+      "protocol": "tcp",
+      "description": "A second HTTP port CrushFTP opens.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "CrushFTP version",
+      "key": "CRUSHFTP_VERSION",
+      "value": "27",
+      "description": "The version a new, empty Config folder gets: 27, 11 or 10. An installed one keeps its own.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrushFTP upgrade",
+      "key": "CRUSHFTP_UPGRADE",
+      "value": "",
+      "description": "11 or 27 moves an installed CrushFTP to that newer major version, which needs its own license.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "CrushFTP updates",
+      "key": "CRUSHFTP_UPDATES",
+      "value": "on",
+      "description": "on moves the installed version to the vendor's newest build at each start; off runs the installed build without looking for a newer one.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin user",
+      "key": "CRUSH_ADMIN_USER",
+      "value": "crushadmin",
+      "description": "The first administrator's name.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Admin password",
+      "key": "CRUSH_ADMIN_PASSWORD",
+      "value": "",
+      "description": "The first administrator's password, instead of a random one. Used once; crushadmin and other well-known passwords are refused.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Java memory",
+      "key": "CRUSHFTP_MEMORY",
+      "value": "",
+      "description": "The most memory Java may use, such as 2g. Empty: half the container's memory.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "The user CrushFTP runs as and the Config folder belongs to.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "The group CrushFTP runs as and the Config folder belongs to.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Health check protocol",
+      "key": "CRUSH_ADMIN_PROTOCOL",
+      "value": "http",
+      "description": "http or https, for the health check.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Health check port",
+      "key": "CRUSH_ADMIN_PORT",
+      "value": "8080",
+      "description": "The port the health check asks.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

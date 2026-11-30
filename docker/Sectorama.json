@@ -1,0 +1,91 @@
+{
+  "name": "Sectorama",
+  "repo": "tabilzad/sectorama:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/tabilzad/sectorama",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": true,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8888]/",
+  "icon": "https://raw.githubusercontent.com/tabilzad/sectorama/master/packages/frontend/public/pwa-512x512.png",
+  "project": "https://github.com/tabilzad/sectorama",
+  "description": "Disk benchmark and health monitor with a web dashboard. Sectorama finds the drives in your server, benchmarks them with fio, polls their SMART attributes on a schedule and charts both over time. A benchmark measures the sequential read speed at evenly spaced positions across the drive (the curve from the outer to the inner tracks) and runs four fio profiles: sequential 1 MiB and random 4 KiB reads, each at queue depth 1 and 32, with latency percentiles. All benchmark I/O is read-only, and only one benchmark runs at a time. Benchmarks can be started by hand or on a cron schedule. SMART polls skip drives in standby by default, so monitoring does not spin a disk up; a benchmark has to read from the drive and does. Alerts for SMART failures, growing error counters, temperature, missing drives and finished benchmarks go to a webhook or to Slack. The container runs privileged: smartctl and fio need raw access to the block devices. Do not expose the web port to the internet; the interface has no login. Not affiliated with Lime Technology.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/sectorama",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Holds the SQLite database: drive registry, schedules, alerts and settings.",
+      "required": true
+    },
+    {
+      "name": "Array status",
+      "host": "/var/local/emhttp",
+      "container": "/var/local/emhttp",
+      "mode": "ro",
+      "description": "Unraid's array status, read-only. The dashboard takes the used and free space of each disk from it. Remove it to show capacity only.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8888",
+      "container": "8888",
+      "protocol": "tcp",
+      "description": "Host port of the dashboard. Change it if 8888 is taken.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "InfluxDB URL",
+      "key": "INFLUXDB_URL",
+      "value": "",
+      "description": "Address of your InfluxDB 2.x server as the container reaches it, for example http://192.168.1.10:8086. Use the server's IP address, not localhost.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "InfluxDB token",
+      "key": "INFLUXDB_TOKEN",
+      "value": "",
+      "description": "An InfluxDB API token that may read, write and delete in the bucket below. The token shown at the end of the InfluxDB setup works.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "InfluxDB organization",
+      "key": "INFLUXDB_ORG",
+      "value": "sectorama",
+      "description": "The InfluxDB organization that owns the bucket.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "InfluxDB bucket",
+      "key": "INFLUXDB_BUCKET",
+      "value": "sectorama",
+      "description": "The InfluxDB bucket Sectorama writes to. It must exist; Sectorama does not create it.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Database file",
+      "key": "SQLITE_PATH",
+      "value": "/data/sectorama.db",
+      "description": "Where the SQLite database is kept inside the container. Leave it under /data, or the database is lost when the container is updated.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

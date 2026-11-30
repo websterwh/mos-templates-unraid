@@ -1,0 +1,133 @@
+{
+  "name": "my-echo-server",
+  "repo": "ghcr.io/baardove/my-echo-server:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://ghcr.io/baardove/my-echo-server",
+  "network": "host",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:48721]/",
+  "icon": "https://raw.githubusercontent.com/baardove/my-echo-server/main/internal/admin/icon.png",
+  "project": "https://github.com/baardove/my-echo-server",
+  "description": "Lightweight self-hosted Hi-Fi music server for Unraid and Docker. Indexes your NAS music library locally into fast SQLite & gzip delta shards, includes a dark-neon Web Player with on-the-fly BPM & loudness normalization, hosts an AI Radio DJ (powered by Google Gemini with live web-grounded music facts and voice intros/outros), runs a zero-install Party Mode Guest Jukebox with mobile DJ Voice Intros, streams live MP3 radio & casts to LAN DLNA speakers/TVs, supports built-in Cloudflare Tunnel & UPnP/NAT-PMP remote access, integrates with Lidarr, and pairs natively with My Echo for macOS, iOS, and Apple TV.",
+  "paths": [
+    {
+      "name": "AppData Config",
+      "host": "/mnt/cache/appdata/my-echo-server",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Stores SQLite database, pre-built compressed index shards, artwork thumbnail cache, DJ audio cache, TLS cert, and config.json.",
+      "required": true
+    },
+    {
+      "name": "Music Library",
+      "host": "",
+      "container": "/music",
+      "mode": "rw",
+      "description": "Primary Unraid music share (rw allows mirroring compressed index shards &amp; auto-discovery beacon into .myecho/; ro is also supported).",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "API &amp; WebUI Port",
+      "host": "48721",
+      "container": "48721",
+      "protocol": "tcp",
+      "description": "Main API, Web Player, AI Radio DJ, DLNA streams, and Admin WebUI.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Party Mode HTTP Port",
+      "host": "53333",
+      "container": "53333",
+      "protocol": "tcp",
+      "description": "Zero-install Party Mode Guest Web Jukebox (QR code URL).",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Party Mode HTTPS Port",
+      "host": "53334",
+      "container": "53334",
+      "protocol": "tcp",
+      "description": "Companion HTTPS listener for mobile Safari/Chrome DJ Voice Intro microphone recording.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Server Display Name",
+      "key": "ECHO_SERVER_NAME",
+      "value": "My Echo Server",
+      "description": "Name displayed in the Web UI, DLNA MediaServer, Party Mode, and My Echo clients.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Advertise Host (Unraid LAN/Tailscale IP)",
+      "key": "ECHO_ADVERTISE_HOST",
+      "value": "",
+      "description": "Optional Unraid LAN IP used for DLNA stream URLs and Party Mode QR codes (recommended if your server has multiple NICs or runs in bridge mode).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "6-Digit Pairing PIN",
+      "key": "ECHO_PIN",
+      "value": "",
+      "description": "Optional fixed 6-digit PIN for remote login and Mac/Apple TV pairing (auto-generated on first boot if blank).",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Scan Interval",
+      "key": "ECHO_SCAN_INTERVAL",
+      "value": "30m",
+      "description": "Incremental scan interval (e.g. 30m, 2h, 24h, or manual for Lidarr webhook-only disk spin-down friendliness).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "",
+      "description": "Local timezone (e.g. Europe/Oslo, America/New_York) used for AI DJ time-of-day awareness and Party Mode schedules.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Legacy Mac SMB Prefix (Optional)",
+      "key": "ECHO_LEGACY_PATH_PREFIX",
+      "value": "",
+      "description": "Optional macOS SMB mount prefix (e.g. /Volumes/Media/MUSIC) so server Track IDs match existing My Echo Mac playlists and ratings 1:1.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "Unraid user ID (nobody=99).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Unraid group ID (users=100).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

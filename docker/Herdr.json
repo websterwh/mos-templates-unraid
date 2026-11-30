@@ -1,0 +1,139 @@
+{
+  "name": "Herdr",
+  "repo": "originalbyteme/unraid-herdr:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://hub.docker.com/r/originalbyteme/unraid-herdr",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:2222]",
+  "icon": "https://raw.githubusercontent.com/OriginalByteMe/originalbyteme-unraid-apps/main/herdr/icon.png",
+  "project": "https://github.com/herdrdev/herdr",
+  "description": "Unofficial Unraid image for Herdr (herdr.dev, github.com/herdrdev/herdr), the runtime your coding agents live on: a terminal workspace that keeps Claude Code, Codex, OpenCode and other agents running in a background server, marks each pane working, blocked or idle, and is customised through config.toml and plugins. This container runs Herdr's headless server on your Unraid box behind an SSH server, so you attach from any machine with herdr --remote, or add it as a saved machine, and your agents keep working when you disconnect. The image installs agent CLIs by name, clones your GitHub repositories into a Projects folder, gives the terminals bash, zsh or fish, and works with Unraid's Use Tailscale switch. The first time you open the Console, it walks you through signing in to GitHub and the agents and adding an SSH key; run onboard to do it again.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/herdr",
+      "container": "/home/herdr",
+      "mode": "rw",
+      "description": "Herdr's config, plugins and saved sessions, SSH host keys, agent logins and shell settings.",
+      "required": true
+    },
+    {
+      "name": "Projects",
+      "host": "/mnt/cache/appdata/herdr/projects",
+      "container": "/projects",
+      "mode": "rw",
+      "description": "Your repositories, at /projects in the container. Point it at any share.",
+      "required": true
+    },
+    {
+      "name": "Docker socket",
+      "host": "",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Optional. Enter /var/run/docker.sock to let agents create and manage containers. This gives the agents root-level control of this server.",
+      "required": false
+    },
+    {
+      "name": "libvirt socket",
+      "host": "",
+      "container": "/var/run/libvirt/libvirt-sock",
+      "mode": "rw",
+      "description": "Optional. Enter /var/run/libvirt/libvirt-sock to let agents start and manage VMs with virsh. This gives the agents root-level control of this server.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "SSH port",
+      "host": "2222",
+      "container": "2222",
+      "protocol": "tcp",
+      "description": "Port herdr --remote connects to over SSH, as user herdr.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Authorized keys",
+      "key": "AUTHORIZED_KEYS",
+      "value": "",
+      "description": "SSH public keys allowed to log in as herdr, one per line (the contents of ~/.ssh/id_ed25519.pub). Added to ~/.ssh/authorized_keys on each start. Password login is off. Or leave it empty and paste a key in the Console, which asks for one on first use.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "GitHub token",
+      "key": "GH_TOKEN",
+      "value": "",
+      "description": "Optional. A GitHub token git and gh use for cloning, pushing and pull requests. Leave it empty to sign in from the Console instead, which saves the login in the Data folder.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Repositories",
+      "key": "GIT_REPOS",
+      "value": "",
+      "description": "Optional. Space-separated owner/name (GitHub) or clone URLs, each cloned once into /projects.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Agents",
+      "key": "AGENTS",
+      "value": "claude codex",
+      "description": "Space-separated agent CLIs installed once into the Data folder: claude, codex, gemini, omp, opencode, pi, or any npm package name. Log in to each one once from a Herdr pane or the console.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Shell",
+      "key": "SHELL",
+      "value": "bash",
+      "description": "Shell for Herdr's panes and the console.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Git user name",
+      "key": "GIT_USER_NAME",
+      "value": "",
+      "description": "Optional. Name on the agents' commits.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Git user email",
+      "key": "GIT_USER_EMAIL",
+      "value": "",
+      "description": "Optional. Email on the agents' commits.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the agents run as.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the agents run as.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

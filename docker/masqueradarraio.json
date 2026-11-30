@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:3000]",
   "icon": "https://raw.githubusercontent.com/TheBinaryNinja/masqueradarr/refs/heads/main/docs/icons/app-icon-teal-circle-512.png",
   "project": "https://thebinaryninja.github.io/masqueradarr/",
-  "description": "masqueradarr is a self-hosted IPTV aggregator. It pulls channel playlists (M3U) and guide data (EPG/XMLTV) from a range of online IPTV services, normalizes them into one catalog, and serves them back as a single, unified, standards-compliant playlist + guide \u2014 behind one trusted identity that your media apps and IPTV clients can talk to. Two images are published. The default :latest tag uses the latest technology stack and mongodb version. The :mongo4.4-latest tag uses a legacy technology stack for older systems that cannot run the latest version of mongodb. Community Applications asks which one to install; if you add this template by URL instead, edit the Repository field to switch. https://discord.com/channels/1519879505886576690/1519879507039748098",
+  "description": "masqueradarr is a self-hosted IPTV aggregator. It pulls channel playlists (M3U) and guide data (EPG/XMLTV) from a range of online IPTV services, normalizes them into one catalog, and serves them back as a single, unified, standards-compliant playlist + guide \u2014 behind one trusted identity that your media apps and IPTV clients can talk to. Two images are published. The default :latest tag uses the latest technology stack and mongodb version. The :mongo4.4-latest tag uses a legacy technology stack for older systems that cannot run the latest version of mongodb. Community Applications asks which one to install; if you add this template by URL instead, edit the Repository field to switch. Rebel IPTV (optional, off by default): masqueradarr can run or attach Rebel IPTV, a closed-source IPTV source licensed for personal, non-commercial use only. It always runs as its own unmodified rebeliptv/iptv container \u2014 masqueradarr never bundles or patches it. Set REBEL_IPTV_ENABLED=true to turn it on. In managed mode (REBEL_IPTV_URL empty, DOCKER_SOCK_ACCESS=1) a sibling container named masq-rebel-iptv appears in the Unraid Docker tab without a template. That is expected: don't edit it there, manage it from masqueradarr Settings \u2192 Rebel IPTV. Docker socket access is host-root-equivalent and off by default. https://discord.com/channels/1519879505886576690/1519879507039748098",
   "paths": [
     {
       "name": "MONGO_DATA_PATH",
@@ -39,6 +39,14 @@
       "mode": "rw",
       "description": null,
       "required": true
+    },
+    {
+      "name": "DOCKER_SOCKET",
+      "host": "",
+      "container": "/var/run/docker.sock",
+      "mode": "rw",
+      "description": "Docker socket. Opt-in: leave blank to keep it unmounted. Only mount together with DOCKER_SOCK_ACCESS=1 \u2014 host-root-equivalent. The app user joins the socket's group; a socket that is root:root and not group-writable is refused (logged at startup), in which case run a docker-socket-proxy and set MASQ_DOCKER_HOST instead of mounting this.",
+      "required": false
     }
   ],
   "ports": [
@@ -57,6 +65,15 @@
       "container": "27017",
       "protocol": "tcp",
       "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_UI_HOST_PORT",
+      "host": "3080",
+      "container": "3080",
+      "protocol": "tcp",
+      "description": "Rebel IPTV dashboard pop-up (admin-gated). Only used when REBEL_IPTV_ENABLED=true. The container always listens on 3080; if you change the host port here, set REBEL_IPTV_UI_PORT to the same value.",
       "required": false,
       "mask": false
     }
@@ -107,6 +124,94 @@
       "key": "TZ",
       "value": "America/New_York",
       "description": null,
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DOCKER_SOCK_ACCESS",
+      "key": "DOCKER_SOCK_ACCESS",
+      "value": "0",
+      "description": "App-wide Docker Engine API access: 0 = off, 1 = on (host-root-equivalent). Needed for Rebel IPTV managed mode, updates, auto-update, restart and logs. Requires the Docker socket mount (advanced) or MASQ_DOCKER_HOST. If the startup log says the socket is root:root and not group-writable, use a docker-socket-proxy and MASQ_DOCKER_HOST.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_ENABLED",
+      "key": "REBEL_IPTV_ENABLED",
+      "value": "false",
+      "description": "Run/attach the optional Rebel IPTV companion (true/false).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_URL",
+      "key": "REBEL_IPTV_URL",
+      "value": "",
+      "description": "Set = adopt a Rebel you run yourself (e.g. http://rebel-iptv:8080 on a shared network). Empty = managed: masqueradarr creates masq-rebel-iptv + masq-rebel-net + masq-rebel-iptv-data itself (needs DOCKER_SOCK_ACCESS=1).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_IMAGE",
+      "key": "REBEL_IPTV_IMAGE",
+      "value": "rebeliptv/iptv:latest",
+      "description": "Rebel IPTV image. A non-latest tag pins it (updates become notices only).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_UI_PORT",
+      "key": "REBEL_IPTV_UI_PORT",
+      "value": "3080",
+      "description": "Host port of the pop-up \u2014 must match the host side of the 3080 port mapping above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_UI_PUBLIC_URL",
+      "key": "REBEL_IPTV_UI_PUBLIC_URL",
+      "value": "",
+      "description": "Full origin when the pop-up sits behind TLS/reverse proxy, e.g. https://rebel.example.com.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_CONTAINER",
+      "key": "REBEL_IPTV_CONTAINER",
+      "value": "",
+      "description": "Container name override (managed default masq-rebel-iptv).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "REBEL_IPTV_PUBLISH_PORT",
+      "key": "REBEL_IPTV_PUBLISH_PORT",
+      "value": "",
+      "description": "Managed only: also publish Rebel&apos;s :8080 (HDHomeRun emulation) on this host port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "DOCKER_SOCK_PATH",
+      "key": "DOCKER_SOCK_PATH",
+      "value": "",
+      "description": "Socket path inside the container if non-standard (default /var/run/docker.sock).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MASQ_DOCKER_HOST",
+      "key": "MASQ_DOCKER_HOST",
+      "value": "",
+      "description": "Use a docker-socket-proxy instead of the raw socket, e.g. tcp://docker-sock-proxy:2375. This is the workaround when the socket is root:root and not group-writable.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MASQ_SELF_CONTAINER",
+      "key": "MASQ_SELF_CONTAINER",
+      "value": "",
+      "description": "This container&apos;s name/ID, only if auto-detection fails (needed for managed mode to join masq-rebel-net).",
       "required": false,
       "mask": false
     }

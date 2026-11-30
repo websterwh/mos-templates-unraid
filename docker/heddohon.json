@@ -12,7 +12,7 @@
   "extra_parameters": null,
   "post_parameters": null,
   "web_ui_url": "http://[IP]:[PORT:3000]",
-  "icon": "https://raw.githubusercontent.com/zorcerer/heddohon/main/docs/assets/icon.png",
+  "icon": "https://raw.githubusercontent.com/zorcerer/heddohon/release/docs/assets/icon.png",
   "project": "https://github.com/zorcerer/heddohon",
   "description": "A music player for a Navidrome, Subsonic or Jellyfin library, rendered on the server. Audio and artwork are fetched by Heddohon rather than by the browser, so the music server never has to be reachable from the devices you play on: one hostname is exposed and the library stays where it is. Sign-in is a live call to the music server, so there is no second set of accounts to keep. Streams the original file by default, up to FLAC 24/192, with no transcoding or resampling, and shows what is being decoded. Transcoding to MP3, Opus or AAC is a setting of each account. Synced lyrics, crossfade, a 10-band equaliser, ReplayGain, internet radio from the stations Navidrome lists, and a listening history with statistics, kept on this server. Links to songs, albums and playlists play without an account, and a link to listen together plays what the host plays. The queue and settings follow the account between devices, one browser can control another, and accounts that choose to can see what each other is playing. There is a phone layout, an installable app, and desktop apps for Linux and Windows.",
   "paths": [
@@ -246,6 +246,14 @@
       "mask": false
     },
     {
+      "name": "Sound analysis",
+      "key": "HEDDOHON_ANALYSIS",
+      "value": "",
+      "description": "true lets the server measure how each song sounds (loudness, tempo, key), once, to level volume and find songs that sound alike. It reads the library through the music server as an account you make for it there and name under Settings, Server: an ordinary account, not an administrator. About a second of one processor core a song. Nothing leaves the server and nothing is written to the library. Left empty, it is off until the first-run setup or an administrator under Settings turns it on; true or false here decides it, and Settings does not offer the switch.",
+      "required": false,
+      "mask": false
+    },
+    {
       "name": "Require a second factor",
       "key": "HEDDOHON_REQUIRE_TWO_FACTOR",
       "value": "",
@@ -257,7 +265,7 @@
       "name": "Profile pages",
       "key": "HEDDOHON_PROFILES",
       "value": "",
-      "description": "false switches off profile pages: People, each account's page with its four albums, and their public links answer as pages that do not exist, and what was saved stays. Left empty, they are on, and an administrator switches them under Settings, Features; true or false here decides it, and Settings does not offer the switch.",
+      "description": "false switches off profile pages: People, each account's page with its four albums, and their public links answer as pages that do not exist, and what was saved stays. Left empty, they are on, and an administrator switches them under Settings, Server, Features; true or false here decides it, and Settings does not offer the switch.",
       "required": false,
       "mask": false
     },
@@ -305,7 +313,7 @@
       "name": "Lyrics from LRCLIB",
       "key": "HEDDOHON_LYRICS_LRCLIB",
       "value": "",
-      "description": "true fetches lyrics from LRCLIB for tracks the music server has none for, sending the artist, title, album and length of each such track to LRCLIB when its lyrics are opened. Left empty, the first-run setup and Settings, Features decide it.",
+      "description": "true fetches lyrics from LRCLIB for tracks the music server has none for, sending the artist, title, album and length of each such track to LRCLIB when its lyrics are opened. Left empty, the first-run setup and Settings, Server, Features decide it.",
       "required": false,
       "mask": false
     },
@@ -321,7 +329,7 @@
       "name": "Headphone corrections from AutoEq",
       "key": "HEDDOHON_AUTOEQ",
       "value": "",
-      "description": "true lets listeners search the AutoEq database for their headphones under Settings, Playback, Equaliser. The server fetches the index once a day and each correction chosen from GitHub, which learns this server's address and the headphones chosen. Left empty, the first-run setup and Settings, Features decide it.",
+      "description": "true lets listeners search the AutoEq database for their headphones under Settings, Playback, Equaliser. The server fetches the index once a day and each correction chosen from GitHub, which learns this server's address and the headphones chosen. Left empty, the first-run setup and Settings, Server, Features decide it.",
       "required": false,
       "mask": false
     },
@@ -337,7 +345,7 @@
       "name": "New releases from MusicBrainz",
       "key": "HEDDOHON_NEW_RELEASES",
       "value": "",
-      "description": "true lets each account turn on a New releases shelf on its home page under Settings, Listening history. For an account that does, the server sends the names of the ten artists it played most this year to MusicBrainz once a day. Left empty, the first-run setup and Settings, Features decide it.",
+      "description": "true lets each account turn on a New releases shelf on its home page under Settings, History. For an account that does, the server sends the names of the ten artists it played most this year to MusicBrainz once a day. Left empty, the first-run setup and Settings, Server, Features decide it.",
       "required": false,
       "mask": false
     },
@@ -353,7 +361,15 @@
       "name": "Plays to a Discord channel",
       "key": "HEDDOHON_DISCORD",
       "value": "",
-      "description": "true lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays to that channel. The server then sends the title, artist, album and cover of what that account plays to Discord. Left empty, the first-run setup and Settings, Features decide it.",
+      "description": "true lets an account paste a Discord webhook address under Settings, Account, and posts each track it plays to that channel. The server then sends the title, artist, album and cover of what that account plays to Discord. Left empty, the first-run setup and Settings, Server, Features decide it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Discord covers from this server",
+      "key": "HEDDOHON_DISCORD_COVERS",
+      "value": "",
+      "description": "true has Discord fetch the cover for the desktop app's activity from this server, by a link that works for a day, so Discord learns the address the app opens the server at. A sign-in proxy in front of the server blocks it. Off, the cover is Cover Art Archive's. Left empty, the first-run setup and Settings, Server, Features decide it.",
       "required": false,
       "mask": false
     },
@@ -361,7 +377,7 @@
       "name": "ListenBrainz from this server",
       "key": "HEDDOHON_LISTENBRAINZ",
       "value": "",
-      "description": "true lets each account paste a ListenBrainz user token of its own under Settings, Account, and scrobbles what it plays. The server then sends the title, artist and album of what that account plays to ListenBrainz. An account that linked ListenBrainz through Navidrome keeps that one instead. Left empty, the first-run setup and Settings, Features decide it.",
+      "description": "true lets each account paste a ListenBrainz user token of its own under Settings, Account, and scrobbles what it plays. The server then sends the title, artist and album of what that account plays to ListenBrainz. An account that linked ListenBrainz through Navidrome keeps that one instead. Left empty, the first-run setup and Settings, Server, Features decide it.",
       "required": false,
       "mask": false
     },

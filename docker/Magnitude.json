@@ -1,0 +1,75 @@
+{
+  "name": "Magnitude",
+  "repo": "magnitudedev/magnitude",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://hub.docker.com/r/magnitudedev/magnitude",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--gpus=all --user=99:100",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:10100]/",
+  "icon": "https://raw.githubusercontent.com/0x1917/unraid-templates/refs/heads/master/assets/magnitude/icon.png",
+  "project": "https://github.com/magnitudedev/magnitude",
+  "description": "Magnitude is an open-source inference engine that runs open-weight models on your own hardware. It tunes its kernels for your GPU when you download a model, and serves them through a browser app and through APIs compatible with OpenAI and Anthropic. Point Open WebUI, coding agents, or anything else that speaks the OpenAI API at it. Runs on NVIDIA, AMD, and Intel GPUs (CUDA on NVIDIA, Vulkan on the others), or on the CPU. The template is pre-configured for an NVIDIA GPU. For an AMD or Intel GPU, replace `--gpus=all` with `--device=/dev/dri --group-add=GID`, where GID is what `stat -c %g /dev/dri/renderD128` prints. For the CPU only, remove `--gpus=all`.",
+  "paths": [
+    {
+      "name": "App Data",
+      "host": "/mnt/cache/appdata/magnitude",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Models, settings, logs, and the saved network key. Must be writable by uid 99 (nobody:users). Models are large: put this on a share with room for them.",
+      "required": true
+    },
+    {
+      "name": "Ollama Models",
+      "host": "",
+      "container": "/usr/share/ollama/.ollama/models",
+      "mode": "ro",
+      "description": "The path to an existing Ollama model library (the folder holding blobs/ and manifests/ directories). Files must be readable by uid 99.",
+      "required": false
+    },
+    {
+      "name": "Hugging Face Models",
+      "host": "",
+      "container": "/data/.cache/huggingface/hub",
+      "mode": "ro",
+      "description": "The path to an existing Hugging Face hub cache (the folder holding models--* directories). Files must be readable by uid 99.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Port",
+      "host": "10100",
+      "container": "10100",
+      "protocol": "tcp",
+      "description": "The browser app and both APIs (/inference/v1 for OpenAI, /inference/anthropic for Anthropic). Change the host side only; Magnitude listens on 10100 inside the container.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Password",
+      "key": "MAGNITUDE_NETWORK_KEY",
+      "value": "",
+      "description": "The API key used for every client and browser - 16 to 512 characters without spaces (e.g. the output of: openssl rand -hex 32). Leave empty to use the key Magnitude generates on first start and prints in the log.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Allowed Hosts",
+      "key": "MAGNITUDE_ALLOWED_HOSTS",
+      "value": "",
+      "description": "Extra host names the browser app may be opened under, comma-separated (e.g. tower.local,magnitude.example.com). IP addresses always work.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

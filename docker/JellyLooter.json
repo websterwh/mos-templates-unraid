@@ -14,14 +14,14 @@
   "web_ui_url": "http://[IP]:[PORT:5000]",
   "icon": "https://raw.githubusercontent.com/jlightner86/jellylooter/main/icon.png",
   "project": "https://github.com/jlightner86/jellylooter",
-  "description": "JellyLooter v3.1.0 - Sync media from remote Jellyfin/Emby servers to local storage. NEW in v3.2.0: - External API access (NZB360, Organizr, Home Assistant compatible) - 6 Dashboard layouts (Classic, Compact, Cards, List, Minimal, Large) - Redesigned tabbed Settings UI - Per-server workers (Pro) - download from multiple servers simultaneously - Resource limits (Pro) - CPU threads, process priority, I/O priority - Enhanced download statistics with per-server breakdown FREE Features: - Browse and download from 2 remote servers - Library search - find movies/shows by name - Duplicate detection with local library scanning - Rating overlays on posters (IMDB/TMDB ratings) - Quality badges (4K, 1080p, HDR, Dolby Vision, Atmos) - Content rating badges (PG-13, R, TV-MA) - Time format option (12-hour or 24-hour) - 30+ timezone options - Mobile-friendly responsive UI with hamburger menu - Download history, search/filter, keyboard shortcuts - Auto-retry failed downloads - Multi-language support (English, Spanish, German) PRO Features ($10 lifetime): - Unlimited servers and sync mappings - Per-server workers - each server gets dedicated download pool - Resource limits - control CPU, I/O, memory for NAS/low-power devices - Notifications (Discord, Telegram, 80+ services) - GPU transcoding (NVIDIA NVENC, Intel QuickSync, AMD VAAPI) - Transcoding presets: H.264, H.265/HEVC, AVI, Mobile, 4K Optimized - Transcode cache drive support (use fast SSD) - Download and bandwidth scheduling - *arr integration (Sonarr/Radarr auto-add and folder naming) - Intelligent path mapping auto-detection - Custom themes (Jellyfin, Plex, Emby, Christmas, Custom) - Multiple local servers for duplicate detection - Analytics dashboard Get Pro: https://lightwave43.gumroad.com/l/rmtmrr Confirmed working on Unraid 7.0+ / 7.2.2",
+  "description": "JellyLooter v4.0.0 - Sync media from remote Jellyfin/Emby servers to your local storage. NEW in v4.0.0: - Redesigned interface (Clean Grid or Dashboard layout) with poster sizes, quality badges and page navigation - Smarter duplicate detection (IMDb/TMDB/TVDB/AniDB IDs plus title and year) - owned items show a green check - Visual folder picker, Season folders and optional Specials, Sync Media / Sync Duplicate Media - Upgrading from v3.x keeps all servers, logins, mappings and settings FREE Features: - Browse and download from 2 remote servers, 1 local server for duplicate detection, 1 sync mapping - Season folders, folder naming with IDs, subtitles, auto-retry - TMDB / TVDB / OMDb metadata keys, download history and basic stats - English, Spanish and German PRO Features ($10 lifetime): - Unlimited servers and sync mappings, up to 10 concurrent downloads - Multi-connection downloads with crash-safe resume and file verification - Download when a server blocks downloads (original-quality stream) - Built-in WireGuard VPN with kill switch (Proton, PIA, Mullvad, IVPN, AirVPN, Windscribe, Surfshark, any WireGuard) - Sonarr / Radarr / Lidarr integration (added automatically when you download) - GPU transcoding (NVIDIA NVENC, Intel QuickSync, AMD VAAPI), scheduling, per-server downloads - Notifications (Discord, Telegram, 80+ services), detailed statistics, holiday themes GPU: NVIDIA - install the Nvidia-Driver plugin, add --runtime=nvidia to Extra Parameters and fill in the NVIDIA variables. Intel/AMD - fill in the /dev/dri device. VPN (Pro): add --cap-add=NET_ADMIN to Extra Parameters. Get Pro: https://lightwave43.gumroad.com/l/rmtmrr",
   "paths": [
     {
       "name": "Config Path",
       "host": "/mnt/cache/appdata/jellylooter",
       "container": "/config",
       "mode": "rw",
-      "description": "Path to store configuration files",
+      "description": "Where JellyLooter keeps its settings",
       "required": true
     },
     {
@@ -29,7 +29,7 @@
       "host": "",
       "container": "/storage",
       "mode": "rw",
-      "description": "Path to your media storage (where downloads will be saved)",
+      "description": "Your media share - downloads are saved inside it (for example /mnt/user/data/media)",
       "required": true
     },
     {
@@ -37,8 +37,8 @@
       "host": "",
       "container": "/cache",
       "mode": "rw",
-      "description": "(Pro) Path to cache drive for faster transcoding - download to cache, transcode, then move to array",
-      "required": true
+      "description": "(Pro) Optional fast cache drive for transcoding - transcode there, then move to the array",
+      "required": false
     }
   ],
   "ports": [
@@ -54,14 +54,38 @@
   ],
   "variables": [
     {
-      "name": "Nvidia Visible Devices",
+      "name": "Timezone",
+      "key": "TZ",
+      "value": "America/Chicago",
+      "description": "Your timezone (for logs and schedules), e.g. America/New_York, Europe/London",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Visible Devices (Pro GPU)",
       "key": "NVIDIA_VISIBLE_DEVICES",
       "value": "",
-      "description": "(Pro GPU) Set to 'all' or GPU UUID for NVIDIA transcoding. Also add --runtime=nvidia to Extra Parameters.",
+      "description": "(Pro GPU) 'all' or a GPU UUID. Also add --runtime=nvidia to Extra Parameters.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "NVIDIA Driver Capabilities (Pro GPU)",
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "",
+      "description": "(Pro GPU) Set to compute,video,utility for NVIDIA encoding",
       "required": false,
       "mask": false
     }
   ],
-  "devices": [],
+  "devices": [
+    {
+      "name": "Intel QuickSync / AMD VAAPI (Pro GPU)",
+      "host": "",
+      "container": "/dev/dri",
+      "description": "(Pro GPU) Set to /dev/dri to use an Intel or AMD GPU for transcoding",
+      "required": false
+    }
+  ],
   "labels": []
 }

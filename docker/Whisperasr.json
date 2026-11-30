@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:9000]/docs",
   "icon": "https://raw.githubusercontent.com/hernandito/docker-templates/master/hernando/whisper-asr.png",
   "project": "https://github.com/ahmetoner/whisper-asr-webservice",
-  "description": "GPU accelerated Whisper ASR Webservice using the faster-whisper engine, exposing an HTTP API that returns word-level timestamps. This image ALSO contains WhisperX (word-alignment), which SubSyncarr calls directly - no separate install. Models are stored on the host (ASR_MODEL_PATH) so they are NOT baked into the docker image. The two \"SubSyncarr patch\" file-mappings at the bottom bind-mount SubSyncarr's patched engine files over the image's copies, which adds the multilingual=true per-segment language option to /asr and survives image upgrades (no re-apply needed). Leave those two mappings empty if you do not use SubSyncarr.",
+  "description": "GPU-accelerated Whisper ASR Webservice: speech-to-text over a simple HTTP API (transcribe or translate audio/video, with word-level timestamps; output as txt, srt, vtt, tsv or json). Uses the official onerahmet image unchanged, so it updates normally with the Docker \"Update\" button. Models are stored on the host (Models path below), not inside the docker image. Upgrading from an older version of this template: if your container has two \"SubSyncarr patch\" paths (Edit container, Show more settings), clear both of them and click Apply. Older versions of this template filled them in, and they stop the container from starting after an image update.",
   "paths": [
     {
       "name": "Models",
@@ -23,22 +23,6 @@
       "mode": "rw",
       "description": "Host folder that persists downloaded models. Keeps the model OUT of the docker image.",
       "required": true
-    },
-    {
-      "name": "SubSyncarr patch: webservice.py",
-      "host": "/mnt/cache/appdata/subsync-build/wasr-multilingual-patch/webservice.py",
-      "container": "/app/app/webservice.py",
-      "mode": "ro",
-      "description": "SubSyncarr multilingual patch - bind-mounts the patched file over the image's copy (adds the ?multilingual=true query param to /asr). Survives image upgrades, so no manual re-apply. Leave EMPTY if you do not use SubSyncarr.",
-      "required": false
-    },
-    {
-      "name": "SubSyncarr patch: faster_whisper_engine.py",
-      "host": "/mnt/cache/appdata/subsync-build/wasr-multilingual-patch/faster_whisper_engine.py",
-      "container": "/app/app/asr_models/faster_whisper_engine.py",
-      "mode": "ro",
-      "description": "SubSyncarr multilingual patch - bind-mounts the patched file over the image's copy (passes multilingual through to faster-whisper). Survives image upgrades. Leave EMPTY if you do not use SubSyncarr.",
-      "required": false
     }
   ],
   "ports": [
@@ -57,7 +41,7 @@
       "name": "ASR_ENGINE",
       "key": "ASR_ENGINE",
       "value": "faster_whisper",
-      "description": "Engine: openai_whisper, faster_whisper, or whisperx. Use faster_whisper (it supports SubSyncarr's multilingual=true per-segment detection). WhisperX is still in the image and SubSyncarr calls its aligner directly - do NOT set this to whisperx (its engine mode currently fails at startup on this image).",
+      "description": "Engine: faster_whisper (recommended: fastest, lowest VRAM), openai_whisper, or whisperx.",
       "required": true,
       "mask": false
     },
@@ -73,7 +57,7 @@
       "name": "ASR_QUANTIZATION",
       "key": "ASR_QUANTIZATION",
       "value": "int8",
-      "description": "Model precision: float32, float16, int8. On GPU this DEFAULTS to float32 (huge). Use int8 so large-v3 fits in ~2.5GB VRAM (needed for 6GB cards like a GTX 1660 Ti); use float16 on bigger cards for max accuracy.",
+      "description": "Model precision: float32, float16, int8. On GPU this DEFAULTS to float32 (huge). Use int8 so large-v3 fits in ~2.5 GB VRAM (needed for 6 GB cards like a GTX 1660 Ti); use float16 on bigger cards for max accuracy.",
       "required": true,
       "mask": false
     },
@@ -114,6 +98,30 @@
       "key": "MODEL_IDLE_TIMEOUT",
       "value": "0",
       "description": "Seconds of inactivity before the model is unloaded from VRAM (0 = keep loaded). Set e.g. 300 to free the GPU between jobs at the cost of a reload delay.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ASR_VAD_FILTER",
+      "key": "ASR_VAD_FILTER",
+      "value": "false",
+      "description": "true = skip silent parts of the audio by default (voice activity detection, faster_whisper only). Each request can still override it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API_KEY",
+      "key": "API_KEY",
+      "value": "",
+      "description": "Optional. When set, every request must send this key in the X-API-Key header. Leave empty for no key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "LOG_LEVEL",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "DEBUG, INFO, WARNING or ERROR.",
       "required": false,
       "mask": false
     }

@@ -1,0 +1,76 @@
+{
+  "name": "Credit-KeepAlive",
+  "repo": "ghcr.io/rcodehub/credit-keepalive:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/rcodehub/Credit-Keepalive/pkgs/container/credit-keepalive",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8080]/",
+  "icon": "https://raw.githubusercontent.com/rcodehub/Credit-Keepalive/main/unraid/credit-keepalive.png",
+  "project": "https://github.com/rcodehub/Credit-Keepalive",
+  "description": "Keeps a family's credit cards in use so banks don't close them for inactivity. Each card shows as a tile grouped by owner, and each owner gets reminders on their own phone or by email when a card is due. BETA: under active development and updated often. Includes a built-in ntfy server for phone notifications. Only the last 4 digits of each card are stored. Created entirely by AI (Claude). Tested, but not in every situation. Do your own due diligence before exposing it to the internet.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/credit-keepalive",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Required. Database, settings and card pictures. Back up this folder.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "8686",
+      "container": "8080",
+      "protocol": "tcp",
+      "description": "Required. Port for the web interface. Keep the default unless it clashes with another app.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Phone notifications port",
+      "host": "2586",
+      "container": "2586",
+      "protocol": "tcp",
+      "description": "Required for phone alerts. Port the ntfy phone app connects to on your network. Keep the default unless it clashes with another app. The phone address is set in the app's Settings page.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Login password",
+      "key": "APP_PASSWORD",
+      "value": "",
+      "description": "Optional. Sets the login password on first start. Leave blank to choose one on your first visit.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Behind a reverse proxy (TRUST_PROXY)",
+      "key": "TRUST_PROXY",
+      "value": "",
+      "description": "Optional, leave blank unless you use a reverse proxy. Set to 1 only if Nginx Proxy Manager, Traefik, Caddy or a Cloudflare Tunnel sits in front of this app. The app then counts failed logins by each visitor's real address, which the proxy passes along. Without this, everyone behind the proxy looks like one address, so one person's mistakes can lock everyone out for five minutes. Leave blank when you reach the app directly by IP address. Setting it to 1 without a proxy lets anyone fake an address and avoid the lockout.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Time zone",
+      "key": "TZ",
+      "value": "America/New_York",
+      "description": "Optional. Time zone for the daily reminder check. Defaults to New York.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

@@ -1,0 +1,107 @@
+{
+  "name": "Audiotheca",
+  "repo": "ghcr.io/cephyrixzyth/audiotheca:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/cephyrixzyth/Audiotheca/pkgs/container/audiotheca",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/cephyrixzyth/unraid-templates/main/audiotheca/icon.png",
+  "project": "https://github.com/cephyrixzyth/Audiotheca",
+  "description": "Audiotheca scans, identifies, deduplicates and plans the restructuring of large audio-software and sample libraries stored on your array. It lists archive contents without extracting, finds duplicate products with strict matching, proposes vendor-folder routing, and writes CSV/JSON reports before anything moves. Dry-run is the default, and nothing is ever permanently deleted: suspected duplicates go to a review folder. The browser UI (nginx) and the API engine run together in this one container. Mount your library read-only for dry-run scans. Before you click Apply, set the two required secrets (API token and proxy secret) to two different long random strings. You can generate each one with: openssl rand -hex 32",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/audiotheca",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Reports, scan cache and feedback files (AUDIOTHECA_HOME).",
+      "required": true
+    },
+    {
+      "name": "Library",
+      "host": "",
+      "container": "/library",
+      "mode": "ro",
+      "description": "Your audio library share on the array, for example /mnt/user/audio. Read-only is recommended; change to read/write only when you are ready for live moves.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "4210",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Browser UI port. The UI proxies /api to the engine inside the container, so the API port does not need to be published.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "API token",
+      "key": "AUDIOTHECA_API_TOKEN",
+      "value": "",
+      "description": "Required. A long random string (openssl rand -hex 32).",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Proxy secret",
+      "key": "AUDIOTHECA_PROXY_SECRET",
+      "value": "",
+      "description": "Required. Shared secret between the UI proxy and the API. Must be different from the API token (openssl rand -hex 32).",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "AUDIOTHECA_HOME",
+      "key": "AUDIOTHECA_HOME",
+      "value": "/data",
+      "description": "Workspace path inside the container. Leave as /data.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "AUDIOTHECA_LIBRARY_ROOT",
+      "key": "AUDIOTHECA_LIBRARY_ROOT",
+      "value": "/library",
+      "description": "Library root inside the container. Must match the Library container path.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "AUDIOTHECA_LIBRARY_ROOTS",
+      "key": "AUDIOTHECA_LIBRARY_ROOTS",
+      "value": "/library",
+      "description": "Comma-separated allowlist of paths the engine may touch.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "AUDIOTHECA_DISABLE_TOKEN_BOOTSTRAP",
+      "key": "AUDIOTHECA_DISABLE_TOKEN_BOOTSTRAP",
+      "value": "1",
+      "description": "Keep 1. Browser sessions are minted through the proxy secret only.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SEARXNG_URL",
+      "key": "SEARXNG_URL",
+      "value": "",
+      "description": "Optional SearXNG base URL for vendor research, for example http://192.168.1.10:8081. Leave empty if you do not run SearXNG.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

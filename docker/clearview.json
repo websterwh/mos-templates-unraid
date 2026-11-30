@@ -1,0 +1,195 @@
+{
+  "name": "clearview",
+  "repo": "ghcr.io/brunolauzon/clearview:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/brunolauzon/clearview/pkgs/container/clearview",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:7878]/",
+  "icon": "https://raw.githubusercontent.com/brunolauzon/clearview/main/assets/icon.png",
+  "project": "https://github.com/brunolauzon/clearview",
+  "description": "Terminal-style dashboard for your Unraid server, in the spirit of k9s. Discovers your Docker containers and opens their WebUIs on click, shows CPU, memory and per-disk usage, UniFi network stats and Protect cameras, Deluge torrent stats, firing Grafana alerts, who is streaming on Plex (via Tautulli), and links to other devices on your network. Everything except the Docker socket and the disk mount is optional.",
+  "paths": [
+    {
+      "name": "Docker socket",
+      "host": "/var/run/docker.sock",
+      "container": "/var/run/docker.sock",
+      "mode": "ro",
+      "description": "Used to discover containers. Clearview only lists and inspects them.",
+      "required": true
+    },
+    {
+      "name": "Array and pools (disk usage)",
+      "host": "/mnt",
+      "container": "/host/mnt",
+      "mode": "ro",
+      "description": "Used for disk usage only (statfs). Every folder under it is shown: user, cache, disk1..n, pools.",
+      "required": true
+    },
+    {
+      "name": "Config folder",
+      "host": "/mnt/cache/appdata/clearview",
+      "container": "/config",
+      "mode": "rw",
+      "description": "Where the settings you change in the UI are saved (links, categories, container settings). Must be read-write.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI port",
+      "host": "7878",
+      "container": "7878",
+      "protocol": "tcp",
+      "description": "Port the dashboard listens on.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Server name",
+      "key": "HOST_NAME",
+      "value": "tower",
+      "description": "Name shown in the header and browser tab.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Server IP",
+      "key": "HOST_IP",
+      "value": "",
+      "description": "Your server's LAN address, used for container WebUI links. Leave blank to use the address you type in the browser.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tautulli URL",
+      "key": "TAUTULLI_URL",
+      "value": "",
+      "description": "Enables Plex stats. Example: http://192.168.1.10:8181",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Tautulli API key",
+      "key": "TAUTULLI_API_KEY",
+      "value": "",
+      "description": "Tautulli > Settings > Web Interface > API key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Grafana URL",
+      "key": "GRAFANA_URL",
+      "value": "",
+      "description": "Enables alerts. Example: http://192.168.1.10:3000",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Grafana token",
+      "key": "GRAFANA_TOKEN",
+      "value": "",
+      "description": "Service account token with the Viewer role.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "UniFi console URL",
+      "key": "UNIFI_URL",
+      "value": "",
+      "description": "Enables the network box. Your UniFi console, for example https://192.168.1.1",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UniFi API key",
+      "key": "UNIFI_API_KEY",
+      "value": "",
+      "description": "UniFi Network, Settings, Control Plane, Integrations, Create API Key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Accept UniFi self-signed certificate",
+      "key": "UNIFI_INSECURE",
+      "value": "",
+      "description": "Set to 1 if the console uses its own certificate. This skips certificate checking for UniFi only, so a device on your network could impersonate the console and capture the key.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UniFi Protect cameras",
+      "key": "UNIFI_PROTECT",
+      "value": "",
+      "description": "Cameras and their latest events appear when the UniFi settings are filled in and the console runs Protect. Set to 0 to leave them out: anyone who can open the dashboard sees camera names and detection times.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UniFi site",
+      "key": "UNIFI_SITE",
+      "value": "",
+      "description": "Only if you have more than one site.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Deluge web URL",
+      "key": "DELUGE_URL",
+      "value": "",
+      "description": "Enables torrent stats while no alerts are firing. Example: http://192.168.1.10:8112",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Deluge web password",
+      "key": "DELUGE_PASSWORD",
+      "value": "",
+      "description": "The password of the Deluge web UI.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Tautulli public URL",
+      "key": "TAUTULLI_PUBLIC_URL",
+      "value": "",
+      "description": "Only if the browser must use a different address than the one above.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Grafana public URL",
+      "key": "GRAFANA_PUBLIC_URL",
+      "value": "",
+      "description": "Only if the browser must use a different address than the one above. Alert links are rewritten to it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Read-only config",
+      "key": "CONFIG_READONLY",
+      "value": "",
+      "description": "Set to 1 to turn off editing settings in the UI. Clearview has no login, so use this if untrusted devices can reach it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Docker host",
+      "key": "DOCKER_HOST",
+      "value": "",
+      "description": "Advanced: tcp://host:2375 to use a docker-socket-proxy instead of the socket mount.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

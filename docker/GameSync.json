@@ -1,0 +1,59 @@
+{
+  "name": "GameSync",
+  "repo": "ghcr.io/mehdimp4/gamesync-server:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://github.com/MEHDImp4/GameSync/pkgs/container/gamesync-server",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETUID --cap-add=SETGID",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8787]",
+  "icon": "https://raw.githubusercontent.com/MEHDImp4/GameSync/main/apps/desktop/src-tauri/icons/icon.png",
+  "project": "https://github.com/MEHDImp4/GameSync",
+  "description": "Experimental self-hosted server for synchronizing game saves between Windows and Linux computers. Choose an empty appdata directory and install the GameSync desktop client separately. Create the first pairing code from the container console as explained in the setup guide. The API uses HTTP: restrict access to a trusted network and use HTTPS through a reverse proxy or Tailscale Serve. Keep independent backups of your saves.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/gamesync",
+      "container": "/var/lib/gamesync",
+      "mode": "rw",
+      "description": "Persistent server data. Choose a dedicated empty directory for a new installation.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Server port",
+      "host": "8787",
+      "container": "8787",
+      "protocol": "tcp",
+      "description": "HTTP API port. Restrict access and use HTTPS for clients.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Revisions to keep",
+      "key": "GAMESYNC_KEEP_COUNT",
+      "value": "20",
+      "description": "Initial retention count; an administrator can later change the saved server policy.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Retention days",
+      "key": "GAMESYNC_KEEP_DAYS",
+      "value": "30",
+      "description": "Initial retention age; an administrator can later change the saved server policy.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

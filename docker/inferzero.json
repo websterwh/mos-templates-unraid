@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8090]/",
   "icon": null,
   "project": "https://github.com/rizagp/inferzero",
-  "description": "Local inference server for Intel Arc GPUs using Intel's Level Zero and OpenCL runtime. This template uses a container image built and published from the reproducible Dockerfile in the catduck templates repository; it is not the locally built Uranium image. Install the required Unraid kernel separately: download the matching custom kernel release, follow its release instructions, and install it manually on the host before enabling GPU passthrough. Docker and Community Applications never install or modify the host kernel. No public kernel release link is available yet; do not install this template for GPU use until the matching release and its manual install and rollback instructions are published. Setup: set Model to a catalog key (default 4b) or a path to a GGUF file in the Models folder. Models download from Hugging Face into that persistent folder; model files can be several GB or more. The Cache folder stores compiled kernels and runtime state. Grant /dev/dri/renderD128 to the container through the GPU device setting and select the Intel render node that matches your GPU; set GPU count to the number of Intel GPUs intended for one model. Intel GPU inference only; NVIDIA is not an Inferzero backend. The Web UI and OpenAI-compatible API have no built-in authentication. Keep the web port on a trusted LAN or bind it to loopback behind a secured reverse proxy; do not expose it directly to the internet. The container runs as root, so files written to mapped folders may be root-owned. Full install, GPU, storage, security, and kernel guidance: https://github.com/catduckgnaf/catduck-Unraid-templates#inferzero",
+  "description": "Local inference server for Intel Arc GPUs using Intel's Level Zero and OpenCL runtime. This template uses the reproducible image published from the Dockerfile in the catduck templates repository; it is not the locally built Uranium image. Standard inference requires a compatible Intel GPU driver in the Unraid host kernel. The optional experimental Unraid P2P kernel is not required; review the versioned installation and rollback guidance linked in the repository README before considering it. Set Model to an Inferzero catalog key or a GGUF path in the persistent Models folder. Models and any required mmproj vision projector must be accessible in the Hugging Face cache mapping. Cache persists compiled kernels and runtime state. Map the Intel GPU render node(s) selected on this host; render node numbers are host-specific. GPU count controls splitting one model across that many GPUs, not GPU discovery. Intel GPU inference only; NVIDIA is not an Inferzero backend. The Web UI and OpenAI-compatible API have no built-in authentication. Keep the web port on a trusted LAN or behind a secured reverse proxy; do not expose it directly to the internet. The container runs as root, so mapped files may be root-owned. Full setup, storage, multi-GPU and version-specific guidance: https://github.com/catduckgnaf/catduck-Unraid-templates#inferzero",
   "paths": [
     {
       "name": "Models",
@@ -72,11 +72,18 @@
   ],
   "devices": [
     {
-      "name": "Intel GPU render device",
+      "name": "Intel GPU 1 render device",
       "host": "/dev/dri/renderD128",
       "container": "/dev/dri/renderD128",
-      "description": "Intel GPU render node. Select the matching /dev/dri/renderD* node on this Unraid host.",
+      "description": "First Intel GPU render node. Select the matching /dev/dri/renderD* node on this Unraid host; node numbers can change after reboot or hardware changes.",
       "required": true
+    },
+    {
+      "name": "Intel GPU 2 render device (optional)",
+      "host": "",
+      "container": "/dev/dri/renderD129",
+      "description": "Optional second Intel GPU render node for multi-GPU inference. Select the host's matching render node; set GPU count to 2 only when both devices are mapped and the model supports splitting.",
+      "required": false
     }
   ],
   "labels": []

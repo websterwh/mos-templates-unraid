@@ -1,0 +1,115 @@
+{
+  "name": "Papigator",
+  "repo": "ghcr.io/donsebby/papigator:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/donsebby/papigator-server/pkgs/container/papigator",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--security-opt no-new-privileges:true",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/app",
+  "icon": "https://raw.githubusercontent.com/donsebby/papigator-server/main/app/static/icon.png",
+  "project": "https://github.com/donsebby/papigator-server",
+  "description": "Self-hosted document archive for families. Upload or scan letters, invoices and contracts: Papigator runs OCR, makes everything full-text searchable and can use a local AI (Ollama or any OpenAI-compatible server) for titles, senders, dates, deadlines and tags. Web app in the browser, optional iPhone/iPad app. First start: open the web UI, click \"Ersteinrichtung\" (first-run setup), enter the setup token you chose below and create the first admin. After that the token no longer works; more users are added in the settings. Scanner: let your scanner write into inbox/USERNAME/ inside the app data folder, or map a share of your choice to the optional scanner inbox path.",
+  "paths": [
+    {
+      "name": "App data",
+      "host": "/mnt/cache/appdata/papigator",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Database, PDFs, thumbnails and the scanner inbox (inbox/USERNAME/).",
+      "required": true
+    },
+    {
+      "name": "Backups",
+      "host": "/mnt/cache/backups/papigator",
+      "container": "/backup",
+      "mode": "rw",
+      "description": "Nightly snapshots (03:00). Best on the array or a second disk, not on the same pool as the app data.",
+      "required": true
+    },
+    {
+      "name": "Scanner inbox (optional)",
+      "host": "",
+      "container": "/data/inbox",
+      "mode": "rw",
+      "description": "Optional share your scanner writes to. Put each user's scans in a subfolder named like the Papigator username in lower case (e.g. /mnt/user/scans/alex/); scans directly in the share go to the first admin. Empty: inbox/ inside the app data folder.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8000",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Web app and API (also used by the iPhone/iPad app).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Setup token",
+      "key": "PAPIGATOR_TOKEN",
+      "value": "",
+      "description": "Required. Any long random string (e.g. openssl rand -hex 24). You enter it once in the web UI to create the first admin; it stops working as soon as a user exists.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Secret key",
+      "key": "PAPIGATOR_SECRET_KEY",
+      "value": "",
+      "description": "Recommended: openssl rand -base64 32, and keep a copy in your password manager \u2013 a restored backup needs the same key for stored mail passwords and share link addresses. Empty: Papigator creates one in the app data folder (.papigator.key). Do not change it later.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "AI server URL",
+      "key": "PAPIGATOR_LLM_URL",
+      "value": "",
+      "description": "Optional, OpenAI-compatible API, e.g. Ollama: http://UNRAID-IP:11434/v1. Empty = no AI. Can also be set later in the web app (Settings \u2192 AI recognition).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "AI model",
+      "key": "PAPIGATOR_LLM_MODEL",
+      "value": "gemma4:e4b",
+      "description": "Model name on the AI server.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Language",
+      "key": "PAPIGATOR_LANGUAGE",
+      "value": "de",
+      "description": "Language of the texts the AI writes (titles, summaries, new tags) and of the weekly summary mail: de = German, en = English. Can also be changed later in the web app (Settings \u2192 AI recognition). The web app itself follows the browser language.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID the server runs as (Unraid: 99 = nobody).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID the server runs as (Unraid: 100 = users).",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

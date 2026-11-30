@@ -1,0 +1,75 @@
+{
+  "name": "unraid-launcher",
+  "repo": "ghcr.io/wranglatang/unraid-launcher:latest",
+  "category": [
+    "System"
+  ],
+  "registry": "https://ghcr.io/wranglatang/unraid-launcher",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": "--user=99:100 --security-opt=no-new-privileges:true --cap-drop=ALL",
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]/",
+  "icon": "https://raw.githubusercontent.com/wranglatang/UNRAID-Launcher/main/public/icons/launcher-512-v1.png",
+  "project": "https://github.com/wranglatang/UNRAID-Launcher",
+  "description": "A quick, phone-first launcher for your Unraid services. Discover Docker containers through the Unraid API, pin favourite apps, arrange folders and open services using your destination hostname. Layouts are saved on the server and shared across devices. Enter your Unraid WebGUI address and an API key with Docker read permission below. Set your Tailscale MagicDNS hostname, or leave it empty to manage the hostname in Settings. Tailscale is not installed in this container. Intended for a trusted private network: there is no login, and anyone who can reach the launcher can view and edit the shared dashboard.",
+  "paths": [
+    {
+      "name": "Dashboard data",
+      "host": "/mnt/cache/appdata/unraid-launcher/data",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent favourites, folders and preferences. The Unraid template runs as UID 99 and GID 100. Preserve this mapping when updating.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web interface",
+      "host": "9999",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "Host port for the launcher web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Unraid WebGUI address",
+      "key": "UNRAID_URL",
+      "value": "",
+      "description": "Your server HTTP or HTTPS WebGUI origin, reachable from this container. Include a port if needed. Do not use localhost; the launcher appends the GraphQL path.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Unraid API key",
+      "key": "UNRAID_API_KEY",
+      "value": "",
+      "description": "An Unraid API key with permission to read Docker container information. The key stays in the backend environment. Protect container templates and backups.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "Destination hostname",
+      "key": "TAILSCALE_HOSTNAME",
+      "value": "",
+      "description": "Your Tailscale MagicDNS hostname, without a protocol, port or path. Leave empty to choose the hostname in the launcher Settings.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Demo mode",
+      "key": "DEMO_MODE",
+      "value": "false",
+      "description": "Keep false for a real server. True uses illustrative sample services instead of connecting to Unraid.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

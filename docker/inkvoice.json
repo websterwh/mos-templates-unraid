@@ -1,0 +1,139 @@
+{
+  "name": "inkvoice",
+  "repo": "ghcr.io/pigontech/inkvoice:latest",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/pigontech/inkvoice/pkgs/container/inkvoice",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:3000]/",
+  "icon": "https://raw.githubusercontent.com/pigontech/unraid-templates/main/icon.png",
+  "project": "https://inkvoice.app",
+  "description": "Inkvoice is open-source (MIT) invoicing for freelancers and small teams. Create invoices, quotes, recurring invoices and credit notes with customizable PDF templates, take online payments with your own Stripe and PayPal accounts, track expenses, bill in several currencies and export reports as CSV. German and French e-invoicing (XRechnung, ZUGFeRD, Factur-X) is an opt-in module. Multi-user with roles, single sign-on (OIDC) and a UI in English, Turkish, Spanish, German and French. Everything is stored in one SQLite file in the appdata folder, and the container uses around 50 to 100 MB of RAM. After the first start, sign in as admin with the password you set in ADMIN_PASS. The template is published by the Inkvoice maintainers.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "host": "/mnt/cache/appdata/inkvoice",
+      "container": "/app/data",
+      "mode": "rw",
+      "description": "Holds the SQLite database (invoice.db) and its automatic backups. Back this folder up.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI",
+      "host": "3000",
+      "container": "3000",
+      "protocol": "tcp",
+      "description": "HTTP port for the Inkvoice web interface.",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "JWT_SECRET",
+      "key": "JWT_SECRET",
+      "value": "",
+      "description": "Session signing secret, at least 32 characters. Generate one in the Unraid terminal with: openssl rand -hex 32",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "ADMIN_PASS",
+      "key": "ADMIN_PASS",
+      "value": "",
+      "description": "Password for the first admin account. It is only used when the database is created, so change it later inside the app.",
+      "required": true,
+      "mask": true
+    },
+    {
+      "name": "ADMIN_USER",
+      "key": "ADMIN_USER",
+      "value": "admin",
+      "description": "Username for the first admin account.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "COOKIE_SECURE",
+      "key": "COOKIE_SECURE",
+      "value": "false|true",
+      "description": "Keep false when you open Inkvoice over plain http on your LAN. Set true once it is served over https through a reverse proxy.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PUBLIC_BASE_URL",
+      "key": "PUBLIC_BASE_URL",
+      "value": "",
+      "description": "The address clients use to reach Inkvoice, for example https://invoices.example.com. Used for invoice links in emails and for single sign-on. Leave empty for LAN-only use.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ENABLE_HSTS",
+      "key": "ENABLE_HSTS",
+      "value": "false|true",
+      "description": "Send the HSTS header. Only set true when Inkvoice is always reached over https.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP_HOST",
+      "key": "SMTP_HOST",
+      "value": "",
+      "description": "SMTP server for sending invoices by email. Optional, and can also be set inside the app.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP_PORT",
+      "key": "SMTP_PORT",
+      "value": "587",
+      "description": "SMTP port.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP_USER",
+      "key": "SMTP_USER",
+      "value": "",
+      "description": "SMTP username.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP_PASS",
+      "key": "SMTP_PASS",
+      "value": "",
+      "description": "SMTP password.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "SMTP_FROM",
+      "key": "SMTP_FROM",
+      "value": "",
+      "description": "Sender address for outgoing email, for example billing@example.com.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "SMTP_SECURE",
+      "key": "SMTP_SECURE",
+      "value": "false|true",
+      "description": "Set true for implicit TLS (usually port 465). Keep false for STARTTLS on port 587.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

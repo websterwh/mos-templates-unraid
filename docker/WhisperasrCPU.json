@@ -1,6 +1,6 @@
 {
   "name": "Whisper-asr-CPU",
-  "repo": "onerahmet/openai-whisper-asr-webservice:latest-gpu",
+  "repo": "onerahmet/openai-whisper-asr-webservice:latest",
   "category": [
     "Media"
   ],
@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:9000]/docs",
   "icon": "https://raw.githubusercontent.com/hernandito/docker-templates/master/hernando/whisper-asr.png",
   "project": "https://github.com/ahmetoner/whisper-asr-webservice",
-  "description": "CPU-ONLY Whisper ASR Webservice (no NVIDIA GPU required). Same faster-whisper HTTP API with word-level timestamps, but transcription runs on the CPU + system RAM. It WORKS but is MUCH slower than GPU - expect roughly 5-15x longer (a 50-min episode can take well over an hour). This uses the SAME image as the GPU template on purpose, so WhisperX and the SubSyncarr multilingual patch are guaranteed compatible; it simply never requests a GPU and sets ASR_DEVICE=cpu. (The image carries CUDA libraries it won't use - it still runs fine on a GPU-less box. Advanced users can swap the Repository tag to onerahmet/openai-whisper-asr-webservice:latest for a smaller CPU image, but then verify the patch files still match.) NOTE: WhisperX word-alignment on CPU is extremely slow, so SubSyncarr skips or down-scopes alignment on CPU-only setups. Leave the two \"SubSyncarr patch\" mappings empty if you do not use SubSyncarr.",
+  "description": "CPU-ONLY Whisper ASR Webservice (no NVIDIA GPU required): speech-to-text over a simple HTTP API (transcribe or translate audio/video, with word-level timestamps; output as txt, srt, vtt, tsv or json). Transcription runs on the CPU and system RAM: it works, but is MUCH slower than GPU (roughly 5-15x; a 50-minute episode can take well over an hour). Uses the official onerahmet CPU image unchanged, so it updates normally with the Docker \"Update\" button. Upgrading from an older version of this template: if your container has two \"SubSyncarr patch\" paths (Edit container, Show more settings), clear both of them and click Apply. Older versions of this template filled them in, and they stop the container from starting after an image update.",
   "paths": [
     {
       "name": "Models",
@@ -23,22 +23,6 @@
       "mode": "rw",
       "description": "Host folder that persists downloaded models. Keeps the model OUT of the docker image.",
       "required": true
-    },
-    {
-      "name": "SubSyncarr patch: webservice.py",
-      "host": "/mnt/cache/appdata/subsync-build/wasr-multilingual-patch/webservice.py",
-      "container": "/app/app/webservice.py",
-      "mode": "ro",
-      "description": "SubSyncarr multilingual patch - bind-mounts the patched file over the image's copy. Survives image upgrades. Leave EMPTY if you do not use SubSyncarr.",
-      "required": false
-    },
-    {
-      "name": "SubSyncarr patch: faster_whisper_engine.py",
-      "host": "/mnt/cache/appdata/subsync-build/wasr-multilingual-patch/faster_whisper_engine.py",
-      "container": "/app/app/asr_models/faster_whisper_engine.py",
-      "mode": "ro",
-      "description": "SubSyncarr multilingual patch - bind-mounts the patched file over the image's copy. Survives image upgrades. Leave EMPTY if you do not use SubSyncarr.",
-      "required": false
     }
   ],
   "ports": [
@@ -57,7 +41,7 @@
       "name": "ASR_ENGINE",
       "key": "ASR_ENGINE",
       "value": "faster_whisper",
-      "description": "Use faster_whisper (supports SubSyncarr's multilingual=true). Do NOT set to whisperx.",
+      "description": "Engine: faster_whisper (recommended: fastest on CPU), openai_whisper, or whisperx.",
       "required": true,
       "mask": false
     },
@@ -106,6 +90,30 @@
       "key": "MODEL_IDLE_TIMEOUT",
       "value": "0",
       "description": "Seconds of inactivity before the model is unloaded from RAM (0 = keep loaded). Set e.g. 300 to free RAM between jobs at the cost of a reload delay.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ASR_VAD_FILTER",
+      "key": "ASR_VAD_FILTER",
+      "value": "false",
+      "description": "true = skip silent parts of the audio by default (voice activity detection, faster_whisper only). Each request can still override it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "API_KEY",
+      "key": "API_KEY",
+      "value": "",
+      "description": "Optional. When set, every request must send this key in the X-API-Key header. Leave empty for no key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "LOG_LEVEL",
+      "key": "LOG_LEVEL",
+      "value": "INFO",
+      "description": "DEBUG, INFO, WARNING or ERROR.",
       "required": false,
       "mask": false
     }

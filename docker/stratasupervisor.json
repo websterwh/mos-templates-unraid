@@ -14,7 +14,7 @@
   "web_ui_url": "http://[IP]:[PORT:8081]/",
   "icon": "https://raw.githubusercontent.com/sognix/strata-supervisor/main/unraid/strata-supervisor.png",
   "project": "https://github.com/sognix/strata-supervisor",
-  "description": "Web UI for Strata, the local LLM server for large mixture-of-experts models (Qwen) on consumer GPUs. Built on the official Strata image: keep several model configs side by side and load or unload one at a time, only by hand. Nothing loads at container start, nothing swaps by itself. Strata downloads a model on its first load; your own GGUF files work too. - Multi-GPU: one role per card (main, helper, off), also across different cards. - RAM mode per model: all experts in RAM, only what no card holds, a RAM budget, or straight from the model files. - OpenAI- and Anthropic-compatible API on port 8080 while a model is loaded. Pick the image for your card when you install: the default tag is for NVIDIA RTX 20 to 50 with driver 580 or newer; the other tags cover older NVIDIA cards and AMD RX 7000, RX 9000 and Strix Halo. NVIDIA needs the Nvidia-Driver plugin. Models are 60 to 190 GB each: put the Strata data path on a fast disk with room. The web UI has no login: keep it on your LAN and set \"Allowed host names\". Unofficial private project, not affiliated with the Strata project.",
+  "description": "Web UI for Strata, the local LLM server for large mixture-of-experts models (Qwen) on consumer GPUs. Built on the official Strata image: keep several model configs side by side and load or unload one at a time, only by hand. Nothing loads at container start, nothing swaps by itself. Strata downloads a model on its first load; your own GGUF files work too. - Multi-GPU: one role per card (main, helper, off), also across different cards. - RAM mode per model: all experts in RAM, only what no card holds, a RAM budget, or straight from the model files. - OpenAI- and Anthropic-compatible API on the web UI port under /v1 while a model is loaded. A separate API port is optional: add a port with container port 8080. Pick the image for your card when you install: the default tag is for NVIDIA RTX 20 to 50 with driver 580 or newer; the other tags cover older NVIDIA cards and AMD RX 7000, RX 9000 and Strix Halo. NVIDIA needs the Nvidia-Driver plugin. Models are 60 to 190 GB each: put the Strata data path on a fast disk with room. The web UI has no login: keep it on your LAN and set \"Allowed host names\". Unofficial private project, not affiliated with the Strata project.",
   "paths": [
     {
       "name": "Strata data",
@@ -47,16 +47,7 @@
       "host": "8081",
       "container": "8081",
       "protocol": "tcp",
-      "description": "Web UI. Change only the host port here; set UI_PORT only with host networking.",
-      "required": true,
-      "mask": false
-    },
-    {
-      "name": "API port",
-      "host": "8080",
-      "container": "8080",
-      "protocol": "tcp",
-      "description": "OpenAI- and Anthropic-compatible API of the loaded model. Without a model it answers 503.",
+      "description": "Web UI and the API of the loaded model (http://server:8081/v1; without a model it answers 503). For a separate API port, add a port with container port 8080; apps using it talk to Strata directly. Change only the host port here; set UI_PORT only with host networking.",
       "required": true,
       "mask": false
     }
@@ -74,7 +65,7 @@
       "name": "Allowed host names",
       "key": "ALLOWED_HOSTS",
       "value": "",
-      "description": "Recommended: the server's IP and name, comma separated, e.g. 192.168.1.10,tower. The web UI then answers only to these names, which stops other web pages from reaching it through DNS rebinding. Empty: any name.",
+      "description": "Recommended: the server's IP and name, comma separated, e.g. 192.168.1.10,tower. The web UI then answers only to these names, which stops other web pages from reaching it through DNS rebinding. Not for the API under /v1, which Strata checks itself. Empty: any name.",
       "required": false,
       "mask": false
     },

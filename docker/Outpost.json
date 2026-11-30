@@ -1,0 +1,483 @@
+{
+  "name": "Outpost",
+  "repo": "ghcr.io/maxtrax04/outpost:latest",
+  "category": [
+    "Home Automation"
+  ],
+  "registry": "https://github.com/maxtrax04/outpost/pkgs/container/outpost",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:80]/",
+  "icon": "https://raw.githubusercontent.com/maxtrax04/outpost/main/assets/app/icon-512.png",
+  "project": "https://github.com/maxtrax04/outpost",
+  "description": "Outpost is a self-hosted, themeable weather dashboard for wall-mounted displays, tablets, and phones, with a retro terminal look. It shows current conditions, an hourly and 5-day forecast, official alerts, air quality, an optional map with rain radar, and sensor and power readings from Home Assistant or MQTT. Weather comes from Open-Meteo by default (no key needed); the National Weather Service, MET Norway, Pirate Weather, and OpenWeatherMap are also available. Set your latitude and longitude, then open the web UI. All settings are described in the README.",
+  "paths": [
+    {
+      "name": "Data",
+      "host": "/mnt/cache/appdata/outpost",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Where Outpost keeps weather.json and its settings for the dashboard, so they survive restarts.",
+      "required": true
+    },
+    {
+      "name": "Your own themes",
+      "host": "/mnt/cache/appdata/outpost/themes",
+      "container": "/config/themes",
+      "mode": "ro",
+      "description": "Optional: your own themes, one folder each with a theme.css (see docs/themes.md). Restart the container after adding one.",
+      "required": false
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web UI port",
+      "host": "8088",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "The port for the dashboard (container port 80).",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Provider",
+      "key": "OUTPOST_PROVIDER",
+      "value": "openmeteo",
+      "description": "Weather data source. See Weather providers.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Location name",
+      "key": "OUTPOST_LOCATION_NAME",
+      "value": "Goodsprings, NV",
+      "description": "Name shown at the top of the dashboard.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Latitude",
+      "key": "OUTPOST_LATITUDE",
+      "value": "35.8319",
+      "description": "Latitude in decimal degrees.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Longitude",
+      "key": "OUTPOST_LONGITUDE",
+      "value": "-115.4328",
+      "description": "Longitude in decimal degrees.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Units",
+      "key": "OUTPOST_UNITS",
+      "value": "imperial",
+      "description": "imperial (\u00b0F, mph, inHg, miles) or metric (\u00b0C, km/h, hPa, km), for the dashboard and weather.json.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Theme",
+      "key": "OUTPOST_THEME",
+      "value": "retro-crt",
+      "description": "Dashboard look. See Themes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Contact",
+      "key": "OUTPOST_CONTACT",
+      "value": "",
+      "description": "Your email address or website, so weather services can reach you. Recommended for nws, metno, and auto (and NWS alerts). It is sent in the User-Agent header, after the project page that Outpost always includes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Pirate Weather API key",
+      "key": "OUTPOST_PIRATEWEATHER_API_KEY",
+      "value": "",
+      "description": "Your free Pirate Weather API key, for pirateweather, or for auto to use Pirate Weather outside the Nordic countries and the US (and as a fallback there). Keep it private; it is only sent to Pirate Weather.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenWeatherMap API key",
+      "key": "OUTPOST_OPENWEATHERMAP_API_KEY",
+      "value": "",
+      "description": "Your OpenWeatherMap API key with a \"One Call by Call\" subscription, for openweathermap. Only home uses it. Keep it private; it is only sent to OpenWeatherMap. See OpenWeatherMap.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "OpenWeatherMap plan",
+      "key": "OUTPOST_OPENWEATHERMAP_PLAN",
+      "value": "onecall",
+      "description": "Which OpenWeatherMap services your key can use: onecall (One Call API 3.0, which needs the \"One Call by Call\" subscription) or free (the free services, which need only an account). See OpenWeatherMap.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Alerts provider",
+      "key": "OUTPOST_ALERTS_PROVIDER",
+      "value": "auto",
+      "description": "Where official alerts come from: auto (the weather provider's own; else NWS in the US; else MET Norway in Norway; else OpenWeatherMap when the weather is from it; else Pirate Weather when you have a key), nws, metno, pirateweather, openweathermap, or none. See Alerts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Theme switcher",
+      "key": "OUTPOST_THEME_SWITCHER",
+      "value": "true",
+      "description": "Show the on-screen button for the panel with the location search, themes, and display options. Set false for a kiosk display.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Community themes",
+      "key": "OUTPOST_COMMUNITY_THEMES",
+      "value": "",
+      "description": "Community themes to download when the container starts, as username/theme separated by commas. See Community themes.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Community themes ref",
+      "key": "OUTPOST_COMMUNITY_THEMES_REF",
+      "value": "main",
+      "description": "Which version of the community themes to download: a branch, tag, or commit.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Effects",
+      "key": "OUTPOST_EFFECTS",
+      "value": "full",
+      "description": "reduced turns off scanlines, glow, and animation for everyone. See Reduced effects.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Effects toggle",
+      "key": "OUTPOST_EFFECTS_TOGGLE",
+      "value": "true",
+      "description": "Show the \"Reduced effects\" checkbox in the theme panel. Set false so viewers cannot change OUTPOST_EFFECTS.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Auto dim",
+      "key": "OUTPOST_AUTO_DIM",
+      "value": "true",
+      "description": "Dim the display at night. See Day/night dimming.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dim level",
+      "key": "OUTPOST_DIM_LEVEL",
+      "value": "0.35",
+      "description": "Night brightness, from 0.05 (very dark) to 1 (no dimming).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dim mode",
+      "key": "OUTPOST_DIM_MODE",
+      "value": "sun",
+      "description": "sun follows sunset and sunrise; schedule uses fixed times.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dim start",
+      "key": "OUTPOST_DIM_START",
+      "value": "22:00",
+      "description": "Night window for schedule mode (24-hour HH:MM).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Dim end",
+      "key": "OUTPOST_DIM_END",
+      "value": "06:00",
+      "description": "Night window for schedule mode (24-hour HH:MM).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Clock",
+      "key": "OUTPOST_CLOCK",
+      "value": "auto",
+      "description": "12 shows times like 1:05 PM, 24 like 13:05, on every theme. auto follows the viewing browser's language, not the device's 12/24-hour clock setting (browsers do not share it), so a browser in US English shows 12-hour times. Each screen can also choose with the &quot;24-hour clock&quot; checkbox in the theme panel (saved in that browser), or ?clock=12 / ?clock=24 in the address.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Clock toggle",
+      "key": "OUTPOST_CLOCK_TOGGLE",
+      "value": "true",
+      "description": "Show the \"24-hour clock\" checkbox in the theme panel. Set false so viewers cannot change OUTPOST_CLOCK.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Subtitle",
+      "key": "OUTPOST_SUBTITLE",
+      "value": "",
+      "description": "Optional line under the title. Empty hides it; {date} and {time} show the current date and time.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Hourly",
+      "key": "OUTPOST_HOURLY",
+      "value": "true",
+      "description": "The hourly forecast at the top of the forecast panel: the next hours with their temperature and chance of rain. false hides it.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Air quality",
+      "key": "OUTPOST_AIR_QUALITY",
+      "value": "true",
+      "description": "Air quality and pollen on the dashboard and in weather.json, from the Copernicus Atmosphere Monitoring Service's forecasts through Open-Meteo. false turns it off. See Air quality.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Air quality index",
+      "key": "OUTPOST_AIR_QUALITY_INDEX",
+      "value": "auto",
+      "description": "us (US AQI) or european (European Air Quality Index); auto uses the US AQI in the US and its territories and the European one everywhere else.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Alerts always show",
+      "key": "OUTPOST_ALERTS_ALWAYS_SHOW",
+      "value": "false",
+      "description": "false hides the Alerts panel when there are none; true always shows it. See Alerts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Mock alerts",
+      "key": "OUTPOST_MOCK_ALERTS",
+      "value": "false",
+      "description": "With the mock provider, true always includes sample alerts (one of each severity), for trying how alerts look. See Alerts.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Location search",
+      "key": "OUTPOST_LOCATION_SEARCH",
+      "value": "true",
+      "description": "Whether screens may show places other than home. See Other places.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Location limit",
+      "key": "OUTPOST_LOCATION_LIMIT",
+      "value": "30",
+      "description": "Weather fetches an hour for places other than home, all of them together (0 or more). See Other places.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Location Pirate Weather",
+      "key": "OUTPOST_LOCATION_PIRATEWEATHER",
+      "value": "true",
+      "description": "Whether other places may use the Pirate Weather key, only from the quota home won't need before the monthly reset. false keeps it for home.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map",
+      "key": "OUTPOST_MAP",
+      "value": "false",
+      "description": "Show a map of the place shown, drawn from OpenStreetMap. Needs OUTPOST_CONTACT with the default tile server. See Map.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map zoom",
+      "key": "OUTPOST_MAP_ZOOM",
+      "value": "7",
+      "description": "How close the map is: 4 (a large region) to 12 (a town).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map tiles",
+      "key": "OUTPOST_MAP_TILES",
+      "value": "",
+      "description": "Another server for the map's vector tiles, such as https://tiles.example.org/{z}/{x}/{y}.mvt. It must use the Shortbread schema.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map radar",
+      "key": "OUTPOST_MAP_RADAR",
+      "value": "true",
+      "description": "Rain radar on the map: NOAA in the US, RainViewer elsewhere. See Map.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map radar loop",
+      "key": "OUTPOST_MAP_RADAR_LOOP",
+      "value": "false",
+      "description": "Play the past 2 hours of radar as a loop instead of showing the latest frame (never on ePaper or with reduced effects).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sensors",
+      "key": "OUTPOST_SENSORS",
+      "value": "",
+      "description": "Home Assistant entities or MQTT topics for the sensor panel, separated by commas, such as sensor.living_room_temperature, Garage=binary_sensor.garage_door, Shed=mqtt:shed/temperature. See Sensors and MQTT.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Power home",
+      "key": "OUTPOST_POWER_HOME",
+      "value": "",
+      "description": "Home Assistant entity (or mqtt: topic) with the home's power use, for the power panel. See Power.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Power solar",
+      "key": "OUTPOST_POWER_SOLAR",
+      "value": "",
+      "description": "Entity with solar production.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Power grid",
+      "key": "OUTPOST_POWER_GRID",
+      "value": "",
+      "description": "Entity with grid power, positive when importing and negative when exporting.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Power grid invert",
+      "key": "OUTPOST_POWER_GRID_INVERT",
+      "value": "false",
+      "description": "true for a grid meter that counts exports as positive.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Power battery",
+      "key": "OUTPOST_POWER_BATTERY",
+      "value": "",
+      "description": "Entity with the battery's charge in percent.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Sensors interval",
+      "key": "OUTPOST_SENSORS_INTERVAL",
+      "value": "10",
+      "description": "Seconds between sensor and power readings from Home Assistant (at least 5). MQTT readings arrive when they change.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Home Assistant URL",
+      "key": "OUTPOST_HA_URL",
+      "value": "",
+      "description": "Your Home Assistant, such as http://homeassistant.local:8123, for the sensors and power. Not needed in the add-on.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Home Assistant token",
+      "key": "OUTPOST_HA_TOKEN",
+      "value": "",
+      "description": "A long-lived access token for OUTPOST_HA_URL. Keep it private; it is only sent to Home Assistant. Not needed in the add-on.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "MQTT host",
+      "key": "OUTPOST_MQTT_HOST",
+      "value": "",
+      "description": "Your MQTT broker, such as mqtt.local or 192.168.1.20, for mqtt: readings. See MQTT. The add-on uses the Mosquitto broker add-on when this is empty.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MQTT port",
+      "key": "OUTPOST_MQTT_PORT",
+      "value": "1883",
+      "description": "The broker's port (8883 by default with TLS).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MQTT username",
+      "key": "OUTPOST_MQTT_USERNAME",
+      "value": "",
+      "description": "The broker login, if it needs one.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "MQTT password",
+      "key": "OUTPOST_MQTT_PASSWORD",
+      "value": "",
+      "description": "The broker password. Keep it private; it is only sent to the broker.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "MQTT TLS",
+      "key": "OUTPOST_MQTT_TLS",
+      "value": "false",
+      "description": "true to connect with TLS. The broker's certificate must be valid for OUTPOST_MQTT_HOST.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Update interval",
+      "key": "OUTPOST_UPDATE_INTERVAL",
+      "value": "60",
+      "description": "Seconds between data updates (at least 60). Each weather service is still asked no more often than it allows; see Request limits.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "User agent",
+      "key": "OUTPOST_USER_AGENT",
+      "value": "",
+      "description": "Advanced: replaces the whole User-Agent (normally Outpost/version (contact; +https://github.com/maxtrax04/outpost)).",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Frame ancestors",
+      "key": "OUTPOST_FRAME_ANCESTORS",
+      "value": "",
+      "description": "Comma-separated list of sites allowed to show Outpost in a frame, such as http://homeassistant.local:8123 for a Home Assistant webpage card. Empty allows only Outpost itself. See SECURITY.md.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}

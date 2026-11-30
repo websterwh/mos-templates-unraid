@@ -1,0 +1,173 @@
+{
+  "name": "Lune",
+  "repo": "ghcr.io/luneserver/lune:latest",
+  "category": [
+    "Media"
+  ],
+  "registry": "https://github.com/LuneServer/lune/pkgs/container/lune",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:5863]",
+  "icon": "https://raw.githubusercontent.com/LuneServer/lune-brand/main/png/lune-avatar-512.png",
+  "project": "https://github.com/LuneServer/lune",
+  "description": "Your universe. Your media. Lune is a self-hosted media server with built-in HTTPS and security, so there's no separate reverse proxy to set up. Direct Play, hardware-accelerated streaming, multi-user accounts with 2FA, and built-in media requests.",
+  "paths": [
+    {
+      "name": "Data Directory",
+      "host": "/mnt/cache/appdata/lune",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Persistent SQLite database, TLS certs, cached artwork, and transcode scratch",
+      "required": true
+    },
+    {
+      "name": "Media Library",
+      "host": "/mnt/cache/media",
+      "container": "/media",
+      "mode": "ro",
+      "description": "Read-only mount for your media directories",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web HTTP Port",
+      "host": "5863",
+      "container": "5863",
+      "protocol": "tcp",
+      "description": "HTTP port used for local, reverse proxy, or Tailscale modes",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HTTPS Port (ACME)",
+      "host": "443",
+      "container": "443",
+      "protocol": "tcp",
+      "description": "Optional embedded HTTPS port for LUNE_EDGE_MODE=acme (Unraid WebGUI uses host 443; use a custom br0 IP or map to a free host port)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "HTTP Redirect / ACME Port",
+      "host": "80",
+      "container": "80",
+      "protocol": "tcp",
+      "description": "Optional HTTP-01 challenge and redirect port for LUNE_EDGE_MODE=acme (Unraid WebGUI uses host 80; leave blank when using Cloudflare DNS-01)",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "Access / Edge Mode",
+      "key": "LUNE_EDGE_MODE",
+      "value": "local",
+      "description": "Choose how Lune is accessed: 'local' (LAN HTTP :5863), 'acme' (built-in Let's Encrypt HTTPS :443/:80), 'proxy' (behind NPM/SWAG/Traefik/Caddy :5863), or 'tailscale' (Tailscale Serve / Unraid Tailscale :5863)",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Public URL",
+      "key": "LUNE_PUBLIC_URL",
+      "value": "",
+      "description": "Optional canonical external URL (e.g. https://lune.example.com or https://lune.tailnet.ts.net) for Secure cookies and invite links",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User ID for file ownership in /data (Unraid default: 99 / nobody)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group ID for file ownership in /data (Unraid default: 100 / users)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "UMASK",
+      "key": "UMASK",
+      "value": "002",
+      "description": "File creation mask (default: 002)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Domain",
+      "key": "LUNE_DOMAIN",
+      "value": "",
+      "description": "Public domain name for automatic TLS certificate issuance (required when Edge Mode is 'acme')",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ACME Email",
+      "key": "LUNE_ACME_EMAIL",
+      "value": "",
+      "description": "Contact email for Let's Encrypt notifications (optional, for 'acme' mode)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Reverse Proxies",
+      "key": "LUNE_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Optional comma-separated reverse proxy IPs/CIDRs allowed to supply X-Forwarded-For (e.g. 172.17.0.0/16)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "ACME DNS Provider",
+      "key": "LUNE_ACME_DNS_PROVIDER",
+      "value": "",
+      "description": "Optional DNS-01 solver (set to 'cloudflare' to validate without port 80)",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Cloudflare API Token",
+      "key": "LUNE_CF_API_TOKEN",
+      "value": "",
+      "description": "Scoped Zone:DNS:Edit token when using Cloudflare DNS-01",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "TMDB API Key Override",
+      "key": "LUNE_TMDB_API_KEY",
+      "value": "",
+      "description": "Optional personal TMDB v3 API key override (leave blank to use the built-in default)",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "TMDB Proxy URL",
+      "key": "LUNE_TMDB_BASE_URL",
+      "value": "",
+      "description": "Optional custom TMDB proxy or base URL",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [
+    {
+      "name": "Hardware Transcoding GPU",
+      "host": "",
+      "container": "/dev/dri",
+      "description": "Optional Intel QuickSync / AMD VAAPI device passthrough (enter /dev/dri if your server has a supported GPU)",
+      "required": false
+    }
+  ],
+  "labels": []
+}

@@ -1,0 +1,123 @@
+{
+  "name": "nextime",
+  "repo": "ghcr.io/derkezorm/nextime",
+  "category": [
+    "Productivity"
+  ],
+  "registry": "https://github.com/DerKezorm/nextime/pkgs/container/nextime",
+  "network": "bridge",
+  "custom_ip": null,
+  "default_shell": "sh",
+  "privileged": false,
+  "extra_parameters": null,
+  "post_parameters": null,
+  "web_ui_url": "http://[IP]:[PORT:8000]/",
+  "icon": "https://raw.githubusercontent.com/DerKezorm/unraid-templates/main/icons/nextime.png",
+  "project": "https://github.com/DerKezorm/nextime",
+  "description": "A calendar for families and small groups on your own server. One container, SQLite, and a calm look of its own. Own calendars with colors and symbols sit next to iCloud, Google and other CalDAV calendars such as Nextcloud, read and written and synced every minute, plus subscriptions and built-in public and school holidays. Today, day, week and month show what comes next; events have reminders, a place with a small map, attachments and repeats, and quick entry turns one line into an event. Calendars are shared with other accounts (busy only, read or edit) or with guests through a link. A CalDAV server under /dav/ brings your calendars to Apple Calendar, DAVx5 on Android and Thunderbird, with a password per device and a QR code for the iPhone (needs https). Due tasks from nextasks and deadlines from nexpaper can show in the calendar. nextime installs from the browser as an app, speaks English and German, and has a REST API and an MCP server. Accounts come by invitation, with a second factor (TOTP) and sign-in through OpenID Connect providers. Backups run every night and can be downloaded and restored. This is an early release: keep a backup and open an issue when something is wrong.",
+  "paths": [
+    {
+      "name": "Data (Container Path: /data)",
+      "host": "/mnt/cache/appdata/nextime",
+      "container": "/data",
+      "mode": "rw",
+      "description": "Holds the SQLite database, attachments, the key secret.key, backups, logs and your own languages. Keep it on a local disk, not on a network share.",
+      "required": true
+    }
+  ],
+  "ports": [
+    {
+      "name": "WebUI Port",
+      "host": "8585",
+      "container": "8000",
+      "protocol": "tcp",
+      "description": "Port you reach nextime at. Container port: 8000",
+      "required": true,
+      "mask": false
+    }
+  ],
+  "variables": [
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "description": "User id that should own the files in /data. 99 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "description": "Group id that should own the files in /data. 100 is the Unraid default.",
+      "required": true,
+      "mask": false
+    },
+    {
+      "name": "Time Zone",
+      "key": "TZ",
+      "value": "",
+      "description": "The server's time zone, for example Europe/Berlin: the nightly backup runs at 03:00 in it. Each account chooses its own time zone in the interface. Leave blank for UTC.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Setup Code",
+      "key": "NEXTIME_SETUP_TOKEN",
+      "value": "",
+      "description": "The code the first account needs to become the operator. Leave blank: nextime makes a new one at every start until it is set up and writes it to the container log.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Public URL",
+      "key": "NEXTIME_PUBLIC_URL",
+      "value": "",
+      "description": "The address people use to reach nextime, for example https://calendar.example.com when it sits behind a reverse proxy. Used for invitation links, guest links and the return address of OpenID Connect and Google. Leave blank to take the address of the request; the setting in the interface wins when set.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Trusted Proxies",
+      "key": "NEXTIME_TRUSTED_PROXIES",
+      "value": "",
+      "description": "Addresses or networks of your reverse proxies, comma separated, for example 172.16.0.0/12. Only their X-Forwarded-For and X-Forwarded-Proto are believed, so only they can tell nextime that a request came in over https (phones need that); without it every sign-in seems to come from the proxy and the brake against password guessing cannot tell people apart.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Container Port (host networking only)",
+      "key": "NEXTIME_PORT",
+      "value": "",
+      "description": "Leave this empty unless you switched Network Type to Host. In bridge mode the WebUI Port above already does the job and setting this will break it, because the mapping still points at 8000. On host networking the port inside the container is the port on your server, so use this to move nextime off 8000 if something else is already there.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Secret Key",
+      "key": "NEXTIME_SECRET_KEY",
+      "value": "",
+      "description": "Protects the server-side secrets (the passwords of iCloud and other calendar accounts, the client secrets of sign-in providers, the mail password, the seeds of second factors). Leave blank: nextime creates one on first start and keeps it in /data/secret.key.",
+      "required": false,
+      "mask": true
+    },
+    {
+      "name": "Places URL",
+      "key": "NEXTIME_PLACES_URL",
+      "value": "",
+      "description": "The address search behind the suggestions in the place field, a Photon service. Leave blank for the free one at photon.komoot.io. nextime asks it, not the browser, and sends only the typed place; the operator can switch suggestions and maps off.",
+      "required": false,
+      "mask": false
+    },
+    {
+      "name": "Map Tiles URL",
+      "key": "NEXTIME_TILES_URL",
+      "value": "",
+      "description": "Where the small map of a place is drawn from, with {z}/{x}/{y} in it. Leave blank for the tiles of OpenStreetMap.",
+      "required": false,
+      "mask": false
+    }
+  ],
+  "devices": [],
+  "labels": []
+}
